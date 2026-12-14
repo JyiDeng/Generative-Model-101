@@ -3,7 +3,7 @@
 const studyProgress = {
   read(model) {
     try {
-      const answers = JSON.parse(localStorage.getItem(`model-study:answers:${model}`)) ?? {};
+      const answers = JSON.parse(localStorage.getItem(`generative-model-101:answers:${model}`)) ?? {};
       return typeof answers === 'object' ? answers : {};
     } catch {
       return {};
@@ -12,7 +12,7 @@ const studyProgress = {
 
   save(model, answers) {
     try {
-      localStorage.setItem(`model-study:answers:${model}`, JSON.stringify(answers));
+      localStorage.setItem(`generative-model-101:answers:${model}`, JSON.stringify(answers));
     } catch {
       // Feedback stays available when the browser blocks local storage.
     }
