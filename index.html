@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="curriculum.js" defer></script>
+  <script src="course.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <span class="topbar-title" lang="en">Generative Model 101</span>
+      <a class="back" href="#roadmap-title">课程目录 ↓</a>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero overview-hero">
+      <div class="hero-copy">
+        <h1>生成模型 101</h1>
+        <p>从 VGG 怎样读懂图片开始，学到怎样用一句话生成图片。每课都有 5 道练习，浏览器会在本机保存答题进度。</p>
+        <div class="course-links">
+          <a class="action course-start" id="next-lesson" href="vgg.html">开始学习 · 第 1 课 VGG →</a>
+          <a class="action gallery-jump" href="gallery.html">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect width="7" height="7" rx="1.5"/><rect x="9" width="7" height="7" rx="1.5"/>
+              <rect y="9" width="7" height="7" rx="1.5"/><rect x="9" y="9" width="7" height="7" rx="1.5"/>
+            </svg>
+            模型主图速览
+          </a>
+        </div>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>全部课程</dt><dd id="total-lessons">59</dd></div>
+        <div><dt>主线课程</dt><dd id="core-lessons">23</dd></div>
+        <div><dt>已测完</dt><dd id="finished-lessons">0</dd></div>
+      </dl>
+    </header>
+
+    <section class="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-heading">
+        <h2 id="roadmap-title">课程目录</h2>
+        <p>初学者可以按顺序学完前五章。想深入了解某个方向，可以直接选读后五章。</p>
+        <nav id="chapters" aria-label="按章节跳转"></nav>
+      </div>
+      <div class="model-search panel" role="search" aria-labelledby="model-search-label">
+        <label id="model-search-label" for="model-search">查找模型或课程</label>
+        <input id="model-search" type="search" autocomplete="off" placeholder="例如 VGG、VAE、DDPM">
+        <p id="model-search-status" role="status"></p>
+        <ul id="model-results" hidden></ul>
+      </div>
+      <div id="study-plan"></div>
+    </section>
+    <noscript><p>请启用 JavaScript 查看完整课程目录。</p></noscript>
+  </main>
+</body>
+</html>

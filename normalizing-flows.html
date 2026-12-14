@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>归一化流与 NICE、Real NVP、Glow、MAF、IAF · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="normalizing-flows">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-15">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 15 课 · 生成方法</span>
+      <h1>归一化流与 NICE、Real NVP、Glow、MAF、IAF</h1>
+      <p class="lesson-intro">把简单分布变成复杂分布时，怎样从变换算出每个样本的密度？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#flow">归一化流</a>
+      <a href="#nice">NICE</a>
+      <a href="#real-nvp">Real NVP</a>
+      <a href="#glow">Glow</a>
+      <a href="#maf">掩码自回归流 MAF</a>
+      <a href="#iaf">逆自回归流 IAF</a>
+      <a href="#ffjord">FFJORD</a>
+      <a href="#flow-example">用乘二理解密度变化</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="flow">
+        <h2>归一化流</h2>
+        <p>在简单随机变量与观测之间学习可逆变换。输入一条真实观测时，先倒回简单分布，再用变换前后的小区域体积比修正密度。训练可以直接最大化观测的对数似然。生成时从简单分布抽样，沿另一方向变换。</p>
+      </section>
+      <section class="panel model-taught" id="nice">
+        <h2>NICE</h2>
+        <p>把输入分成两块，保留一块，用它算偏移量加到另一块上。求逆时从被改变的块减去偏移。单个加法耦合层不改变体积。原模型还可以加单独的缩放层。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1410.8516">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="real-nvp">
+        <h2>Real NVP</h2>
+        <p>把加法改为依赖保留部分的缩放加平移。每个耦合层都有直接的逆，密度修正可以用缩放量计算。多层交替保留和修改的部分，让各维度能逐层互动。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1605.08803">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="glow">
+        <h2>Glow</h2>
+        <p>在图像通道间学习可逆的 1×1 卷积，让原本分开的通道混合。耦合层继续变换其中一部分，训练仍用精确的变量变换密度。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1807.03039">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="maf">
+        <h2>掩码自回归流 MAF</h2>
+        <p>计算样本密度时，待变换的所有观测值都已知，可按掩码并行算每一维的变换。反向生成时要先产生较早维，再用这些值产生后续维。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1705.07057">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="iaf">
+        <h2>逆自回归流 IAF</h2>
+        <p>在训练 VAE 时可并行变换一整组已知的简单分布样本，得到更灵活的近似后验。在一般密度估计任务中，如果只给变换后的值，求逆通常要按维度推进。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1606.04934">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="ffjord">
+        <h2>FFJORD</h2>
+        <p>用常微分方程的演化定义连续时间变换。密度变化由向量场在每个位置的局部体积变化决定，论文用随机估计计算相关的迹。训练和生成都要数值求解方程。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1810.01367">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="flow-example">
+        <h2>用乘二理解密度变化</h2>
+        <p>从 0 到 1 均匀抽数，再把抽中的数乘 2。现在数落在 0 到 2 之间。每段长度相同的小区间得到原来一半的概率密度，因此新区间内密度为 1/2。密度乘区间长度，仍得到总概率 1。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="同一片区域里的概率相同，体积不同会改变单位体积的密度。">
+            <legend>1. 为什么要修正变换前后的概率密度？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>样本会凭空增长</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>数据点会随机换类别</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>可逆变换可以拉大或缩小局部体积</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="保留部分在求逆时仍可读取。">
+            <legend>2. NICE 加法耦合层怎样求逆？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>再次加相同偏移</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>从改过的部分减去由保留部分算出的偏移</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>重新估测全体训练参数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="缩放改变局部体积，偏移改变位置。">
+            <legend>3. Real NVP 的耦合比 NICE 加法层多了什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>依赖输入的缩放</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>一组类别标签</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>一次真假判别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="通道混合会作用在每个空间位置。">
+            <legend>4. Glow 的可逆 1×1 卷积用来混合什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>样本的类别编号</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>训练与验证时钟</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>图像通道</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="生成后面的维度时需要已经抽出的前面维度。">
+            <legend>5. 在典型 MAF 中，何时必须依顺序做？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>给固定样本计算密度时的所有步骤</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>从简单分布逐维生成新数据</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>每次读取训练批次之前</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="gan-vision-and-audio.html">← 上一课 GAN 的图像转换、图像合成与音乐应用</a>
+      <a class="text-link" href="diffusion-foundations.html">下一课 扩散模型、DDPM、DDIM 与分数 SDE →</a>
+    </footer>
+</body>
+</html>

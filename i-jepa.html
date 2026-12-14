@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>I-JEPA · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="i-jepa">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-43">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 43 课 · 掩码预测</span>
+      <h1>I-JEPA</h1>
+      <p class="paper-title">2023 年首次公开 · Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</p>
+      <p class="lesson-intro">只给模型看狗头和周围环境，让它猜遮住的身体区域应该有哪些特征。I-JEPA 比较读图网络算出的一组数字。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>一张图同时提供可见区域和要猜的目标区域。预测器根据可见区域以及目标的位置，给出目标处应有的图块特征。教师看到整张图，提供同一目标位置的训练答案。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>只看见一部分照片时，原来每根毛的颜色通常无法确定。作者希望训练重视能从上下文判断的内容，例如身体与头部的关系，并让教师特征决定具体要预测哪些数字。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给完整图片来计算训练目标，另取其中可见的范围和几个要预测的位置。</li>
+          <li><strong>实际读图时</strong>，给完整照片给学好的编码器，再用其特征做分类等任务。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>训练预测器输出各目标块的特征，同目标编码器在这些位置的输出对照。</li>
+          <li>学好的编码器提供局部或整张图的表示。额外训练分类器才得到类别。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>I-JEPA 是图像上的联合表示预测方法。它与 MAE 都利用遮挡。MAE 比较像素，I-JEPA 比较目标编码器生成的特征。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>取若干目标块。再取一个较大的可见块，去掉它与目标重叠的部分。</li>
+          <li>可见块编码器只看剩下的内容。预测器同时拿到目标的位置信息，按位置给出预测。</li>
+          <li>目标编码器先读整张图，再选出目标位置的数字。训练缩短预测和这些数字的距离，目标编码器慢慢随可见块编码器更新。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = (1 ÷ M) Σᵢ Σⱼ∈Bᵢ ‖ẑⱼ − zⱼ‖₂² </p>
+        <ul>
+          <li> i 编号目标区域，M 是区域总数。Bᵢ 是第 i 个区域包含的位置集合，j 遍历其中的位置。 </li>
+          <li> ẑⱼ 是预测特征，zⱼ 是目标编码器的特征。‖·‖₂² 把各项差值平方后相加，Σ 表示求和。L 将所有区域的损失取平均。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/i-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/i-jepa/1.webp" alt="原论文图 3 · 目标特征从哪一路来，打开大图" width="670" height="653" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 3 · 目标特征从哪一路来</h3>
+            <ul>
+              <li>上路 context 是可见区域，灰色图块表示交给 context encoder 的输入。蓝、红、黄块示意三个要猜的区域，灰色方块是可见特征。f<sub>θ</sub> 是上下文编码器，θ 表示它的参数。predictor 中的 g<sub>ϕ</sub> 是预测器，ϕ 是它的参数。每次都读到可见特征和一个目标块的位置标记。</li>
+              <li>下路 target encoder 写作 f<sub>θ̄</sub>，θ̄ 表示慢慢更新的教师参数。它先看到完整图，再取出同色位置的目标特征。右边的虚线把预测与目标相连。L₂ 是两者的距离，训练使用平方差。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/i-jepa/2.webp" target="_blank" rel="noopener"><img src="figures/i-jepa/2.webp" alt="原论文图 4 · 可见区域为何有缺口，打开大图" width="676" height="502" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 4 · 可见区域为何有缺口</h3>
+            <ul>
+              <li>每行左边 original 是原图，中间 context 是给可见块编码器的图，右边 targets 并排展示几个要猜的区域。</li>
+              <li>先从图里挑目标范围，再把其中落在可见范围内的部分拿走。看同一行可以在中间的黑色缺口附近找到右边相应目标。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2024 年 · V-JEPA</strong>。把遮住照片一部分后预测特征的方法用到视频中的时空块。 <a class="figure-source" href="https://arxiv.org/abs/2404.08471">来源 ↗</a></li>
+          <li><strong>2023 年 · I-JEPA 的少标签分类</strong>。先用不带标签的图学特征，再用带类别的少量图片训练读出器。 <a class="figure-source" href="https://arxiv.org/abs/2301.08243">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="3" data-explanation="目标来自另一路读图网络。">
+            <legend>1. 预测器直接输出什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>这张图的人工标签</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>下一秒的机器人动作</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>被遮位置所有像素</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>被遮位置的特征</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="完整上下文可以影响教师对每个位置的表示。">
+            <legend>2. 哪一侧先看到完整图再选择目标位置？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>所有学生输入</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>目标编码器</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>分类器</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>可见块编码器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="相同的可见内容可以对应不同位置的预测。">
+            <legend>3. 为什么预测器还需要目标位置？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>确定要猜的是哪个缺口</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>为了忽略可见块</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>让所有缺口预测同一个内容</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>让模型知道答案类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="3" data-explanation="学生不能直接读到要猜的区域。">
+            <legend>4. 可见块和目标块有重叠时怎样处理？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>把被遮块复制为标签</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>规定预测目标提前可见</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>必须删除整张图</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>从可见输入中移掉重叠位置</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="这项任务提供的是同图上下文。">
+            <legend>5. 这项训练只用静态图，能直接测出什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>能否根据可见图块预测同图其他位置的特征</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>物体真实质量</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>视频的未来运动</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>机器人抓取成功率</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="simmim.html">← 上一课 SimMIM</a>
+      <a class="text-link" href="videomae.html">下一课 VideoMAE →</a>
+    </footer>
+  </main>
+</body>
+</html>

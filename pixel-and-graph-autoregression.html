@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>PixelRNN、PixelCNN 与 GraphRNN · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="pixel-and-graph-autoregression">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-10">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 10 课 · 自回归</span>
+      <h1>PixelRNN、PixelCNN 与 GraphRNN</h1>
+      <p class="lesson-intro">生成像素或图的边时，如何防止模型提前看见答案？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#pixelrnn">PixelRNN</a>
+      <a href="#pixelcnn">PixelCNN</a>
+      <a href="#gated-pixelcnn">Gated PixelCNN</a>
+      <a href="#pixelcnn-plus-plus">PixelCNN++</a>
+      <a href="#graphrnn">GraphRNN</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="pixelrnn">
+        <h2>PixelRNN</h2>
+        <p>按固定顺序生成像素和颜色通道。图像较早位置是输入，下一通道的取值分布是输出。Row LSTM 按行推进，Diagonal BiLSTM 用倾斜排列传递已知像素的信息。</p>
+        <a class="figure-source" href="https://proceedings.mlr.press/v48/oord16.html">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="pixelcnn">
+        <h2>PixelCNN</h2>
+        <p>用遮罩卷积预测当前像素的分布。卷积核用遮罩禁掉未来位置，使训练时可以同时算多个位置的概率。生成时仍要等前面像素抽完，再填下一个。</p>
+        <a class="figure-source" href="https://proceedings.mlr.press/v48/oord16.html">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="gated-pixelcnn">
+        <h2>Gated PixelCNN</h2>
+        <p>在遮罩网络里用门控制特征通过的比例。原论文的垂直和水平两组计算使模型利用更多合法的上方、左方像素，也可以接收类别条件。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1606.05328">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="pixelcnn-plus-plus">
+        <h2>PixelCNN++</h2>
+        <p>用离散化的逻辑分布混合给像素值算概率，学习相邻颜色通道之间的关系。相较逐个颜色等级直接分类，分量共享连续位置和尺度参数。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1701.05517">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="graphrnn">
+        <h2>GraphRNN</h2>
+        <p>把无固定顺序的图写成某种节点排列。模型逐步决定加入新节点，并预测它和已生成节点之间的连边序列。训练可用广度优先产生节点顺序，减少需要考虑的排列。</p>
+        <a class="figure-source" href="https://proceedings.mlr.press/v80/you18a.html">论文 ↗</a>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="给网络未来像素会让训练用到生成时没有的答案。">
+            <legend>1. PixelCNN 为什么用遮罩卷积？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>降低图像分辨率到一半</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>阻止当前位置看到生成顺序里的未来像素</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>让每个位置使用独立模型</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="训练有真值前缀，掩码隔离了不该看的位置。">
+            <legend>2. PixelCNN 可以并行计算什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>训练样本上各位置的条件分布</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>每个采样位置都不依赖前面</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>必须等最后一像素后才开始训练</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="2" data-explanation="PixelRNN 让条件分布依赖有序的已知像素。">
+            <legend>3. PixelRNN 的循环状态传递什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>人工物体框</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>整幅目标图的未来像素</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>已经生成或读到的像素信息</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="1" data-explanation="图序列由节点步骤和边步骤组成。">
+            <legend>4. GraphRNN 要逐步生成什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>固定的像素滤镜</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>节点及它与已有节点的边</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>词袋中出现的次数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="网络仍需靠因果遮罩控制可访问位置。">
+            <legend>5. Gated PixelCNN 的门直接控制什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>特征通道通过的权重</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>测试数据的类别数</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>像素的读取顺序</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="recurrent-networks.html">← 上一课 RNN、LSTM 与 GRU</a>
+      <a class="text-link" href="transformer-language.html">下一课 Transformer、GPT 与 BERT →</a>
+    </footer>
+</body>
+</html>

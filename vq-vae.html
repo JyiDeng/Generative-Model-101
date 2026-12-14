@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>VQ-VAE · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="vq-vae">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-6">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 6 课 · 潜变量</span>
+      <h1>VQ-VAE</h1>
+      <p class="paper-title">2017 年首次公开 · Neural Discrete Representation Learning</p>
+      <p class="lesson-intro">前两课都把图像改写成一组可以带小数的数字。这一课试着用一张编号表来表示图像。模型还会学会根据表里的编号画回图像。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="课程目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>假设一张狗的照片由许多小格组成。模型先读出每个格子附近的图案，再让每个格子用一个整数编号来表示。训练时，它要学会只看这些编号就能画回原图的大致样子。</p>
+        <p>这给出两个任务。<strong>重建</strong>从已有照片的编号出发，画回同一张照片。<strong>生成</strong>从另一套模型给出的新编号表出发，画出没有提供过原图的图片。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>我们已经能把图片表示成连续的数字，比如 0.145 或 0.146。若后续模型的工作是“预测下一个编号”，我们需要把每个位置的选择限制在一个有限集合里。这样每个位置都可以问同一个问题。下一个位置更可能选哪些编号？</p>
+        <p>研究者希望用有限的编号来存储局部信息，同时尽量保留画回原图需要的颜色和形状。这也给图片、声音和视频提供了用整数序列或网格表示的方式。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练自编码器时</strong>，给编码器一张原图，用原图当重建目标。</li>
+          <li><strong>训练编号生成模型时</strong>，用已经训练好的编码器和码本得到编号表，再把编号表交给生成模型学习。</li>
+          <li><strong>重建时</strong>，给已经训练好的自编码器一张图。</li>
+          <li><strong>生成时</strong>，从学好的编号生成规则里抽取一张表，交给查表和解码这两步。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li><strong>编号表</strong>的每个格子有一个整数，可以用来存储或交给另一个模型。</li>
+          <li><strong>解码器</strong>从编号查回对应的一组小数，再输出像素值或像素的概率分布。这些像素组成重建图或生成图。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>VQ-VAE 是带向量量化的自编码器。向量就是一组按顺序排列的数字。量化是用有限个可选值中的一个代表原值。码本就是一张编号和向量的对照表。</p>
+        <p><a href="ae.html">AE</a> 用编码器和解码器练习还原。<a href="vae.html">VAE</a> 让模型在连续数字上学习抽样和解码。VQ-VAE 在编码器和解码器之间加入查表，给每个位置选一个固定的编号。这里的编号不等于物体名。同一编号在不同的图上可以出现在多种物体附近。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>编码器先读一张图，给每个格子一组数字。假设一个格子得到两个数，分别是 0.9 和 0.2。</li>
+          <li>假设码本的 1 号是 (1, 0)，2 号是 (0, 1)。按两组数字的直线距离，第一组更接近，就在该格记下 1。其他格也重复同一步。</li>
+          <li>解码器前面有一步查表，把 1 换回 (1, 0)。解码器接收每个格子查回来的数字，然后补出像素。训练之后，可以另学一个模型来生成编号表。论文用过 PixelCNN，它根据已经填的格子预测下一个格子的编号，再抽出该格的编号。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <h3>怎样选编号</h3>
+        <p class="equation">k = arg min<sub>j</sub> ‖zₑ(x) − eⱼ‖²　　z<sub>q</sub> = eₖ</p>
+        <ul>
+          <li><code>x</code> 是原图，<code>zₑ(x)</code> 是编码器在当前格子给出的一组数字。<code>e</code> 的下标 <code>j</code> 表示码本的第 <code>j</code> 条。<code>‖ · ‖²</code> 是向量长度的平方，在这里等于两个向量逐项相减、平方，再把各项加起来。</li>
+          <li><code>arg min</code> 的意思是找出让距离最小的编号 <code>k</code>。<code>z<sub>q</sub></code> 是查回的向量，<code>q</code> 表示已经量化。<code>eₖ</code> 是编号 <code>k</code> 对应的码本向量。</li>
+        </ul>
+        <h3>靠什么把编码器和码表一起教会</h3>
+        <p class="equation">L = L<sub>重建</sub> + ‖sg(zₑ) − eₖ‖² + β × ‖zₑ − sg(eₖ)‖²</p>
+        <ul>
+          <li><code>L</code> 是总损失，<code>L<sub>重建</sub></code> 衡量画出来的图和原图相差多少。训练把各格涉及的距离项合在一起。</li>
+          <li><code>sg</code> 表示这一项计算更新时，把括号里的数当作常数。第二项只拉动所选码本向量，让它靠近编码器输出。第三项推动编码器输出靠近已选条目。<code>β</code> 决定第三项占多大比重。</li>
+        </ul>
+        <p>选编号有一道台阶。稍微动一下 (0.9, 0.2)，编号通常还是 1，很难从编号的变化知道编码器该怎么改。原论文在往前算图时仍然用选中的向量，在往回更新时，把解码器算出的重建改动信号原样传给编码器。这个办法叫直通估计。原版在训练重建时假设每个编号在共用规则里的机会相同，和上一课的 KL 对应的那一项于是成为固定值。重建学好后，论文才用得到的编号表去训练生成用的规则。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。每张图下方可以打开原论文对应的页码。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/vq-vae/1.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/1.webp" alt="一张狗的照片怎样经过编号表画回来，打开大图" width="1206" height="396" decoding="async"></a>
+          <figcaption>
+            <h3>图 1 · 一张狗的照片怎样经过编号表画回来</h3>
+            <ul>
+              <li>从左边狗图开始。它是原图 x。CNN 是卷积网络，它在每个格子读出一组数字。下方 Encoder 的括线圈出编码器。绿色的 zₑ(x) 是它的输出。字母 e 作下标时指编码器。D 是一个格子里有几个数字。</li>
+              <li>上方 Embedding Space 是码本。e₁、e₂、e₃ 到 e<sub>K</sub> 分别表示不同编号对应的向量，图中大写 K 是总条数。蓝箭头先让每个绿色格子的向量和这些条目比距离，最近条目的编号写进蓝色网格 z。1、2、3、53 是例子。q(z ∣ x) 表示给定原图 x 时的编号分布。对每个格子，最近的编号概率是 1。</li>
+              <li>蓝色网格的每个编号再查表换为对应向量，所以紫色 z<sub>q</sub>(x) 有 e₁、e₂、e₃、e₅₃ 等。下标 q 表示量化过。下方 Decoder 的括线标出解码一侧。查回向量后，右边 CNN 输出 p(x ∣ z<sub>q</sub>)，即给了查回的数字以后，对图像可能是什么的预测。图中用重建出的狗展示结果。</li>
+              <li>右半图放大了一个格子。紫点是码本条目，绿点是 zₑ(x)，最近的紫点 e₂ 选为 z<sub>q</sub>(x)。图下的 ∼ 表示这个选择由 q(z ∣ x) 决定。红箭头 ∇<sub>z</sub>L 是重建损失 L 对数字的梯度，表示怎样改变数字会影响损失。左半图红箭头向回传，说明训练怎样把这一信号交给编码器。看图片怎样画出来时，顺着蓝箭头走。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+        <details class="figure-more">
+          <summary>展开其余 6 张论文图</summary>
+          <div class="figure-grid">
+            <figure class="paper-figure">
+          <a href="figures/vq-vae/2.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/2.webp" alt="左边原图，右边逐张还原，打开大图" width="1209" height="318" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 2 · 左边原图，右边逐张还原</h3>
+            <ul>
+              <li>两边各有两行。每一张左图和右边相同位置的图成对，比如下排的船和长耳朵的狗。左边是输入照片。右边是编码器选编号、解码器查表后画出的照片。</li>
+              <li>原论文给图像的三个数值图层分别表示红、绿、蓝。压缩后每个位置只存一个编号，码本有 512 条。观察右边的毛发和海面，会发现物体和大块颜色还在，有些细小纹理变模糊了。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=5">原论文 PDF 第 5 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/vq-vae/3.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/3.webp" alt="编号生成模型抽到什么，就画什么，打开大图" width="1212" height="441" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 3 · 编号生成模型抽到什么，就画什么</h3>
+            <ul>
+              <li>每一列是一种指定内容。从左到右是敏狐、灰鲸、棕熊、红蛱蝶、珊瑚礁、山地、微波炉和皮卡车。每列有三个独立生成例子。图里的行列只是摆放位置。</li>
+              <li>这组图没有输入照片可供逐张还原。论文用 PixelCNN 按类别先抽一张编号表，再由同一个解码器画成像素。同一列会出现不同的形状或背景。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=6">原论文 PDF 第 6 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/vq-vae/4.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/4.webp" alt="从新编号生成一幅游戏场景，打开大图" width="1209" height="375" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 4 · 从新编号生成一幅游戏场景</h3>
+            <ul>
+              <li>每张小图是单独生成的游戏视角。画面里有天空、墙、走廊和地面，颜色分块明显。两行只是为了摆放例子。</li>
+              <li>PixelCNN 从游戏画面的编号表学会了哪些内容常一起出现。先产生新编号，再让解码器画出来。可对着相邻小图，看墙角或走廊结构怎样变化。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=6">原论文 PDF 第 6 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/vq-vae/5.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/5.webp" alt="用三个编号来描述一幅游戏画面，打开大图" width="1203" height="285" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 5 · 用三个编号来描述一幅游戏画面</h3>
+            <ul>
+              <li>上排是真实游戏帧，下排是同一列上排的重建。第二级把整幅画面简化成三个编号，再根据这三个数补出第一级的局部编号网格，最后按网格画回像素。</li>
+              <li>看墙面颜色和角落位置，多数重建保留了场景的大致方向，点状纹理和一些边界位置变了。解码阶段会依据有限的编号补出一些细节。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=7">原论文 PDF 第 7 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/vq-vae/6.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/6.webp" alt="同一句话可以换一种声音来读，打开大图" width="1197" height="240" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 6 · 同一句话可以换一种声音来读</h3>
+            <ul>
+              <li>横轴是声音采样的顺序，往右是时间往后。纵轴是每一步的波形振幅，正负是波形方向，离 0 越远代表这一刻的振幅越大。</li>
+              <li>左边是原声，中间用同一个人的说话人编号来重建，右边换成另一人的编号来重建。说的内容相同。三张图的波峰形状与位置会变。波形可以对照声音的强弱变化，光看波形很难认出是谁在说话。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=7">原论文 PDF 第 7 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/vq-vae/7.webp" target="_blank" rel="noopener"><img src="figures/vq-vae/7.webp" alt="从已经看到的几帧接着画，打开大图" width="1200" height="255" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 7 · 从已经看到的几帧接着画</h3>
+            <ul>
+              <li>竖线左面的 Provided 是给模型看的前六帧。右面的 Generated 是它接着生成的画面。两个标题旁的箭头标出两组画面的范围。每一行沿着从左到右的时间顺序读。</li>
+              <li>上排给模型的动作是反复向前，所以红墙逐渐靠近。下排给的动作是反复向右，视点沿灰墙移动。这里除了已有画面还输入了动作，模型据此先预测后续编号，再把编号画成一帧帧图。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1711.00937v2#page=8">原论文 PDF 第 8 页 ↗</a>
+          </figcaption>
+        </figure>
+          </div>
+        </details>
+        <div class="source-links"><a class="text-link" href="https://arxiv.org/pdf/1711.00937v2">阅读完整论文 ↗</a></div>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2019 年 · VQ-VAE-2</strong> 是用多层编号生成图片的模型。较粗的一层先写下大范围的布局，较细的一层再补充局部细节，最后由解码器画成图片。<a class="figure-source" href="https://arxiv.org/abs/1906.00446">VQ-VAE-2 论文 ↗</a></li>
+          <li><strong>2020 年首次公开 · VQGAN</strong> 把图像变成编号后再还原，还请一个区分真图和生成图的网络帮助训练，让重建的纹理更像照片。论文再用擅长按顺序处理符号的 Transformer 预测图像编号。<a class="figure-source" href="https://arxiv.org/abs/2012.09841">VQGAN 论文 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel wide quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="最近邻先选编号，再查出该编号对应的向量供解码器使用。">
+            <legend>1. 解码器重建图像时，每个位置实际收到什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>类别名称</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>按最近条目的编号查回的一组数字</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>编码器刚算出、还没有查表的一组小数</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>像素噪声</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="2" data-explanation="这一项把编码器给的数字当常数，只调整选中的码本条目。">
+            <legend>2. 训练目标里，哪一项让选中的码本条目朝编码器给出的数字靠近？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>类别交叉熵</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>编号先验的预测损失</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>码本损失</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>用于推动编码器的约束项</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="画图时仍用查回的向量。训练时把对应位置的梯度交给编码器。">
+            <legend>3. 选最近编号会让输出一下跳到另一个值。原论文怎样把重建的改动信号交给编码器？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>把解码器给查回向量的改动信号直接传给编码器</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>只更新编号先验</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>把最近邻换成标签监督</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>丢掉这部分梯度</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="3" data-explanation="另一个模型先抽一张编号表，再由解码器按编号画图。">
+            <legend>4. 已经训练好 VQ-VAE，想在没有输入照片时生成一张新图。还需要什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>图片的真实类别</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>重建好的同一张图</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>更多相同图片副本</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>能生成合理编号组合的先验</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="每个位置只选最近的一个条目。条目的向量是连续的，选中的编号是离散的。">
+            <legend>5. 有 512 个码本条目。对一个局部位置，量化得到的编号是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>任意实数</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>512 个有效编号里的一个</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>512 个编号的连续加权和</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>原始像素坐标</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+
+    <footer class="lesson-footer">
+      <a class="text-link" href="vae.html">← 上一课 VAE 变分自编码器</a>
+      <a class="text-link" href="vae-variants.html">下一课 条件、半监督与降噪 VAE →</a>
+    </footer>
+  </main>
+</body>
+</html>

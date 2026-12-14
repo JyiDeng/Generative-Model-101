@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>模型主图速览 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script src="curriculum.js" defer></script>
+  <script src="main-figures.js" defer></script>
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="gallery-frame topbar-inner">
+      <a class="back" href="index.html">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="gallery-frame">
+    <div class="gallery-tools">
+      <h1>模型主图速览</h1>
+      <input type="search" id="filter" placeholder="查找模型或课程" aria-label="查找模型或课程" autocomplete="off">
+      <div class="columns" role="group" aria-label="每行显示的列数">
+        <button type="button" data-columns="4">4 列</button>
+        <button type="button" data-columns="5">5 列</button>
+        <button type="button" data-columns="6">6 列</button>
+      </div>
+    </div>
+    <div class="gallery-info">
+      <span id="summary" role="status"></span>
+      <a href="#reading" class="text-link" id="reading-link"></a>
+    </div>
+    <div class="gallery-grid" id="figures"></div>
+    <section id="reading" hidden>
+      <h2>暂无主图的课程</h2>
+      <div class="reading-list"></div>
+    </section>
+    <noscript>请启用 JavaScript 查看模型主图。</noscript>
+  </main>
+  <dialog id="viewer" aria-labelledby="viewer-name">
+    <div class="viewer-head">
+      <a id="viewer-name" class="text-link"></a>
+      <button type="button" id="close" autofocus>关闭</button>
+    </div>
+    <a id="original" target="_blank" rel="noopener" title="在新标签页打开原图"><img alt=""></a>
+    <div class="viewer-nav">
+      <button type="button" id="prev" aria-label="上一张">←</button>
+      <p aria-live="polite"><span id="position"></span> <span id="caption"></span></p>
+      <button type="button" id="next" aria-label="下一张">→</button>
+    </div>
+  </dialog>
+</body>
+</html>

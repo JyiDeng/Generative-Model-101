@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>AE 自编码器 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="ae">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-4">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 4 课 · 潜变量</span>
+      <h1>AE 自编码器</h1>
+      <p class="paper-title">2006 年深层自编码器代表论文 · Reducing the Dimensionality of Data with Neural Networks</p>
+      <p class="lesson-intro">一张 28 × 28 的灰度图，在电脑里是一组 784 个像素亮度值。自编码器先读完这 784 个值，算出一组更短的编码，例如 3 个数，再试着只用这 3 个数还原原图。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="课程目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>拿一张写着 7 的图来说，7 是人从笔画里认出的数字。电脑读到的是每个位置有多亮。如果把亮度表示为 0 到 1，黑色背景上的一个点可能是 0，白色笔画上的一个点可能是 1，笔画边缘的灰色点可能是 0.4。模型把 28 行像素按顺序排开，就得到 784 个输入值。</p>
+        <p>编码器用整张图的像素值计算编码。把中间层的输出个数设为 3，编码器就会为每张图算出 3 个新数。训练数据只需提供原图，这 3 个数没有预先标好的答案。解码器根据编码预测各个位置的亮度，排成的图叫重建图。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>一张手写数字图上，大片黑色背景常常重复出现，相邻的亮点也经常连成笔画。如果能用较少的数字表示这些规律，后续就可以只拿这几个数来比较图片，或者用它们大致画回原图。</p>
+        <p>每张图在训练中同时提供题目和答案。任务能直接用没有人工类别标签的图片来做。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，编码器读入原图的 784 个像素亮度值，解码器读入编码器算出的 3 个编码值。训练用同一张原图的像素亮度作为重建目标。</li>
+          <li><strong>训练完后</strong>，给整条网络一张图就能重建它。如果手里已经有这张图的编码，可以直接交给解码器。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li><strong>编码器输出</strong> 3 个算出的数，每个数都可以带小数。编码有 3 个数，就叫三维编码。</li>
+          <li><strong>解码器输出</strong> 784 个预测的像素亮度值。按像素原来的顺序排回 28 × 28，就得到重建图。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>AE 是 Autoencoder 的缩写，指自编码器这类模型。这里学的是最基本的做法。每张图经编码器算出一份固定编码，再让解码器根据编码还原。</p>
+        <p>自编码器早于 2006 年。本课读的是 Hinton 和 Salakhutdinov 在 2006 年发表的一篇深层自编码器代表论文。下一课的 <a href="vae.html">VAE</a> 会让每张图对应一套抽样规则。再往后的 <a href="vq-vae.html">VQ-VAE</a> 会给每个局部位置选编号。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <p class="equation">784 个原图像素值 → 编码器 → 3 个编码值 → 解码器 → 784 个预测像素值</p>
+        <p>比如一张 7 的图可能得到 0.3、−0.8 和 1.2。这三个数只是示例。解码器用训练中学到的参数，根据整组编码计算每个位置的亮度。训练时，两边一起学哪些笔画信息值得写进编码，以及怎样用这些信息重建图片。只有 3 个数时，有些笔画细节可能还原不了。</p>
+        <p>如果换一张写法不同的 7，编码器通常会算出另一组数。只凭普通 AE 的重建目标，很难知道随便填一组三个数会画出什么。下一课会专门给抽样设计训练目标。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <h3>怎样让重建图接近原图</h3>
+        <p>训练时，程序逐个位置比较预测亮度和原图亮度，再把差距合成一个数，叫重建损失。这里用平均平方差举例。论文会按数据类型选择损失，比如用交叉熵训练图 2A 中的模型。</p>
+        <p class="equation">z = E(x)　　x̂ = D(z)</p>
+        <p class="equation">L = (1 ÷ n) × ∑ᵢ (xᵢ − x̂ᵢ)²</p>
+        <ul>
+          <li><code>x</code> 是原图，<code>E</code> 是编码器，<code>z</code> 是内部的编码。<code>D</code> 是解码器，<code>x̂</code> 是它画出来的重建图。</li>
+          <li><code>n</code> 是图里的像素数。<code>i</code> 是像素位置的编号。<code>xᵢ</code>、<code>x̂ᵢ</code> 分别是原图和重建图在第 <code>i</code> 个位置的亮度。</li>
+          <li><code>∑ᵢ</code> 表示把每个位置算出来的平方差都加起来。<code>L</code> 是最后的平均平方差，越小代表这张图还原得越接近。</li>
+        </ul>
+        <p>假设只比较两个像素，原图亮度是 0.2 和 0.8，重建是 0.3 和 0.6。差的平方是 0.01 和 0.04，平均后是 0.025。</p>
+        <h3 id="backprop">解码器怎么学会重建</h3>
+        <p>训练时，编码器和解码器串在一起，用同一个重建损失训练。比如某个笔画位置的原图亮度是 0.8，解码器只预测到 0.6。仅看这个像素，把预测亮度往 0.8 调，就能减小它对损失的贡献。训练用所有像素的差距来决定怎样调参数。</p>
+        <p><strong>反向传播</strong>从重建损失往回算。它先算解码器的参数稍微改变时，损失会怎样变，再算三个编码值稍微改变时，损失会怎样变。因为这三个值是编码器算出来的，反向传播可以继续用链式法则算出编码器各个参数对损失的影响。这些计算得到的变化率叫梯度。</p>
+        <p>梯度算完后，训练程序根据梯度更新两边的参数。反复练习后，解码器逐渐学会怎样把一组编码变成像素，编码器也学会给出便于重建的编码。编码器下次读到这张图时，会用更新后的参数重新计算这三个数。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。每张图下方可以打开原论文对应的页码。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/ae/1.webp" target="_blank" rel="noopener"><img src="figures/ae/1.webp" alt="从分层训练到一张脸的重建，打开大图" width="723" height="588" decoding="async"></a>
+          <figcaption>
+            <h3>图 1 · 从分层训练到一张脸的重建</h3>
+            <ul>
+              <li>左列 Pretraining 是预先逐层找一组可用参数。RBM 是论文用的两层概率模型。下层和上层来回传数字，学好的上层数字再给下一对层用。Top RBM 是最上面的那一对。每个框里的 2000、1000、500、30 表示这层有多少个数字，W₁ 到 W₄ 是四套控制层与层之间计算的参数。</li>
+              <li>中列 Unrolling 把学到的层接成自编码器。顺着箭头从底部人脸往上看，Encoder 把脸变成 30 个数，Code layer 就是存这 30 个数的位置。再沿上半边的 Decoder 逐层扩展回像素。W 上标 T 表示把参数表的行和列调换，用来起步。</li>
+              <li>右列 Fine-tuning 是把两边接起来后，用重建损失一起训练编码器和解码器。ε₁ 到 ε₈ 表示各层在原有参数上学到的调整。底部是原图，顶部是重建图。论文用左列的逐层预训练为这个深层网络选初始参数。普通自编码器也可以从随机参数开始，用重建损失直接训练。</li>
+            </ul>
+            <a class="figure-source" href="https://www.cs.cmu.edu/~rsalakhu/papers/science.pdf#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <details class="figure-more">
+          <summary>展开其余 3 张论文图</summary>
+          <div class="figure-grid">
+            <figure class="paper-figure">
+          <a href="figures/ae/2.webp" target="_blank" rel="noopener"><img src="figures/ae/2.webp" alt="曲线、手写数字和脸能还原到什么程度，打开大图" width="849" height="471" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 2 · 曲线、手写数字和脸能还原到什么程度</h3>
+            <ul>
+              <li>A 是短曲线。每列都看同一条曲线。从上往下是原图、用 6 个数的自编码器还原、用 6 个分量的逻辑型 PCA 还原，最后两行分别用 18 个分量的逻辑型 PCA 和普通 PCA。PCA 是用少量加权组合表示原数据的一种方法。这里逻辑型版本会把像素预测限制在合适范围里。</li>
+              <li>B 是手写的 0 到 9。从上往下是原图、自编码器还原、逻辑型 PCA 还原和普通 PCA 还原，后三行都使用 30 个数或分量。C 是脸部照片，从上往下是原图、自编码器还原和普通 PCA 还原。看同列笔画或脸部边界的位置，就能比较重建保留了多少结构。</li>
+            </ul>
+            <a class="figure-source" href="https://www.cs.cmu.edu/~rsalakhu/papers/science.pdf#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/ae/3.webp" target="_blank" rel="noopener"><img src="figures/ae/3.webp" alt="两个数字怎样表示一张手写数字图，打开大图" width="882" height="469" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 3 · 两个数字怎样表示一张手写数字图</h3>
+            <ul>
+              <li>每个符号代表一张图，横纵坐标分别是模型给的第一个数和第二个数。两轴都没有预先指定含义。图例的 0 到 9 表示图中实际写的是哪个数字，颜色和形状帮助把它们分开。</li>
+              <li>A 用 PCA 得到两个数，B 用自编码器得到两个数。B 中同类的符号在一些区域更集中，也有重叠的地方。784、1000、500、250、2 是 B 所用编码器每一步的数字个数。</li>
+            </ul>
+            <a class="figure-source" href="https://www.cs.cmu.edu/~rsalakhu/papers/science.pdf#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/ae/4.webp" target="_blank" rel="noopener"><img src="figures/ae/4.webp" alt="把文档变成数字后怎样找相似文档，打开大图" width="887" height="598" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 4 · 把文档变成数字后怎样找相似文档</h3>
+            <ul>
+              <li>A 的横轴是找回的文档数，纵轴 Accuracy 是找回文档中与查询文档同类的比例。Autoencoder 是自编码器。LSA 是用词语出现的规律把文档变成少量数字的方法。10D、50D 表示用 10 个或 50 个数字。找得越多，三条线总体越低。图中的 10 个数自编码器那条线更高。</li>
+              <li>B 和 C 每个点是一篇文档，横纵位置是两个内部数字。B 用 LSA，C 用自编码器。C 中一些题材分布在不同方向。标注例如 Energy markets 指能源市场，Disasters and accidents 指灾害事故。其余标注是同业拆借市场、欧洲共同体货币与经济、法律与司法、政府借款、财务账户与收益、先行经济指标。</li>
+            </ul>
+            <a class="figure-source" href="https://www.cs.cmu.edu/~rsalakhu/papers/science.pdf#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+          </div>
+        </details>
+        <div class="source-links"><a class="text-link" href="https://www.cs.cmu.edu/~rsalakhu/papers/science.pdf">阅读完整论文 ↗</a></div>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2010 年 · 堆叠去噪自编码器</strong>。它把弄脏的图片送进编码器，请解码器画出干净版。例如先随机盖掉一些像素，再让网络补回来。<a class="figure-source" href="https://www.jmlr.org/papers/v11/vincent10a.html">去噪自编码器论文 ↗</a></li>
+          <li><strong>2021 年 · MAE</strong> 是一种训练视觉模型的方法。它先遮住许多方形图块，让编码器只读剩下的图块，再让解码器补出被遮挡的像素。<a class="figure-source" href="https://arxiv.org/abs/2111.06377">MAE 论文 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel wide quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="编码器读入全部 784 个像素亮度值，再算出 3 个编码值。">
+            <legend>1. 要把手写数字图变成三个数，先用哪部分？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>解码器</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>编码器</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>类别打分器</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>随机抽样器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="3" data-explanation="题目和答案都来自同一张图，目标是还原原来的像素。">
+            <legend>2. 训练普通 AE 重建一张 7 的图时，目标是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>一个人工写下来的类别名</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>随便找的另一张 7</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>一张空白图</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>那张 7 的原图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="解码器用已经存好的编码来画图。">
+            <legend>3. 已经存好一组编码，想看看它能还原出什么，还需要用哪部分？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>解码器</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>编码器</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>类别打分器</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>填编号的模型</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="解码器把三个数变回原图大小。要把重建图和原图对应起来比较。">
+            <legend>4. 原图有 784 个像素，编码只有三个数，重建图有多少个像素？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>3 个</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>28 个</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>784 个</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>模型每次随机决定</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="普通 AE 的任务是重建见过的图所对应的编码。随便挑的一组数可能落在模型很少遇过的地方。">
+            <legend>5. 生成时手里没有原图。随便挑三个数，可以确定会画出容易认的数字吗？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>可以，每个数就是一个类别</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>无法确定，要看这组数落在什么位置</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>可以，只要三个数都为正</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>一定会画成训练中的第一张图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+
+    <footer class="lesson-footer">
+      <a class="text-link" href="probability-distributions.html">← 上一课 常见概率分布</a>
+      <a class="text-link" href="vae.html">下一课 VAE 变分自编码器 →</a>
+    </footer>
+  </main>
+</body>
+</html>

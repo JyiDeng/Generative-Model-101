@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>JEPA-WM · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="jepa-wm">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-58">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 58 课 · 世界模型</span>
+      <h1>JEPA-WM</h1>
+      <p class="paper-title">2025 年首次公开 · What Drives Success in Physical Planning with Joint-Embedding Predictive World Models?</p>
+      <p class="lesson-intro">两个模型都能预测动作后的图像特征，规划时却可能选出不同推法。这项研究逐项改变输入、预测器、训练和搜索方法，比较它们的作用。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>让机器人从起始图出发，到达目标图里的状态。预测器给每组动作估计未来特征，规划器再挑一组执行。论文把这种在特征中预测并挑动作的模型统称为 JEPA-WM，并提出了一个具体组合。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>只看到成功率不同，很难知道是模型预测更准，还是搜索办法更会找动作。作者分别更换其中一个设计，比较在一组导航、操作和真实机器人记录中的表现。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给记录的观察和动作。部分配置还读取机器人自身状态，例如手臂位置。</li>
+          <li><strong>规划时</strong>，给当前观察、目标图和可尝试的动作范围。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>预测器给出后续视觉特征，部分配置还预测自身状态表示。</li>
+          <li>规划器给出评分较好的动作序列。是否完成任务要看执行或对照结果。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>JEPA-WM 是一类用特征预测来规划的世界模型。DINO-WM 和 V-JEPA 2-AC 都属于论文比较的家族。具体改法可以作用在不同位置，例如改变预测器要看的输入，或改变规划器挑动作的办法。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>用固定的预训练视觉编码器读图，再用观察历史和动作训练预测器。可以另外给机器人自身状态编码。</li>
+          <li>给候选动作预测未来。训练预测器和搜索候选是两件事，因此论文分别改变训练目标和搜索方式。</li>
+          <li>搜索时把预测结果与目标图比较，选出较接近的行动。论文的一些设置还会打分机器人自身状态的目标。不同任务适合的搜索设置可能不同。</li>
+          <li>论文里，采用平方差打分的交叉熵搜索整体表现较好。做法是从一套分布抽取动作序列，保留得分更好的候选，再根据它们更新下一轮的抽样分布。在推块和迷宫等模拟任务中，增大网络的帮助有限。在 DROID 的实拍操作记录和 RoboCasa 的厨房模拟任务中，增大视觉编码器和预测器带来了改善。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = 平均值((ẑ − z)²) </p>
+        <ul>
+          <li> ẑ 是预测特征，z 是同一位置实际观察编码出的特征。 </li>
+          <li> L 是论文中基本预测训练用的平均平方差。扩展的多步版本还会比较连续预测的结果。</li>
+        </ul>
+        <p class="equation">J = D(ẑ<sub>H</sub>, z<sub>g</sub>) </p>
+        <ul>
+          <li> H 是计划步数，ẑ<sub>H</sub> 是预测到的终点，z<sub>g</sub> 是目标图表示。 </li>
+          <li> D 是选定的特征差别，例如两组数相减后的平方距离。J 简写视觉部分的规划代价，部分设置还包含自身状态或不同时间的代价。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/jepa-wm/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-wm/1.webp" alt="原论文图 1 · 怎么训练预测器，怎么拿它来找动作，打开大图" width="1320" height="449" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 怎么训练预测器，怎么拿它来找动作</h3>
+            <ul>
+              <li>左侧 Training 中，oₜ 到 oₜ₊₃ 是记录的相邻观察，t 是当前时刻。图中的 E<sub>θ</sub> 是编码部分，负责把观察改写成 zₜ 等特征。P<sub>θ</sub> 读取已有特征和动作，给 ẑₜ₊₁ 等预测。θ 标注可学参数，正文另外用 ϕ 区分固定的视觉编码器参数。橙框里的 L 把每步预测与实际观察的特征对照。</li>
+              <li>右侧 Planning 从 oₜ 出发。F<sub>θ</sub> 表示按候选动作连续运行预测器，H 是计划步数。o<sub>g</sub> 是目标图，z<sub>g</sub> 是读出的特征。L<sub>p</sub> 比较预测终点与目标。橙色动作圈说明规划调的是候选动作。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/jepa-wm/2.webp" target="_blank" rel="noopener"><img src="figures/jepa-wm/2.webp" alt="原论文图 2 · 同一画面，换动作能否预测到不同结果，打开大图" width="1320" height="455" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 同一画面，换动作能否预测到不同结果</h3>
+            <ul>
+              <li>每一行是一个世界模型。V-JEPA 2-AC、DINO-WM 与 Ours 分别指两个已发表的做法和本论文的方法。每组画面从左向右按时间走，都是从模型预测的特征中解码出的观察。</li>
+              <li>左侧指令是打开夹爪再向上，右侧是关闭夹爪再向上。可比较杯子是否随着手一起升高。最下行的 Ours 在左组让杯子留在桌上，在右组让杯子随夹爪抬起。单看这组解码图，能检查模型有没有预测出两种动作的差别。实际执行还要查看机器人拿起了什么。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2025 年 · 与 DINO-WM 和 V-JEPA 2-AC 比较</strong>。论文统一部分接口，再比较哪些视觉特征、预测设置和搜索办法有利于规划。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a></li>
+          <li><strong>2026 年 · 论文修订版的分任务分析</strong>。修订版增加了数据量实验和对连续预测顺序的分析。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497v4">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="这篇论文也提出了这个家族中的一个具体实现。">
+            <legend>1. JEPA-WM 在论文里首先指什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>只指某一个固定编码器</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>一类在特征中预测并做规划的方法</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>只有一个不会换的搜索算法</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>只指训练文字标签</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="固定预测器便于观察规划方法的作用。">
+            <legend>2. 比较同一种预测器配不同搜索方法，主要在看什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>动作搜索对任务成功的影响</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>目标图的颜色</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>视觉编码器的参数数一定改变了</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>训练图中有几个类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="这些数字是视觉外的额外输入。">
+            <legend>3. 有机器人自身状态的设置多知道什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>机器人手或关节等自身读数</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>世界中每个物体的真实质量</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>所有未来真实画面</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>目标的正确动作答案</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="预测可能有偏差，代价也可能遗漏任务要求。">
+            <legend>4. 预测的终点特征接近目标，等于已经完成任务吗？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>还需要看执行后得到的状态</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>一定失败</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>必定完成</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>可以用分类正确率代替</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="同一个起点可以因行动不同产生不同后果。">
+            <legend>5. 为什么一张起始图要试不止一种动作？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>用来计算图像像素个数</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>检查模型是否随动作变化给出相应结果</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>让它永远生成同一结果</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>规定只能固定动作</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="dino-wm.html">← 上一课 DINO-WM</a>
+      <a class="text-link" href="generation-for-control-and-science.html">下一课 轨迹生成、通用智能体与科学应用 →</a>
+    </footer>
+  </main>
+</body>
+</html>

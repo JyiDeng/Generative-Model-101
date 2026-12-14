@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>RNN、LSTM 与 GRU · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="recurrent-networks">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-9">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 9 课 · 自回归</span>
+      <h1>RNN、LSTM 与 GRU</h1>
+      <p class="lesson-intro">一串输入逐步读入时，网络怎样在当前状态里保留以前的信息？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#rnn">循环神经网络 RNN</a>
+      <a href="#lstm">长短期记忆网络 LSTM</a>
+      <a href="#gru">门控循环单元 GRU</a>
+      <a href="#teacher-forcing">训练和生成时各读什么</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="rnn">
+        <h2>循环神经网络 RNN</h2>
+        <p>每一步读取当前输入及上一步的隐藏状态，再算出新的隐藏状态。用于生成时，输出层可把该状态变成下一个符号的概率。一些任务只读取最后一个状态。</p>
+      </section>
+      <section class="panel model-taught" id="lstm">
+        <h2>长短期记忆网络 LSTM</h2>
+        <p>LSTM 有一条单独保存数值的状态。遗忘门控制过去保留多少，输入门控制新内容写入多少，输出门决定对外可读多少。门是由输入和上一步状态算出的权重。</p>
+        <a class="figure-source" href="https://people.idsia.ch/~juergen/lstm1997-2024head.pdf">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="gru">
+        <h2>门控循环单元 GRU</h2>
+        <p>GRU 把旧状态和候选新状态按更新门的权重混合。计算候选状态时，重置门决定使用多少旧状态。常见实现用一个状态承担存储和输出。</p>
+        <a class="figure-source" href="https://aclanthology.org/D14-1179/">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="teacher-forcing">
+        <h2>训练和生成时各读什么</h2>
+        <p>训练一个续写模型时，可给当前步真实的前一词。生成时模型只能读自己刚抽到的词，因此较早一步的选择会影响后续。普通 RNN 很难传递跨很多步的训练信号，门可以让一部分旧状态较少改动。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="循环连接传递已经读到的信息。">
+            <legend>1. RNN 的当前隐藏状态读取哪些量？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>当前输入和上一隐藏状态</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>只有序列长度</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>未来所有符号</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="2" data-explanation="遗忘门可以让某些位置的状态多保留几步。">
+            <legend>2. LSTM 的遗忘门控制什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>选哪个训练样本</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>输出词表的大小</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>保留多少旧的单元状态</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="这项混合决定状态每步改多少。">
+            <legend>3. GRU 的更新门影响什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>模型可以使用的训练数据总量</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>旧状态与候选新状态的比例</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>损失函数里的类别数量</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="生成的词要参与估计下一词。">
+            <legend>4. 自回归生成时，刚产生的词通常接到哪里？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>后续一步的输入</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>训练数据标签文件</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>固定的位置就不再用</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="2" data-explanation="门控制旧状态和写入内容的比例。">
+            <legend>5. 比较 RNN 与 LSTM 时，LSTM 增加了什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>必须使用的图片编码器</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>独立抽取的真实未来输入</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>单独保存数值的状态和控制它的门</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="neural-autoregression.html">← 上一课 线性自回归、NADE 与 RNADE</a>
+      <a class="text-link" href="pixel-and-graph-autoregression.html">下一课 PixelRNN、PixelCNN 与 GraphRNN →</a>
+    </footer>
+</body>
+</html>

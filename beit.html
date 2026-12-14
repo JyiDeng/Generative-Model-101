@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>BEiT · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="beit">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-39">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 39 课 · 掩码预测</span>
+      <h1>BEiT</h1>
+      <p class="paper-title">2021 年首次公开 · BEiT: BERT Pre-Training of Image Transformers</p>
+      <p class="lesson-intro">遮住一张狗图的几块，让模型猜被遮住的部分各自属于哪个视觉编号。BEiT 在这道题里用编号表示答案。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>图片有两个版本。一个完整版本由学好的图像编号器读成编号表。送给被训练的模型的是遮住一些块的版本。模型要根据旁边露出的内容，猜对被遮位置的编号。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>同一条边附近的像素经常相似。直接补像素可能主要练到还原局部颜色。作者想先用一套词表把小块归成有限个编号，再用猜编号的任务训练读图网络。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>预训练时</strong>，用同一张图制作完整的编号目标和带遮挡的图块序列。编号器已经训练好。</li>
+          <li><strong>用于新任务时</strong>，输入完整图像，用训练好的图像 Transformer 读图。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>预训练时，每个被盖住的位置输出一组概率，表示它认为该位置会落到哪个视觉编号。</li>
+          <li>使用时可以提取图块特征，用于另加的分类或分割任务。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>BEiT 是用遮挡做自监督学习的方法。它和 VQ-VAE 都用到了有限个视觉编号的想法。BEiT 用编号给另外一个网络出题，原版使用预训练的离散自编码器作为编号器。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>编号器看完整图，为各个位置给出整数编号。另一支把图切块，再用一个专门的遮挡标记替换选中的块。</li>
+          <li>图像 Transformer 对带遮挡的序列计算。预测小层从被遮位置的输出给每个候选编号打分。</li>
+          <li>只在被遮位置算猜编号的损失。学完后可以把这个预测小层换成别的任务输出。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = −(1 ÷ m) Σᵢ ln pᵢ(cᵢ) </p>
+        <ul>
+          <li> i 只遍历被遮住的位置，m 是这些位置的数量，cᵢ 是编号器给该位置的正确编号。 </li>
+          <li> pᵢ(cᵢ) 是模型分给正确编号的概率，ln 是自然对数，Σᵢ 表示相加。L 越小，模型给正确编号的概率通常越高。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/beit/1.webp" target="_blank" rel="noopener"><img src="figures/beit/1.webp" alt="原论文图 1 · 从完整图准备编号答案，打开大图" width="1157" height="611" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 从完整图准备编号答案</h3>
+            <ul>
+              <li>左侧 Original Image 是同一张狗图。上路 Tokenizer 读完整图，Visual Tokens 里的整数是从词表选出的编号。右上 Decoder 和 Reconstructed Image 示意编号器先前如何训练，BEiT 的预训练不需要沿那条虚线路径重建图。</li>
+              <li>下路 Image Patches 是切块后的图。Blockwise Masking 选一些块，用 M 替换。Position Embeddings 是编号位置，Patch Embeddings 是给网络的图块数字。BEiT Encoder 读出特征，上方 Masked Image Modeling Head 给被遮处预测编号。箭头上的整数是目标示例。S 是额外的汇总位置。h 的下标对应图块位置，上标 L 表示编码器最后一层。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2106.08254v2#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/beit/2.webp" target="_blank" rel="noopener"><img src="figures/beit/2.webp" alt="原论文图 2 · 从不同位置看注意力，打开大图" width="1126" height="609" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 从不同位置看注意力</h3>
+            <ul>
+              <li>每组中间是输入场景。彩色线把中心图上选定的位置与外侧相应注意力小图接起来。小图的亮区表示从该点出发，模型给哪些位置更大的注意力权重。</li>
+              <li>在街景、食物或动物照片中，更换参考点会换一片亮区。亮区有时沿着物体分布。这是对读图方式的观察，分割应用还要另外定义要输出的像素区域。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2106.08254v2#page=9">原论文 PDF 第 9 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2022 年 · BEiT v2</strong>。改用和视觉语义更相关的编号来出遮挡题，并继续训练读图网络。 <a class="figure-source" href="https://arxiv.org/abs/2208.06366">来源 ↗</a></li>
+          <li><strong>2021 年 · iBOT</strong>。由训练中不断更新的教师提供各编号式输出的软分布，用来训练被遮挡的图块。 <a class="figure-source" href="https://arxiv.org/abs/2111.07832">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="编号器先看完整图来准备答案。">
+            <legend>1. 哪一路能在预训练中看到完整图？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>最后的分类器</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>提供编号的预训练编号器</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>两个分支都必须只看遮住的图</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>学生被遮挡的输入</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="目标来自编号器，通常是有限词表中的一个整数。">
+            <legend>2. 预训练需要猜什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>图中物体的人工名称</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>被遮图块的视觉编号</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>相机的高度</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>原始视频的下一帧</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="预训练比较的是被遮块和原位置编号。">
+            <legend>3. 哪些位置用来计算猜编号的损失？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>被遮的位置</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>只算边缘像素</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>整张图只给一个标签</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>所有位置都必须预测人工类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="3" data-explanation="学生需要从可见块推测 M 对应位置。">
+            <legend>4. 图中 M 标记的工作是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>告诉学生正确的视觉编号</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>标出每个真实物体</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>替代所有位置数字</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>替换输入中被盖住的图块</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="两者都遮挡图块，给答案的方式不同。">
+            <legend>5. BEiT 和 iBOT 提供目标的关键区别是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>BEiT 用预训练编号器，iBOT 训练中用教师给软分布</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>BEiT 猜动作，iBOT 猜奖励</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>iBOT 必须人工标每块图</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>两种模型都只预测像素</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="dinov3.html">← 上一课 DINOv3</a>
+      <a class="text-link" href="mae.html">下一课 MAE →</a>
+    </footer>
+  </main>
+</body>
+</html>

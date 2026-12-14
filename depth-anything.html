@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>Depth Anything · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="depth-anything">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-48">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 48 课 · 空间与运动</span>
+      <h1>Depth Anything</h1>
+      <p class="paper-title">2024 年首次公开 · Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data</p>
+      <p class="lesson-intro">只给模型一张街景照片，让它估计哪里离相机近，哪里远。Depth Anything 为每个像素给一个深度相关的数。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>你可以看一张室内照片，想知道杯子在桌前、门在较远处。模型要生成与照片对齐的深度图。原版通用输出主要表达相对远近，直接读出多少米需要另外训练或标定。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>有真实深度答案的照片比普通照片少。先用有深度标签训练老师，再用老师给更多图估计深度，学生就能在更丰富的场景中练习。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给带深度标注的图，以及由教师自动生成深度目标的普通图。自动生成的目标叫伪标签。</li>
+          <li><strong>估计时</strong>，只给一张彩色图。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>输出逐像素深度图。各位置的数能用来判断相对远近。</li>
+          <li>米或厘米等绝对量可由进一步针对实际距离训练的模型输出。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>Depth Anything 是单张图的逐像素深度模型。DINOv2 提供图像特征，深度读出部件把特征换成稠密的数值图。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>用真实深度数据训练教师，给大量没标深度的图片生成目标。</li>
+          <li>学生同时看有标签的图和带伪标签的图。训练会改变部分输入，让学生需要关注深度线索。</li>
+          <li>用固定的预训练视觉特征帮助学生保留识别场景内容的能力，再训练像素级的深度输出。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L<sub>depth</sub> = (1 ÷ m) Σᵢ ∣d̃ᵢ − g̃ᵢ∣ </p>
+        <ul>
+          <li> i 是有效像素的编号，m 是有效像素数。d̃ᵢ、g̃ᵢ 分别是对预测与目标各自去掉中位数、再除以平均绝对偏差后的值。 </li>
+          <li> ∣·∣ 表示绝对差，Σᵢ 表示求和，L<sub>depth</sub> 是用于深度的损失。分开调整尺度和偏移后，训练更关心相对深度的形状。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/depth-anything/1.webp" target="_blank" rel="noopener"><img src="figures/depth-anything/1.webp" alt="原论文图 2 · 深度标签怎样传给更多照片，打开大图" width="1398" height="362" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 深度标签怎样传给更多照片</h3>
+            <ul>
+              <li>左上 labeled image 是有深度的图，实线经过 encoder 和 decoder 给有标签预测。右上 manual label 指实测或重建得到的标签。sup 是用这些答案来监督预测。</li>
+              <li>左下 unlabeled image 是没有答案的图，右下 teacher model 给 pseudo label，也就是伪标签。虚线表示这批图走的训练过程。中间 semantic preservation 表示学生还要参考固定视觉编码器的特征，尽量保住场景内容线索。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2401.10891v2#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/depth-anything/2.webp" target="_blank" rel="noopener"><img src="figures/depth-anything/2.webp" alt="原论文图 1 · 一张图里的远近怎样画出来，打开大图" width="1395" height="311" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 一张图里的远近怎样画出来</h3>
+            <ul>
+              <li>每列上面是照片，下面是与位置对齐的深度估计图。房间、街道、雾天和远景展示了不同场景。颜色表示估计值的大小，没有附精确的米数。</li>
+              <li>在同一列里看前景物体和远处背景，检查边界是否在彩色图中也能看出来。不同图片之间的颜色不能直接当作相同的实际距离。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2401.10891v2#page=1">原论文 PDF 第 1 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2024 年 · Depth Anything 的图像生成条件</strong>。把深度图给 ControlNet，可让新生成画面沿用大致的远近布局。 <a class="figure-source" href="https://arxiv.org/abs/2401.10891">来源 ↗</a></li>
+          <li><strong>2024 年 · Depth Anything V2</strong>。利用合成深度与自动标签，改善细部深度预测。 <a class="figure-source" href="https://arxiv.org/abs/2406.09414">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="3" data-explanation="相对深度有助于比较远近，绝对量另需标定或训练。">
+            <legend>1. 原版通用模型的深度图主要表达什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>每个物体有多少千克</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>像素的人工类别</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>必然精确到多少米</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>哪个位置较近或较远</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="模型给没标深度的图准备训练目标。">
+            <legend>2. 伪标签从哪里来？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>教师对普通图的深度预测</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>摄影者名字</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>用户输入的文字标题</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>图片文件中的每个字母</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="3" data-explanation="两种数据共同给学生训练。">
+            <legend>3. 学生使用哪些资料？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>只用文本描述</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>必须只读相邻两帧</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>只读测试图片的文件名</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>有真实深度的图与有伪深度的图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="整体偏移和缩放不会决定相对关系。">
+            <legend>4. 为什么预测和目标各自先调整尺度？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>让任务主要比较相对深度形状</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>把图像变成声音</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>保证得到精确米数</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>把所有像素直接变成同一个值</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="2" data-explanation="可把深度图当作控制条件。">
+            <legend>5. 深度图能怎样帮助图像生成？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>表示相机下一步唯一动作</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>取代所有视觉特征</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>提供画面里大致的远近布局</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>直接给出每个对象的名称</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="sam2.html">← 上一课 SAM 2</a>
+      <a class="text-link" href="raft.html">下一课 RAFT →</a>
+    </footer>
+  </main>
+</body>
+</html>

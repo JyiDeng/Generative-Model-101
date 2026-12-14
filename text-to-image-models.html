@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>DALL·E、Imagen、Muse、SD3 与其他文生图模型 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="text-to-image-models">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-20">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 20 课 · 条件生成</span>
+      <h1>DALL·E、Imagen、Muse、SD3 与其他文生图模型</h1>
+      <p class="lesson-intro">从同一条文字出发，模型可以逐个补图像编号，也可以逐步更新带噪表示。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#dall-e">DALL·E</a>
+      <a href="#dall-e-2">DALL·E 2</a>
+      <a href="#dall-e-3">DALL·E 3</a>
+      <a href="#glide">GLIDE</a>
+      <a href="#imagen">Imagen</a>
+      <a href="#parti">Parti</a>
+      <a href="#muse">Muse</a>
+      <a href="#stable-diffusion-3">Stable Diffusion 3</a>
+      <a href="#flux">FLUX.1</a>
+      <a href="#ernie-vilg">ERNIE-ViLG 与 ERNIE-ViLG 2.0</a>
+      <a href="#morphface">MorphFace</a>
+      <a href="#course-sources">延伸阅读</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="dall-e">
+        <h2>DALL·E</h2>
+        <p>把文字和图像写成两段离散编号，自回归模型先读文字，再逐步产生图像编号。图像解码器把编号变回像素。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2102.12092">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="dall-e-2">
+        <h2>DALL·E 2</h2>
+        <p>先根据文字求一个与 CLIP 图像空间匹配的向量，再由扩散解码器根据该向量生成图像。这个中间图像向量描述的是图片整体语义。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2204.06125">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="dall-e-3">
+        <h2>DALL·E 3</h2>
+        <p>报告研究如何用模型为训练图像重写更细的描述。训练把这些描述和图像配对，使生成器更容易照顾一句话里的多个物体和关系。</p>
+        <a class="figure-source" href="https://cdn.openai.com/papers/dall-e-3.pdf">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="glide">
+        <h2>GLIDE</h2>
+        <p>让图像扩散过程在每一步读取文本。既能直接文生图，也能在加上已知区域与遮罩后填补图像的指定部分。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2112.10741">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="imagen">
+        <h2>Imagen</h2>
+        <p>用预训练语言编码器表示文字，再由一组条件扩散模型先生成低分辨率图，后续模型逐步增加分辨率。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2205.11487">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="parti">
+        <h2>Parti</h2>
+        <p>把文字生成图像当成序列到序列任务。文字经编码器读入，解码器逐步预测来自图像编码器的离散编号。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2206.10789">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="muse">
+        <h2>Muse</h2>
+        <p>训练时随机遮住图像编号，让模型在文字条件下补齐。生成时先把图像编号全遮住，每轮按模型置信度保留一些位置，再预测剩下的位置。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2301.00704">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="stable-diffusion-3">
+        <h2>Stable Diffusion 3</h2>
+        <p>用整流流模型在图像潜空间里学习从噪声到数据的更新速度。多模态扩散 Transformer 让文字和带噪图像用各自的权重变换，同时通过注意力交换信息。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2403.03206">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="flux">
+        <h2>FLUX.1</h2>
+        <p>公开模型说明把它描述为整流流 Transformer。输入文本条件和随机起点，模型逐步更新图像潜表示，最终解码为图像。</p>
+        <a class="figure-source" href="https://huggingface.co/black-forest-labs/FLUX.1-dev">项目或发布资料 ↗</a>
+      </section>
+      <section class="panel model-taught" id="ernie-vilg">
+        <h2>ERNIE-ViLG 与 ERNIE-ViLG 2.0</h2>
+        <p>原版把字和图像编号做联合的自回归建模。2.0 的图像生成使用知识引导的扩散方法，让文字中的物体和文字对应的区域更容易对齐。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2210.15257">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="morphface">
+        <h2>MorphFace</h2>
+        <p>面部图像的扩散生成器接收身份相关的外观控制。论文用三维人脸模型引导姿态和外观变化，再用合成脸训练识别模型，考察合成数据能否用于人脸识别。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2504.00430">论文 ↗</a>
+      </section>
+      <section class="panel" id="course-sources">
+        <h2>延伸阅读</h2>
+        <ul>
+          <li><a class="text-link" href="stable-diffusion.html">Stable Diffusion 与潜空间扩散 ↗</a></li>
+          <li><a class="text-link" href="clip.html">CLIP ↗</a></li>
+          <li><a class="text-link" href="diffusion-foundations.html">扩散模型、DDPM、DDIM 与分数 SDE ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="先生成图像表示，再由扩散解码器画图。">
+            <legend>1. DALL·E 2 在文字与最终图像之间生成什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>一套语音声码器权重</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>一组 HMM 转移参数</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>CLIP 图像空间里的向量</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="从全遮挡开始反复预测，模型可以在一次前向计算多个位置。">
+            <legend>2. 哪一种做法使用可迭代补齐的图像遮罩？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>原版 DALL·E</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>Muse</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>Parti 的逐编号解码</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="每一级扩散模型在已有较小图的条件下生成细节。">
+            <legend>3. Imagen 的高分辨率图如何得到？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>后续扩散模型对前阶段结果提高分辨率</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>直接把输出文件改成大尺寸</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>先给出真实高分辨率图作答案</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="整流流学习用于生成的速度场。">
+            <legend>4. Stable Diffusion 3 学习的更新量可以怎样理解？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>类别的真实标签</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>仅用来重排像素的索引</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>带噪图像表示沿时间变化的速度</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="论文用合成数据训练识别模型并比较其效果。">
+            <legend>5. MorphFace 论文用合成图验证了哪类任务？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>语音转写</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>人脸识别</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>机器翻译</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="stable-diffusion.html">← 上一课 Stable Diffusion</a>
+      <a class="text-link" href="image-reconstruction-and-editing.html">下一课 图像编辑、修复与重建 →</a>
+    </footer>
+</body>
+</html>

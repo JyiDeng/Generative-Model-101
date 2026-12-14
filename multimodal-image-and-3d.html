@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>图文模型与文字生成三维模型 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="multimodal-image-and-3d">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-22">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 22 课 · 条件生成</span>
+      <h1>图文模型与文字生成三维模型</h1>
+      <p class="lesson-intro">读图写文字与从文字制作三维物体，各自需要什么表示？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#flamingo">Flamingo</a>
+      <a href="#visualgpt">VisualGPT</a>
+      <a href="#gpt-4">GPT-4</a>
+      <a href="#dreamfusion">DreamFusion</a>
+      <a href="#magic3d">Magic3D</a>
+      <a href="#course-sources">延伸阅读</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="flamingo">
+        <h2>Flamingo</h2>
+        <p>接收交错排列的图像、视频片段和文字。用视觉编码器提取特征，再用交叉注意力让语言模型读取视觉信息。输出是按顺序生成的文字。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2204.14198">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="visualgpt">
+        <h2>VisualGPT</h2>
+        <p>给图像写一句描述。使用预训练语言模型生成词，让模型对视觉特征有选择地读取，在训练样本有限时也可利用已有语言能力。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2102.10407">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="gpt-4">
+        <h2>GPT-4</h2>
+        <p>论文报告的多模态版本可接收图像和文字，输出文字。可用它读图答题，但公开技术报告省去具体架构和训练数据细节。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2303.08774">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="dreamfusion">
+        <h2>DreamFusion</h2>
+        <p>输入一段文字，反复渲染正在优化的三维场景。二维文生图扩散模型给每张渲染图提供更新方向，多角度的更新共同改变三维场景。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2209.14988">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="magic3d">
+        <h2>Magic3D</h2>
+        <p>先在较低分辨率下找到符合文字的大致三维形状，再转成可渲染网格，以更高分辨率细化表面。输出可以从多个视角渲染。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2211.10440">论文 ↗</a>
+      </section>
+      <section class="panel" id="course-sources">
+        <h2>延伸阅读</h2>
+        <ul>
+          <li><a class="text-link" href="clip.html">CLIP ↗</a></li>
+          <li><a class="text-link" href="text-to-image-models.html">DALL·E、Imagen、Muse、SD3 与其他文生图模型 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="视觉信息作为条件，解码端生成文字。">
+            <legend>1. Flamingo 的标准输出是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>三角网格</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>文字词元</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>下一段电机控制信号</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="它把视觉特征交给语言生成过程。">
+            <legend>2. VisualGPT 主要解决什么任务？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>给图像写文字描述</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>从文字直接预测三维网格</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>给图像提高分辨率</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="2" data-explanation="不同视角的图来自同一个正在优化的三维表示。">
+            <legend>3. DreamFusion 怎样用二维文生图模型来得到三维结果？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>独立画几张图，直接把文件当作三维网格</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>先要求训练集提供同一目标的精确三维标注</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>渲染不同视角，利用二维扩散模型给三维参数提供更新方向</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="1" data-explanation="先求粗形状，再细化几何与外观。">
+            <legend>4. Magic3D 的第二阶段主要改什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>把目标文字翻译成长文</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>在网格上细化更高分辨率的结果</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>训练语音转写模型</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="报告展示的是用图和文字作为输入生成文字。">
+            <legend>5. GPT-4 技术报告中的图文版本输出什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>文本</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>原图像素</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>三维网格的三角面</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="image-reconstruction-and-editing.html">← 上一课 图像编辑、修复与重建</a>
+      <a class="text-link" href="audio-video-generation.html">下一课 音频、视频与人体动作生成 →</a>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>Perceiver / Perceiver IO · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="perceiver">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-34">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 34 课 · 视觉表征</span>
+      <h1>Perceiver / Perceiver IO</h1>
+      <p class="paper-title">2021 年首次公开 · Perceiver / Perceiver IO</p>
+      <p class="lesson-intro">假设要读一段包含很多像素的视频。Perceiver 先把长输入读进固定数量的内部位置。Perceiver IO 还允许你指定要从哪些位置读出答案。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>普通 ViT 的一层注意力会让许多位置互相比对。Perceiver 让一小组内部位置先去读输入，再在这小组里反复处理。Perceiver IO 还能回答不同大小的问题，例如输出一条类别分数，或者给每个像素输出位移。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>输入可能比想要的答案大很多。把主要计算放在较短的内部表示里，可以把内部计算的大小和输入长度分开。只用一个分类输出也有局限，因此后来加上了能按位置和任务要答案的读出步骤。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给输入数据和该任务的答案，例如图片与类别，或两帧与像素位移。</li>
+          <li><strong>使用时</strong>，给输入。Perceiver IO 还给出要查询的位置或任务，例如每个像素一个查询。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>内部表示是一组固定数量的位置，每个位置存一组数字。</li>
+          <li>最终输出由任务决定。分类时是类别分数，预测像素位移时是每个位置的横向和纵向变化。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>Perceiver 是处理长输入的注意力网络结构。Perceiver IO 把处理后的内部表示读成任意长度的输出。它们可用于有标签或自监督任务，训练目标由接上的任务决定。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>准备少量可学习的内部位置。每个位置先发出查询，从输入里收集与它相关的信息。这步叫交叉注意力，因为查询来自内部位置，参考的信息来自输入。</li>
+          <li>让内部位置交换信息。原始 Perceiver 可以回读输入，再做内部计算，用平均和分类器给出类别分数。</li>
+          <li>Perceiver IO 给每个所需答案准备查询。例如用位置坐标问「这个像素去了哪里」。查询到内部表示里取数，再由输出部分给出答案。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">A = softmax(QKᵀ ÷ √d) V </p>
+        <ul>
+          <li> Q 是发问位置的查询数字，K 是被读取位置用于匹配的数字，V 是要汇集的内容。Kᵀ 表示把 K 的行列换过来。 </li>
+          <li> d 是每条匹配向量的长度。softmax 把匹配分变成一行加起来为 1 的权重。A 是按这些权重汇集出的数字。</li>
+        </ul>
+        <p class="equation">L = −ln(p) </p>
+        <ul>
+          <li> 在图片分类例子中，p 是正确类别的概率。ln 是自然对数。 </li>
+          <li> L 是分类损失。换成像素位移任务时，就需要比较预测位移与正确位移。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/perceiver/1.webp" target="_blank" rel="noopener"><img src="figures/perceiver/1.webp" alt="Perceiver 图 1 · 短数组怎样反复读取长输入，打开大图" width="1378" height="460" decoding="async"></a>
+          <figcaption>
+            <h3>Perceiver 图 1 · 短数组怎样反复读取长输入</h3>
+            <ul>
+              <li>下方 Byte array 是编码后的输入，M 是输入位置数，C 是每个位置的数字数。左上 Latent array 是内部数组，N 是内部位置数，D 是每个位置的数字数。图上绿色输入通常比灰色内部数组长。</li>
+              <li>内部数组给出 Q 查询，输入给 K 匹配数字和 V 内容。Cross Attention 汇集输入，再由 Latent Transformer 让内部位置互相读。省略号表示可以再读输入。虚框表示相邻重复模块可以共用参数。Average 取平均，Logits 是分类的原始分数。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2103.03206v2#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/perceiver/2.webp" target="_blank" rel="noopener"><img src="figures/perceiver/2.webp" alt="Perceiver IO 图 2 · 写好查询再读出答案，打开大图" width="1135" height="466" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>Perceiver IO 图 2 · 写好查询再读出答案</h3>
+            <ul>
+              <li>上方绿格 Input array 有 M 个输入位置，每个有 C 个数。灰格 Latent array 有 N 个内部位置，每个有 D 个数。Encode 从内部发 Q 查询，从绿格取 K 匹配和 V 内容。Process 用内部注意力交换信息，×L 表示做 L 层。</li>
+              <li>下方蓝色 Output query array 按想要的答案准备 O 个查询。Decode 从灰格找匹配和内容，再传到紫色 Output array。一条查询对应一个输出位置，每个输出有 E 个数。右上角展开了注意力里匹配和汇集的过程。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2107.14795v3#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2021 年 · Perceiver IO 的光流任务</strong>。给两帧图片，每个像素的查询可以输出自己的位移。 <a class="figure-source" href="https://arxiv.org/abs/2107.14795">来源 ↗</a></li>
+          <li><strong>2021 年 · Perceiver IO 的视频与音频重建</strong>。用同一批内部数字分别回答画面、声音和类别的查询。 <a class="figure-source" href="https://arxiv.org/abs/2107.14795">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="交叉注意力让内部查询向输入索取内容。">
+            <legend>1. 输入有很多位置，哪一步读取输入？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>内部位置对输入做交叉注意力</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>输出层首先读正确标签</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>内部位置只参考彼此</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>先删除所有输入</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="内部计算的位置数由设计决定。">
+            <legend>2. 哪部分承担主要的反复计算？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>较短的内部表示</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>训练集的文件名</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>每个输入位置和所有其他输入位置</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>分类答案列表</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="3" data-explanation="输出查询告诉模型要回哪一个位置的答案。">
+            <legend>3. 想让 Perceiver IO 输出每个像素的位移，要提供什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>一张推荐类别表</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>下一帧的正确位移</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>固定的随机标签</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>与像素位置对应的输出查询</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="1" data-explanation="先用查询和 K 算权重，再用权重汇集 V。">
+            <legend>4. 在交叉注意力里，K 和 V 分别做什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>用 V 匹配，用 K 决定标签</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>用 K 匹配，用 V 汇集内容</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>两者都是训练标签</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>两者都是输出图片</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="可以用任务与位置的编码区分查询。">
+            <legend>5. Perceiver IO 能同时输出不同种类的量靠什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>强制只有一个输出位置</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>让不同查询说明要哪种答案</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>增加输入图片的颜色</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>把所有输出都改成同一个类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="byol.html">← 上一课 BYOL</a>
+      <a class="text-link" href="siglip.html">下一课 SigLIP →</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>DINO-WM · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="dino-wm">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-57">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 57 课 · 世界模型</span>
+      <h1>DINO-WM</h1>
+      <p class="paper-title">2024 年首次公开 · DINO-WM: World Models on Pre-trained Visual Features Enable Zero-shot Planning</p>
+      <p class="lesson-intro">有一张推块的当前画面和一张目标图。DINO-WM 先猜不同推法会把图块特征变成什么样，再挑预测结果更接近目标图的推法。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>给照片里的桌面和机器人，再给一种候选动作。模型要猜动作后各个位置的图像特征。规划时反复比较不同动作序列，找出一个目标图附近的结果。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>画完整像素可能花力气在光照和细节上。研究者想直接用学好的视觉特征表示当前状态，让预测器关心要用于比较的布局和位置。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给事先采集的连续观察和对应动作。若任务有机器人自身读数，也可按原论文方案把它接入。</li>
+          <li><strong>规划时</strong>，给当前一段观察、目标图和可尝试的动作范围。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>预测器输出后续时刻的图块特征，以及模型所用的其他状态分量。</li>
+          <li>规划器输出候选动作序列中估计能让结果最接近目标的那个序列。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>DINO-WM 是用于动作规划的视觉世界模型。它固定 DINOv2 读图，单独训练动作条件预测。DINOv2 本身只提供特征。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>先在每一帧的图块上读取 DINOv2 特征。结合已有几帧和动作，训练预测器给出下一帧特征。</li>
+          <li>给一个候选动作序列，一步一步往未来推。稍后的预测可以把较早的预测当输入。</li>
+          <li>把目标图也编码成同格式的特征，用预测终点和目标的距离给候选序列打分。执行选中的一部分动作，再用新观察重算。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = 平均值((ẑ − z)²) </p>
+        <ul>
+          <li> ẑ 是预测器给的下一帧特征，z 是从实际下一帧读取的特征。 </li>
+          <li> L 是下一步监督的平均平方差，按图块和每块数字分量计算。</li>
+        </ul>
+        <p class="equation">J = 平均值((ẑ<sub>T</sub> − z<sub>g</sub>)²) </p>
+        <ul>
+          <li> T 指候选动作做完后的时刻，ẑ<sub>T</sub> 是预测的终点特征，z<sub>g</sub> 是目标图的特征。 </li>
+          <li> J 是候选动作的规划代价，越小表示模型预估越接近目标。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dino-wm/1.webp" target="_blank" rel="noopener"><img src="figures/dino-wm/1.webp" alt="原论文图 2 · 候选动作怎样同目标图比较，打开大图" width="1384" height="432" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 候选动作怎样同目标图比较</h3>
+            <ul>
+              <li>左端 o 表示观察图，t 是当前时刻，左侧小标的历史范围表示模型看几帧。DINOv2 从中读出 z，也就是一排图块表示。中间的 P<sub>θ</sub> 是预测器，θ 是它的参数。它读入状态和黄色圈中的动作 a，逐步生成 ẑ。k 表示往前读取的历史步数。每次生成的 ẑ 会传给下一步。</li>
+              <li>右边 o<sub>g</sub> 是目标图，g 标记目标。目标经同一视觉网络读成 z<sub>g</sub>。黄色虚框比较预测到的 ẑ<sub>T</sub> 和它，T 是最后一步。上面 Actions optimized at test-time 表示用这份代价在规划时调整候选动作。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dino-wm/2.webp" target="_blank" rel="noopener"><img src="figures/dino-wm/2.webp" alt="原论文图 4 · 用真实动作检查多步预测，打开大图" width="1370" height="1090" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 4 · 用真实动作检查多步预测</h3>
+            <ul>
+              <li>上面是推 T 形块，下面是颗粒任务。横向小图按时间排列。DreamerV3、IRIS 和 Ours 指参与比较的模型，GT 是真实画面。每种方法用相同动作往后算，再解码成便于查看的画面。</li>
+              <li>对照同一个时刻的预测与 GT，观察 T 形块的位置或颗粒的分布。随预测步数增加，模型之间的差别会变明显。可视化解码用于看结果，规划直接比较的是视觉特征。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=7">原论文 PDF 第 7 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2024 年 · 推 T 形块和迷宫导航</strong>。论文把终点特征和目标图比较，在不同环境里选动作。 <a class="figure-source" href="https://arxiv.org/abs/2411.04983">来源 ↗</a></li>
+          <li><strong>2025 年 · JEPA-WM 的对照</strong>。把 DINO-WM 用作基线，比较输入自身状态、预测器和规划方法变化后的结果。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="读图先学好，动作造成的变化另外学。">
+            <legend>1. DINO-WM 冻结了什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>动作预测器的所有参数</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>预训练的 DINOv2 图像编码器</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>调用规划的所有动作</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>环境里的物体</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="用实际画面提供动作后应该接近的状态。">
+            <legend>2. 下一步训练目标来自哪里？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>实际下一帧经 DINOv2 算出的特征</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>机器人设计者给的全部物理参数</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>目标文字描述</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>模型随机抽的类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="2" data-explanation="规划器还要拿这些预测比较候选动作。">
+            <legend>3. 预测器直接输出什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>每个像素的原始颜色</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>规划要执行的唯一动作</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>预测的未来特征</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>目标物体的名字</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="预测器应利用动作条件。">
+            <legend>4. 同一张起始图换一个动作有什么意义？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>检查模型会不会为不同动作给出不同后果</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>动作必须产生同一结果</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>会更换当前图的类别顺序</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>只能改变解码器颜色</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="3" data-explanation="重新用实际观察作为出发点。">
+            <legend>5. 为什么执行后还可以重新规划？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>每次都必须忽略新画面</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>因为已经知道未来真实动作</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>只是为了重画训练曲线</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>得到真实新画面后，可以改正预测和动作累计的偏差</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="v-jepa-2-ac.html">← 上一课 V-JEPA 2-AC</a>
+      <a class="text-link" href="jepa-wm.html">下一课 JEPA-WM →</a>
+    </footer>
+  </main>
+</body>
+</html>

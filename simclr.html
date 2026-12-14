@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>SimCLR · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="simclr">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-32">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 32 课 · 视觉表征</span>
+      <h1>SimCLR</h1>
+      <p class="paper-title">2020 年首次公开 · A Simple Framework for Contrastive Learning of Visual Representations</p>
+      <p class="lesson-intro">这一课也从一张图片做出两个版本。SimCLR 让电脑在同一批图片里找出配对，并研究怎样改动照片，才能让这道配对题教会模型更多东西。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="课程目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>假设一批有三张图，分别拍了狗、树和自行车。每张图做两个版本，一共六张。拿狗图的第一份当查询，狗图的第二份是正确选项，其他四张都是干扰。再轮到狗图的第二份做查询。这一次第一份就是正确选项。</p>
+        <p>同一张原图的两个版本是一对。模型看的是改过的图，每个版本都要在其他五份候选里找来源相同的那一份。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>图片分类往往需要大量人工标签。上一课的配对练习说明图片自己可以提供答案。这一课希望用当前批次就做完这道题，少维护一套存放旧候选的系统。</p>
+        <p>练习怎样出题也很重要。两个裁剪如果都保留了一样的底色，电脑有可能只靠颜色就猜中。研究者希望不同版本之间有合适的变化，让模型学会依靠更多有用的图像线索。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，输入一批没有标签的照片。每张照片经过两次独立的随机改动。</li>
+          <li><strong>训练后取特征时</strong>，给编码器一张新照片。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li><strong>练习时</strong>，读图网络先输出一组数字，小网络再把它变成另一组数字，用于给配对打分。</li>
+          <li><strong>实际使用时</strong>，通常取读图网络那组数字。比如把它交给一个另外训练的分类器，让分类器输出类别。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>SimCLR 和 <a href="moco.html">MoCo</a> 都属于自监督的对比学习。训练的答案来自图片本身，两者都会让同图和其他图的版本一起竞争。SimCLR 的候选本次全部算出，MoCo 的干扰候选可以来自前几批。</p>
+        <p>SimCLR 能用 <a href="resnet.html">ResNet</a> 编码图片。ResNet 在这里负责读图。SimCLR 规定图片怎样变换、哪些版本互相比，以及怎样计分。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <p>先把原图随机裁两次。每次还能改颜色、翻转或模糊。这些制造不同图片版本的操作叫数据增强。所有版本用同一个编码器读成数字。然后通过一个小网络，把读出来的数字再变换一次。这个小网络叫投影头，训练时比较的是它的输出。</p>
+        <p>分数会影响两处的学习。编码器继续学怎么读图，投影头专门学怎么为配对整理数字。练习结束后可直接用编码器输出。比如检测系统可以另外训练一个从特征找物体位置的部分。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <h3>每个版本怎样找自己的另一半</h3>
+        <p class="equation">hᵢ = f(x̃ᵢ)　　zᵢ = g(hᵢ)</p>
+        <ul>
+          <li><code>i</code> 是当前版本的编号，<code>x̃ᵢ</code> 是第 <code>i</code> 份改过的图。<code>f</code> 是编码器，读出的特征叫 <code>hᵢ</code>。<code>g</code> 是投影头，用于比较的一组数叫 <code>zᵢ</code>。</li>
+        </ul>
+        <p class="equation">Lᵢⱼ = −ln <span class="fraction"><span>exp(sim(zᵢ, zⱼ) ÷ τ)</span><span>∑<sub>k ≠ i</sub> exp(sim(zᵢ, zₖ) ÷ τ)</span></span></p>
+        <ul>
+          <li><code>j</code> 是来自同一原图的另一份版本的编号，<code>k</code> 遍历所有候选版本。<code>k ≠ i</code> 表示排除查询自身，仍包括正确版本 <code>j</code>。<code>Lᵢⱼ</code> 是用 <code>i</code> 找 <code>j</code> 的损失。</li>
+          <li><code>sim</code> 指余弦相似度。把两组数字的长度都调成 1，再做点积，即逐项相乘后求和。方向越接近，所得的数越大。<code>τ</code> 是决定分数差多快被放大的正数。</li>
+          <li><code>exp</code> 是指数函数，<code>∑</code> 把候选的指数分相加。<code>ln</code> 是自然对数。正确版本占总分的比例越大，取负对数得到的损失越小。</li>
+        </ul>
+        <p>对一对图，先让第一份找第二份，再交换角色。训练时把整批版本的这些损失取平均。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。每张图下方可以打开原论文对应的页码。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/simclr/2.webp" target="_blank" rel="noopener"><img src="figures/simclr/2.webp" alt="同一张图的两个版本怎样走到配对得分，打开大图" width="720" height="456" decoding="async"></a>
+          <figcaption>
+            <h3>图 2 · 同一张图的两个版本怎样走到配对得分</h3>
+            <ul>
+              <li>从底部的 x 读起，它是同一张原图。左右箭头上的 t、t′ 是独立抽到的两套图片改法。𝒯 是抽取这些改法的规则，∼ 是从这个规则里抽取。左边得到 x̃ᵢ，右边得到 x̃ⱼ。波浪号表示图被改过，i 和 j 是两个版本的编号。</li>
+              <li>两路向上都经过 f(·)，这是同一个读图编码器，括号里的点表示这里可放进一张图。它输出 hᵢ 和 hⱼ，也就是 Representation 指向的两组特征。然后共用投影头 g(·)，得到 zᵢ 和 zⱼ。这两组数字才用来做配对练习。</li>
+              <li>顶端的 Maximize agreement 提醒模型提高同图两路的相似程度。图只画了正确配对，实际计算还会把其他照片的版本放进候选。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <details class="figure-more">
+          <summary>展开其余 16 张论文图</summary>
+          <div class="figure-grid">
+            <figure class="paper-figure">
+          <a href="figures/simclr/1.webp" target="_blank" rel="noopener"><img src="figures/simclr/1.webp" alt="不同大小的模型怎样比较，打开大图" width="726" height="543" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 1 · 不同大小的模型怎样比较</h3>
+            <ul>
+              <li>横轴是网络里可学习的参数总数，以百万为单位。纵轴 ImageNet Top-1 Accuracy 是冻结读图网络后，另学一个类别打分器，统计第一名猜对的百分比。</li>
+              <li>红星是本文 SimCLR，2×、4× 是把网络每层的宽度扩大为两倍、四倍。灰叉 Supervised 是用人工标签训练的参照。蓝点是已有方法。MoCo 用队列，InstDisc 按图片来源辨认实例，LA 分组利用邻近图像，PIRL 让变换前后的特征接近，PIRL-ens. 表示集成版本，PIRL-c2x 是跨 ResNet 层的版本。Rotation 猜旋转角度，BigBiGAN 学习图像和内部编码之间的对应。</li>
+              <li>CPCv2 用一块图的信息预测另一块，L 是较大的配置。CMC 把同图的不同信息通道配对，AMDIM 对齐图片不同位置和范围的特征。这里红星往右也往上，表示这组 SimCLR 里较宽的网络得到更高的分类正确率。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=1">原论文 PDF 第 1 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/3.webp" target="_blank" rel="noopener"><img src="figures/simclr/3.webp" alt="同一张照片可以裁出哪些配对，打开大图" width="714" height="312" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 3 · 同一张照片可以裁出哪些配对</h3>
+            <ul>
+              <li>实线大框就是原图，虚线小框是裁出来的部分。a 的 A 是小裁剪，B 是含有 A 的大裁剪。模型可以练习把拍得广的视图与局部配对。</li>
+              <li>b 的 C 和 D 是同图两个相邻区域。它们可以不重叠，来源仍相同。字母用来区分方框。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/4.webp" target="_blank" rel="noopener"><img src="figures/simclr/4.webp" alt="同一张狗的照片怎样改成不同练习题，打开大图" width="1473" height="624" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 4 · 同一张狗的照片怎样改成不同练习题</h3>
+            <ul>
+              <li>a 原图里有一只站在草地上的狗。原照片署名 Von.grzanka。b 只剪出后半身再缩放，c 裁剪缩放后也翻转。d 除去颜色，e 改颜色。f 转动图片，图中列出可转的 90°、180° 和 270°。</li>
+              <li>g 用方块遮住一部分，h 加随机噪点，i 让照片变模糊，j 用 Sobel 滤镜突出亮度变化大的边缘。这是论文比较过的操作。正式训练配置用的是裁剪、翻转与缩放，配合颜色变化和模糊。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/5.webp" target="_blank" rel="noopener"><img src="figures/simclr/5.webp" alt="先后两种图片变化配起来效果怎样，打开大图" width="520" height="310" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 5 · 先后两种图片变化配起来效果怎样</h3>
+            <ul>
+              <li>纵轴 1st transformation 是先做的操作，横轴 2nd transformation 是后做的操作。Crop 是裁剪，Cutout 是遮一块，Color 是改颜色，Sobel 是提取边缘，Noise 是加噪点，Blur 是模糊，Rotate 是旋转。最右列 Average 是该行各组合的平均值。</li>
+              <li>格子里的数是固定编码器后训练类别打分器的第一名正确率，黄亮的格子更高。对角线表示只做该操作。其他格表示按行、列的顺序做两次，只改动配对的一路。裁剪加颜色变化的格子在这张图里较高。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/6.webp" target="_blank" rel="noopener"><img src="figures/simclr/6.webp" alt="不同裁剪还能不能靠颜色猜出来，打开大图" width="720" height="384" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 6 · 不同裁剪还能不能靠颜色猜出来</h3>
+            <ul>
+              <li>每行是一张原图，第一行来自图 4 的狗照片。同一小图的横轴是像素亮度值，把各颜色通道合在一起数。纵轴是对应亮度出现得多不多。每张小图用相同刻度。</li>
+              <li>左半 a 不改颜色，同一行的不同裁剪常有相近的分布形状。右半 b 加了颜色变化，分布的形状差得更多。这样模型只凭亮度分布猜同图就更难。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=5">原论文 PDF 第 5 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/7.webp" target="_blank" rel="noopener"><img src="figures/simclr/7.webp" alt="变宽或变深后，得到的特征怎样，打开大图" width="726" height="633" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 7 · 变宽或变深后，得到的特征怎样</h3>
+            <ul>
+              <li>横轴是参数量，单位为百万。纵轴 Top 1 是固定读图网络后，另学的分类器把正确类别排第一的比例。R18、R34、R50、R101、R152 指不同层数的 ResNet。2×、4× 指宽度倍数。</li>
+              <li>蓝圆是自监督训练 100 轮，红星是 1000 轮，绿叉 Sup. 是用人工标签训练。图上更宽或更深的模型往往有更高的点。用同样宽度的 R50 作比较，训练更久的红星更高。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=5">原论文 PDF 第 5 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/8.webp" target="_blank" rel="noopener"><img src="figures/simclr/8.webp" alt="拿去做配对的小网络有什么用，打开大图" width="726" height="339" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 8 · 拿去做配对的小网络有什么用</h3>
+            <ul>
+              <li>横轴是投影后留下几个数，纵轴是用投影前的 h 训练类别打分器所得的第一名正确率。h 是编码器输出，g 是投影头，z = g(h) 是投影后的数字。</li>
+              <li>蓝柱 Linear 是只用加权组合投影，黄柱 Non-linear 在层之间加了能改变数字形状的操作，比如把负数变成 0。绿柱 None 表示省去投影。黄色柱在图中的各个长度都较高。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=6">原论文 PDF 第 6 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/9.webp" target="_blank" rel="noopener"><img src="figures/simclr/9.webp" alt="每批放多少图，以及总共练多久，打开大图" width="723" height="498" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 9 · 每批放多少图，以及总共练多久</h3>
+            <ul>
+              <li>横轴 Training epochs 是把训练数据全部走过的次数。纵轴 Top 1 是用学到的特征训练类别打分器后第一名猜对的比例。Batch size 是一次训练中同时处理的原图数量，颜色区分 256 到 8192 张。</li>
+              <li>同色柱往右总体升高。训练较短时，大批量的柱通常更高。练得久以后，一些不同颜色的柱靠得更近。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=7">原论文 PDF 第 7 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b1.webp" target="_blank" rel="noopener"><img src="figures/simclr/b1.webp" alt="更换分类判断方法后怎样比较批量和轮数，打开大图" width="720" height="519" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.1 · 更换分类判断方法后怎样比较批量和轮数</h3>
+            <ul>
+              <li>横轴是训练轮数，柱颜色是同批原图数量。纵轴 Top 5 把正确类别排进前五就算猜对。它比图 9 允许更多候选答案。</li>
+              <li>各色柱随轮数总体上升。小批量落后的现象在较短训练时尤其明显。较长训练时多组柱接近。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=13">原论文 PDF 第 13 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b2.webp" target="_blank" rel="noopener"><img src="figures/simclr/b2.webp" alt="训练到更久以后，哪些批量仍有区别，打开大图" width="723" height="567" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.2 · 训练到更久以后，哪些批量仍有区别</h3>
+            <ul>
+              <li>横轴是训练轮数，纵轴是类别排第一的正确率。柱颜色对应一批里 256 到 32768 张原图。该图还换了设定更新步子大小的规则。</li>
+              <li>各组总体往上。短训练里最大批量的柱有时反而较低。训练更久以后，大批量的几组柱逐渐接近。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=13">原论文 PDF 第 13 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b3.webp" target="_blank" rel="noopener"><img src="figures/simclr/b3.webp" alt="投影更看重哪些变化方向，打开大图" width="732" height="393" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.3 · 投影更看重哪些变化方向</h3>
+            <ul>
+              <li>横轴 Ranking 是从大到小的名次。纵轴 Squared eigenvalue 是特征值的平方。论文用线性投影表 W 把特征 h 变成 g(h)，特征值反映 W 对某些特殊方向放大或缩小了多少，平方表示这里比较幅度。</li>
+              <li>a 的纵轴每一格加相同的量，b 的纵轴每格按固定倍数变。用右图才能读清很小的值。前部少量方向数值较大，后面大部分方向小很多。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=15">原论文 PDF 第 15 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b4.webp" target="_blank" rel="noopener"><img src="figures/simclr/b4.webp" alt="把图片特征画成彩色点，打开大图" width="738" height="441" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.4 · 把图片特征画成彩色点</h3>
+            <ul>
+              <li>每个点是一幅图，颜色表示真实类别。图用 t-SNE 把许多维度的特征转成二维位置，横纵方向仅用于摆放。这两个方向没有指定的图像含义。</li>
+              <li>a 画的是 h，编码器读图后给的数字。b 画 z = g(h)，g 将 h 转成配对所用的数字 z。两图里有的颜色各自聚成组，也有颜色重叠。这种图能看出局部分组的大致变化。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=15">原论文 PDF 第 15 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b5.webp" target="_blank" rel="noopener"><img src="figures/simclr/b5.webp" alt="两种办法检验同一组特征，打开大图" width="951" height="492" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.5 · 两种办法检验同一组特征</h3>
+            <ul>
+              <li>横轴 Linear eval 是锁住编码器，只训练一个类别打分器后的第一名正确率。纵轴 Fine-tuning 是用有标签的图片继续训练编码器和分类器后得到的同一种正确率。左边只用 1% 的标签，右边用 10%。</li>
+              <li>每条线按不同预训练时长连接结果。两图的线都往右上方走。固定编码器时分类表现更好的设置，接着用少量标签训练时通常也更高。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=16">原论文 PDF 第 16 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b6.webp" target="_blank" rel="noopener"><img src="figures/simclr/b6.webp" alt="更换读取图片的网络以后再做比较，打开大图" width="969" height="483" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.6 · 更换读取图片的网络以后再做比较</h3>
+            <ul>
+              <li>横轴仍是只训练分类器的正确率，纵轴是让编码器也一起继续训练后的正确率。左边给 1% 的标签，右边给 10%。</li>
+              <li>点的颜色代表 Width，1×、2×、4× 是宽度倍数。形状代表 Depth，18 到 152 是 ResNet 的层数。不同配置总体沿右上方向分布。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=16">原论文 PDF 第 16 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b7.webp" target="_blank" rel="noopener"><img src="figures/simclr/b7.webp" alt="换一组较小的图片后，批量的影响，打开大图" width="526" height="358" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.7 · 换一组较小的图片后，批量的影响</h3>
+            <ul>
+              <li>横轴是训练轮数，纵轴 Top 1 是第一名猜对的比例。颜色是每批原图数量。黑色短线表示几次不同训练设置得到的结果有多分散，用标准差画出。</li>
+              <li>前面的柱随训练明显变高，后面的不同颜色更接近。这里最大批量并未一直领先。这组小图片叫 CIFAR-10。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=18">原论文 PDF 第 18 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/simclr/b8.webp" target="_blank" rel="noopener"><img src="figures/simclr/b8.webp" alt="相似分数放大多少会改变结果，打开大图" width="1008" height="435" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 B.8 · 相似分数放大多少会改变结果</h3>
+            <ul>
+              <li>横轴 Batch size 是一批里的原图数量，纵轴 Top 1 是第一名猜对的比例。图例 Temperature 指公式里的 τ，决定相似分数的差别被放大多少。颜色区分 0.1、0.5、1.0。黑线表示多次设置结果的标准差。</li>
+              <li>a 汇总最多训练 300 轮的设置。b 汇总训练超过 300 轮的设置。训练较久时，这张图中的黄色柱在每种批量都较高。左图里蓝柱和黄柱的高低会随批量变化。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2002.05709v3#page=19">原论文 PDF 第 19 页 ↗</a>
+          </figcaption>
+        </figure>
+          </div>
+        </details>
+        <div class="source-links"><a class="text-link" href="https://arxiv.org/pdf/2002.05709v3">阅读完整论文 ↗</a></div>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2020 年 · SimCLRv2</strong> 先用许多没标名字的照片练习配对，再让较大的网络用少量标过类别的图学会分类。最后还能用大模型的输出教一个更小的分类模型。<a class="figure-source" href="https://arxiv.org/abs/2006.10029">SimCLRv2 论文 ↗</a></li>
+          <li><strong>2020 年 · MoCo v2</strong> 继续用队列保存干扰候选，同时借用了 SimCLR 的小投影网络和更多图片变换。它展示了同一种做题前处理可以配上不同的候选来源。<a class="figure-source" href="https://arxiv.org/abs/2003.04297">MoCo v2 论文 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel wide quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="共 256 个视图。去掉查询本身和同图的正视图，剩下 254 个负视图。">
+            <legend>1. 一个批次有 128 张原图，每张生成两个视图。对其中一个查询视图，有多少个负视图？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>127 个</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>128 个</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>254 个</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>255 个</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="增强视图先经过编码器，再经过小投影头，损失在投影后的向量之间计算。">
+            <legend>2. 计算 SimCLR 的训练损失时，直接比较的是哪层输出？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>投影头输出</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>真实标签</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>原始像素</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>线性分类概率</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="3" data-explanation="通常取编码器读出的特征，也就是投影头之前的数字。">
+            <legend>3. 训练完成后，要锁住编码器，只训练简单的类别打分器。它应该读取什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>负样本的队列编号</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>相似度分母</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>图像增强的随机数</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>投影前的编码器特征</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="1" data-explanation="原始 SimCLR 使用批内其他图片的视图。MoCo 用队列跨批次收集键。">
+            <legend>4. 与 MoCo 相比，原始 SimCLR 的负样本来源有什么不同？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>使用历史动作</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>直接来自当前批次的其他图片</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>由单独的生成模型产生</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>全来自同一图的两份视图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="2" data-explanation="改色会让两份裁剪更难仅凭颜色配对。它们仍然来自同一张图。">
+            <legend>5. 裁剪以后再改颜色，会怎样改变配对练习？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>把向量变成类别编号</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>让模型更容易缓存训练标签</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>降低只靠颜色分布匹配两份裁剪的机会</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>让两份输入拥有完全相同的像素</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+
+    <footer class="lesson-footer">
+      <a class="text-link" href="moco.html">← 上一课 MoCo</a>
+      <a class="text-link" href="byol.html">下一课 BYOL →</a>
+    </footer>
+  </main>
+</body>
+</html>

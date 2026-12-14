@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>MoCo · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="moco">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-31">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 31 课 · 视觉表征</span>
+      <h1>MoCo</h1>
+      <p class="paper-title">2019 年首次公开 · 2020 年发表于 CVPR · Momentum Contrast for Unsupervised Visual Representation Learning</p>
+      <p class="lesson-intro">给电脑一张照片的两个版本。比如一张有整只狗，另一张只截出它的头。MoCo 用这种配对练习，让电脑从没有人工标签的照片里学会读图。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="课程目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>想象桌上有很多照片。老师先把每张照片各做两份随机裁剪，再给你一份裁剪，请你从候选里找出来自同一张原图的另一份。那份叫正样本，其余来自其他照片的候选叫负样本。候选里即使也有一只狗，只要来自另一张原图，在这个练习里就当作负样本。</p>
+        <p>实际训练时，模型会把每份裁剪变成一组数字，再给两组数字的相似程度打分。它要学的是在候选里把正样本排得靠前。练习做完以后，这个读图的模型可以用到新的任务里。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>给百万张图片逐张标出物体名字很费工。原图和裁剪的来源可以由程序记录，天然就知道哪两份来自同一张图。希望模型在解决这个练习时，学会认出裁剪后仍能看见的物体线索。</p>
+        <p>如果候选只有眼前这一小批图，配对练习就少了许多可比较的图。如果直接把以前算过的数字拿来，负责算这些数的网络可能已经变了很多。MoCo 想兼顾候选够多和前后算出的数字仍能互相比。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，输入一批没有类别标签的图片。程序从每张原图做出两个版本，再拿早先图片算好的数字当干扰候选。</li>
+          <li><strong>训练后取特征时</strong>，输入一张新图即可。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li><strong>练习时</strong>，模型给每个候选一个相似分数。分数用来计算匹配得好不好。</li>
+          <li><strong>实际使用时</strong>，保留读图网络输出的一组数字，也就是图像特征。要报出“狗”或画框，需要加上会完成该任务的部分。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>MoCo 属于<strong>对比学习</strong>。训练要同时比较应该配对的图和用来干扰的图。配对答案由图片来源自动给出，因此它也是<strong>自监督</strong>方法。</p>
+        <p><a href="resnet.html">ResNet</a> 是可以用于读图的网络结构。MoCo 给这样的网络出练习题。<a href="simclr.html">SimCLR</a> 也是对比学习，干扰候选取自当前这批图片。<a href="byol.html">BYOL</a> 练习预测同图特征，训练时省去了与其他原图的比较。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <p>第一份裁剪用查询编码器读出数字，叫查询。第二份裁剪用另一份编码器读成候选数字，论文把候选称为键。当前原图的第二份裁剪提供正确候选。先前几步保留的键提供干扰候选。每一步把新键放到队列末尾，移走最旧的一批。</p>
+        <p>负责读候选图的编码器每一步只向查询编码器靠近一点，所以隔几步算的数更容易互相比。这里把新旧两套参数按比例混合，叫动量更新。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <h3>正确候选在所有候选里得到多少分量</h3>
+        <p class="equation">L = −ln <span class="fraction"><span>exp(q · k₊ ÷ τ)</span><span>∑ᵢ exp(q · kᵢ ÷ τ)</span></span></p>
+        <ul>
+          <li><code>L</code> 是这道配对题的损失。<code>q</code> 是查询向量，<code>k₊</code> 是正确候选的向量。<code>kᵢ</code> 是第 <code>i</code> 个候选向量。求和符号 <code>∑ᵢ</code> 把正确候选和队列里的干扰候选都算进去。</li>
+          <li><code>·</code> 是点积，把两组数逐项相乘再相加。原版将向量长度调成 1，此时点积越大，方向越接近。<code>τ</code> 是正数，值越小，分数差别在后面越容易放大。</li>
+          <li><code>exp</code> 是指数函数，把每个分数变成正数。分式把正确候选的这一份除以所有候选的总和。<code>ln</code> 是自然对数。取负对数后，正确候选占的份额越大，损失越小。</li>
+        </ul>
+        <h3>怎样慢慢更新读候选图的网络</h3>
+        <p class="equation">θₖ ← m × θₖ + (1 − m) × θ<sub>q</sub></p>
+        <ul>
+          <li><code>θₖ</code> 是键编码器的参数，<code>θ<sub>q</sub></code> 是查询编码器的参数。箭头左边接收计算结果。右边的 <code>θₖ</code> 是上一步保存的参数。</li>
+          <li><code>m</code> 决定保留旧值的比例。假设它等于 0.99，每次就取 99% 的旧参数和 1% 的新查询参数。原来存在队列里的键照旧保存，直到轮到它们离开队列。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。每张图下方可以打开原论文对应的页码。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/moco/1.webp" target="_blank" rel="noopener"><img src="figures/moco/1.webp" alt="一份查询怎样和一队候选比较，打开大图" width="708" height="402" decoding="async"></a>
+          <figcaption>
+            <h3>图 1 · 一份查询怎样和一队候选比较</h3>
+            <ul>
+              <li>左下角 x 的 query 上标表示这份裁剪当查询。箭头往上，绿色 encoder 把它读成查询向量 q。右下角 x 上标 key 的几份图是候选来源，0、1、2 是候选序号。蓝色 momentum encoder 把它们读成键 k₀、k₁、k₂ 等。Queue 是队列，新的键放进去，旧的键按顺序移出。</li>
+              <li>上方左右箭头在 similarity 会合。这里给 q 与每个键算相似分。Contrastive loss 是把正确候选的分量与所有候选的总分量比较后得到的损失。实际训练把同图的这一步新键当正确候选，用以前进队的键作干扰。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1911.05722v3#page=1">原论文 PDF 第 1 页 ↗</a>
+          </figcaption>
+        </figure>
+        <details class="figure-more">
+          <summary>展开其余 3 张论文图</summary>
+          <div class="figure-grid">
+            <figure class="paper-figure">
+          <a href="figures/moco/2.webp" target="_blank" rel="noopener"><img src="figures/moco/2.webp" alt="三种方法分别怎样产生候选，打开大图" width="1494" height="399" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 2 · 三种方法分别怎样产生候选</h3>
+            <ul>
+              <li>三小图都从底部读起。x 上标 q 指查询裁剪，x 上标 k 指候选裁剪。q 和 k 是两份图算出的数字，q · k 是点积。向上的箭头传图像或数字。标着 gradient 的回头箭头表示损失引起的参数更新。</li>
+              <li>a 的 end-to-end 当场算两边，查询和候选接受训练信号。b 的 memory bank 从保存过去特征的表里 sampling，也就是抽候选，旧数很可能来自很早的训练步骤。c 的 MoCo 用 momentum encoder 计算新键，键编码器通过缓慢跟随来更新。图 1 的队列在 c 中省画了。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1911.05722v3#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/moco/3.webp" target="_blank" rel="noopener"><img src="figures/moco/3.webp" alt="把候选集合变大以后，学到的特征怎样，打开大图" width="720" height="372" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 3 · 把候选集合变大以后，学到的特征怎样</h3>
+            <ul>
+              <li>横轴 K 是候选规模，用对数刻度绘制，往右一格代表按倍数增加。在队列和历史特征表方案里 K 是干扰候选数。同批计算的方案里，K 也算上正确候选。纵轴是在固定编码器后，只训练一个简单类别打分器得到的正确率。</li>
+              <li>灰叉 end-to-end 是两路当场计算，蓝点 memory bank 是长期保存的特征，橙三角 MoCo 是用队列。三组总体都上升。图中保留较多候选后，MoCo 的提升开始变小。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1911.05722v3#page=5">原论文 PDF 第 5 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/moco/a1.webp" target="_blank" rel="noopener"><img src="figures/moco/a1.webp" alt="打乱同批分组为什么会影响配对练习，打开大图" width="723" height="330" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>图 A.1 · 打乱同批分组为什么会影响配对练习</h3>
+            <ul>
+              <li>横轴 epochs 是全部训练图片被走过的轮数。纵轴 accuracy 是判断正确的百分比。虚线统计训练中找对配对的比例。实线统计用特征找相似图来投票判断新照片类别时的正确率。</li>
+              <li>w/ ShuffleBN 是蓝线，w/o ShuffleBN 是橙线。BN 指批归一化，它会参考同一分组里多张图的数字来调节大小。ShuffleBN 把两路图片的分组打散，减少模型靠同一分组的统计量猜配对的机会。橙虚线很快接近满值，橙实线却后来下降。蓝实线在这些轮数里保持更高。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1911.05722v3#page=10">原论文 PDF 第 10 页 ↗</a>
+          </figcaption>
+        </figure>
+          </div>
+        </details>
+        <div class="source-links"><a class="text-link" href="https://arxiv.org/pdf/1911.05722v3">阅读完整论文 ↗</a></div>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2020 年 · MoCo v2</strong> 延续队列和缓慢更新的键编码器，引入 SimCLR 的两个做法。它增加更丰富的图片变换，再用一个小网络把读图得到的数字改写一遍，专门用来比较。<a class="figure-source" href="https://arxiv.org/abs/2003.04297">MoCo v2 论文 ↗</a></li>
+          <li><strong>2021 年 · MoCo v3</strong> 研究如何用同图配对来训练视觉 Transformer，也就是通过比较不同图块之间的关系来读图的网络。它保留缓慢更新的编码器，改用当批图片里的候选。<a class="figure-source" href="https://arxiv.org/abs/2104.02057">MoCo v3 论文 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel wide quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="同一张原图的两个版本是一对，其他原图提供干扰候选。">
+            <legend>1. 一张无标签图片怎样给出一个正样本对？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>从两张随机图片各取一次裁剪</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>独立地改动同一张图两次，得到两份图</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>从队列里选择相似度最低的两个键</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>用类别标签配一张图片</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="3" data-explanation="每一步把新键入队，移除最旧的键，因此队列长度能大于训练批次大小。">
+            <legend>2. MoCo 为什么能用比当前批次更多的负样本？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>重复算当前唯一的查询</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>把输入分成更多图块</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>用类别概率补齐队列</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>队列保存多个旧批次计算的键</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="损失直接影响查询编码器，键编码器通过混合新旧值慢慢跟随。">
+            <legend>3. 键编码器的参数怎样更新？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>用大部分旧参数加一点查询编码器的新参数</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>从对比损失直接反传梯度</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>每一步随机初始化</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>始终冻结在最初状态</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="正确候选与干扰候选一起比较，分母包含两者。">
+            <legend>4. 配对损失公式里，分数加起来作为分母时，算了哪些候选？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>只有负键</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>只有正键</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>正键和负键</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>分类器的类别概率</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="旧参数的比重为 0，键编码器直接复制查询编码器的当前参数。队列中原有的键继续沿用。">
+            <legend>5. 把动量设为 0 后，键编码器每一步会怎样？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>保持初始化</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>立刻复制当前查询编码器</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>立刻丢弃所有旧键</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>改为和键向量做平均</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+
+    <footer class="lesson-footer">
+      <a class="text-link" href="boltzmann-machines.html">← 上一课 玻尔兹曼机、RBM、DBN 与 DBM</a>
+      <a class="text-link" href="simclr.html">下一课 SimCLR →</a>
+    </footer>
+  </main>
+</body>
+</html>

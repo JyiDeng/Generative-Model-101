@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>SigLIP · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="siglip">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-35">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 35 课 · 视觉表征</span>
+      <h1>SigLIP</h1>
+      <p class="paper-title">2023 年首次公开 · Sigmoid Loss for Language Image Pre-Training</p>
+      <p class="lesson-intro">把一张狗图和「狗在草地上」放在一起，问它们是否配对。SigLIP 给每对图文单独判断，许多对可以一起训练。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>训练给出已知的图文对。配对的一对记为正例，换成同批的其他文字可得到负例。对每一对，模型都给出表示匹配程度的分数。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>CLIP 要在一整行或一整列中把分数换成概率。候选集合变化时，同一对图文分到的概率也会变。SigLIP 用各对独立的损失，便于在多个设备之间分块计算。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给一批已知图文对，搭配产生正例和负例。</li>
+          <li><strong>使用时</strong>，给图像和想比较的文字。分类时可以准备多个候选句子。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>双编码器分别输出图像特征和文字特征。</li>
+          <li>两组特征给出配对分数。它可用来排序，例如找出最符合一张照片的候选文字。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>SigLIP 是图文对比学习。CLIP 在一批候选里挑配对，SigLIP 对每对分开判断是否配对。训练仍然需要正例和负例。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>读出图文特征并把长度调成 1。点积给出相似程度，再用可学习的比例和偏置调整分数。</li>
+          <li>同一位置的真实配对取正号，不同位置的组合用负号。对每个分数单独算损失。</li>
+          <li>将所有配对的损失合起来。实现可以把图文组合切成小块，逐块计算后相加。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">ℓ = ln(1 + exp(−y × s)) </p>
+        <ul>
+          <li> s 是这一对图文的分数，y 是标签，正对取 +1，负对取 −1。 </li>
+          <li> exp 是指数函数，ln 是自然对数，ℓ 是这对的损失。正对分数越大或负对分数越小，损失越低。批次训练合并这些单对损失。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/siglip/1.webp" target="_blank" rel="noopener"><img src="figures/siglip/1.webp" alt="原论文图 1 · 分块计算许多图文对，打开大图" width="1395" height="673" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 分块计算许多图文对</h3>
+            <ul>
+              <li>四幅矩阵表示 3 个设备各有 4 对图文，总共 12 对。行列是图和文的编号，设备分组用不同颜色标出。加号是匹配，减号是错配。</li>
+              <li>第一幅展示全表。后几幅用黄色标出某一轮每台设备在算的小方块。设备交换文字特征，让本地的图片能陆续和其他设备的文字比较。每对损失独立，所以各块结果可以相加。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2303.15343#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/siglip/2.webp" target="_blank" rel="noopener"><img src="figures/siglip/2.webp" alt="原论文图 2 · 批次大小改变时的分类读出，打开大图" width="1395" height="488" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 批次大小改变时的分类读出</h3>
+            <ul>
+              <li>三图横轴 Batch Size (k) 是每批例子的数量，k 表示千。左、中图纵轴是用文字提示做 ImageNet 分类的正确率，右图纵轴是多语言检索的平均能力。绿线 Sigmoid 是本课方法，橙线 Softmax 是对比方案。</li>
+              <li>左图 SigLiT 固定图像侧进行训练，中图 SigLIP 训练图文两侧，右图 mSigLIP 是多语言版本。小批时绿线通常较高。到较大批次，左、中图的差距缩小。右图的检索也未随批次一直上升。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2303.15343#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2025 年 · SigLIP 2</strong>。沿用图文匹配训练，同时加入帮助局部读图和多语言使用的训练任务。 <a class="figure-source" href="https://arxiv.org/abs/2502.14786">来源 ↗</a></li>
+          <li><strong>2023 年 · 图文检索</strong>。给一条文字，从图库中找分数高的图。也能用分类提示句对图片打分。 <a class="figure-source" href="https://arxiv.org/abs/2303.15343">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="它为每对图文各算一项损失。">
+            <legend>1. SigLIP 对每个组合直接问什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>这一对图文是否配对</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>同一张图要重建成什么</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>下一帧会出现什么</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>这个像素有多远</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="单独判断时也要学习降低错配的分数。">
+            <legend>2. 训练是否还需要负例？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>用像素替代所有负例</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>需要，错配的图文是负例</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>只用人工分割图</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>只要正例</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="3" data-explanation="负号让偏低的相似分数得到更小的损失。">
+            <legend>3. 负例的标签 y 取什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>与批次大小相同</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>+1</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>0.5</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>−1</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="单对项没有用其他候选分数作分母。">
+            <legend>4. 换入更多无关候选时，同一对的单对损失怎样？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>只要它自己的分数不变，这一项就不变</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>必须被设为 0</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>一定成倍增加</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>直接变成像素差</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="每对的损失能逐块计算，再加起来。">
+            <legend>5. 分块计算的直观好处是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>可以只在内存里保存正在计算的一小块配对</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>把所有文字变成同一个类别</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>可以不用读图片</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>去掉训练需要的正负例</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="perceiver.html">← 上一课 Perceiver / Perceiver IO</a>
+      <a class="text-link" href="dino.html">下一课 DINO →</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>DINOv2 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="dinov2">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-37">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 37 课 · 视觉表征</span>
+      <h1>DINOv2</h1>
+      <p class="paper-title">2023 年首次公开 · DINOv2: Learning Robust Visual Features without Supervision</p>
+      <p class="lesson-intro">一张自行车照片可以给出一份概括整张图的数字，也可以给每个位置留下数字。DINOv2 在一次训练里照顾这两种读法。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>训练用没有人工类别答案的图片。对整图，学生要给出接近教师的输出。对遮住的图块，学生要猜教师在同位置看到的信息。用这个读图网络做别的任务，还要加上决定输出形态的部件。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>相近的图片可能大量重复，少见的内容也容易被预训练忽略。作者先从大图片库选更合适的数据，再训练同时关注整图和局部的特征，方便同一个读图网络服务不同任务。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给筛选过的图片，做同图多种裁剪，并在学生输入中遮一些位置。</li>
+          <li><strong>使用时</strong>，输入新图。下游任务可以固定读图网络，只训练一个简单的输出部分。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>CLS 位置给整张图的特征，例如可以用于分类或图像检索。</li>
+          <li>图块位置保留各区域的特征，可以交给估深度、画边界等部件。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>DINOv2 是自监督视觉编码器。训练结合了 DINO 的整图匹配、iBOT 的遮挡图块匹配，还用额外的目标让样本表示散开一些。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>用已有的读图网络得到图像相似度，然后针对参考图片在大库找相近候选，同时处理重复。</li>
+          <li>让教师看未遮的图，学生看裁剪或带遮挡的图。整图匹配比较不同裁剪，遮挡损失比较对应图块。</li>
+          <li>训练完成后可以固定整个视觉编码器。给需要的整图或图块特征接一个任务输出。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = L<sub>整图</sub> + L<sub>图块</sub> + λ L<sub>分散</sub> </p>
+        <ul>
+          <li> L 是总体训练损失。L<sub>整图</sub> 比较师生的图像概率，L<sub>图块</sub> 比较被遮位置的预测和教师给的目标。 </li>
+          <li> L<sub>分散</sub> 鼓励不同图片的特征更均匀地分布。λ 是这一项的权重。公式按三个目标的关系简写。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dinov2/1.webp" target="_blank" rel="noopener"><img src="figures/dinov2/1.webp" alt="原论文图 3 · 从大图库找合适的训练图，打开大图" width="1322" height="421" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 3 · 从大图库找合适的训练图</h3>
+            <ul>
+              <li>上方 Uncurated Data 是未选的大图库，下方 Curated Data 是用作参考的图。Embedding 先把图变成可比较的数字。Deduplication 去掉重复或极相似的候选，红叉表示移除。</li>
+              <li>Retrieval 从保留下来的候选中找与参考内容接近的图片。右侧 Augmented Curated Data 是把找到的图并入参考集合，供后续学习。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dinov2/2.webp" target="_blank" rel="noopener"><img src="figures/dinov2/2.webp" alt="原论文图 1 · 给局部特征上色，打开大图" width="1325" height="578" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 给局部特征上色</h3>
+            <ul>
+              <li>a 到 d 展示几组原图和它们的彩色特征图。PCA 把每块本来很多的数字改画成几个主要变化方向的颜色，便于并排看。不同组分别计算，不能拿不同组的颜色当同一个类别。</li>
+              <li>机翼、动物身体或车辆部件在同组图里常有接近的颜色。论文用第一项去掉背景，再把另外几个方向画出来。图中没有逐个部件的人工标注。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2024 年 · Depth Anything</strong>。用 DINOv2 初始化视觉编码器，再用深度标签和自动生成的深度图训练逐像素读出。 <a class="figure-source" href="https://arxiv.org/abs/2401.10891">来源 ↗</a></li>
+          <li><strong>2024 年 · DINO-WM</strong>。固定 DINOv2 来读连续画面，另训一个预测动作会怎样改变图块特征的网络。 <a class="figure-source" href="https://arxiv.org/abs/2411.04983">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="整图表示适合交给分类器。">
+            <legend>1. 要判断整张图大致是什么，可以先读什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>CLS 的整图特征</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>下一帧的动作量</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>每张图的文件名</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>随机遮挡的位置表</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="局部任务需要知道特征在图上的位置。">
+            <legend>2. 要在图上画物体边界，什么信息更直接？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>保留位置的图块特征</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>图像文件的字节数</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>训练轮数</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>整批图片的标签总数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="2" data-explanation="图块目标沿用同一处教师特征。">
+            <legend>3. 图块任务的教师答案从哪里来？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>任意另一张图片的目标位置</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>人工给每块标中文</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>教师看到的同一个块位置</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>学生对原色的估计</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="3" data-explanation="先构造图片集合，再用它训练。">
+            <legend>4. 筛选图片发生在哪里？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>修改答案概率的最后一步</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>读取深度的解码器里</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>每次使用模型以后</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>模型预训练之前的数据准备</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="读图特征与预测动作结果由不同部分负责。">
+            <legend>5. 固定 DINOv2 后，DINO-WM 还需训练什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>给定动作后预测未来的网络</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>生成照片的文案模板</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>人工类别词表</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>DINOv2 已学过的每个参数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="dino.html">← 上一课 DINO</a>
+      <a class="text-link" href="dinov3.html">下一课 DINOv3 →</a>
+    </footer>
+  </main>
+</body>
+</html>

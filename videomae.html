@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>VideoMAE · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="videomae">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-44">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 44 课 · 掩码预测</span>
+      <h1>VideoMAE</h1>
+      <p class="paper-title">2022 年首次公开 · VideoMAE: Masked Autoencoders are Data-Efficient Learners for Self-Supervised Video Pre-Training</p>
+      <p class="lesson-intro">用少量看得见的视频片段补出缺失画面。VideoMAE 把同一个位置沿时间盖住，减少从隔壁一帧照抄的机会。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>比如一个人把球从左手移到右手。遮住画面的一些位置后，网络要从还露出的块猜被盖区域各时刻的像素。训练答案来自完整视频。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>相邻两帧往往非常相像。如果第一帧某块被遮住，第二帧却完整露出来，模型可能直接抄过去。作者希望遮挡方式让模型多利用物体位置和运动线索。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>预训练时</strong>，输入一段视频，用一部分可见的时空块读出特征。目标从原视频中准备。</li>
+          <li><strong>动作识别时</strong>，输入视频片段，由训练好的编码器读出信息。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>预训练解码器输出被遮区域的像素预测。</li>
+          <li>做动作识别时，接上的分类器输出各个动作类别的分数。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>VideoMAE 是视频掩码自编码器。它把 MAE 的图块扩成含时间的时空块。每个时空块覆盖连续几帧的一小片区域。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>抽取视频片段，按空间和时间切成小块。随机挑选一些空间位置，在所有时间上遮住同一组位置。</li>
+          <li>只用可见块做编码。在解码时，把可见特征和表示缺口的标记按时空位置排列。</li>
+          <li>预测被遮区域的像素。练好后可取编码器特征，让另外的分类器识别动作。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = (1 ÷ m) Σᵢ (xᵢ − x̂ᵢ)² </p>
+        <ul>
+          <li> i 枚举被遮时空块上的像素数值，m 是参与计算的数值总数。 </li>
+          <li> xᵢ 是重建目标，x̂ᵢ 是预测值。Σᵢ 是求和，L 衡量被遮视频在像素上重建得有多接近。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/videomae/1.webp" target="_blank" rel="noopener"><img src="figures/videomae/1.webp" alt="原论文图 1 · 从视频切块到补画面，打开大图" width="1118" height="264" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 从视频切块到补画面</h3>
+            <ul>
+              <li>左端是连续画面。Cube Embedding 把跨时间的小方块变成数字。Tube Masking 使用沿时间重复的遮挡。灰色小块和红色标记表示被遮的位置，只将可见块交给编码器。</li>
+              <li>可见块读出的数字和灰色遮挡标记在右边补齐位置，交给 Decoder。末端 Target Video 是要对照的原视频。彩色方格主要用来区分中间步骤。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2203.12602v3#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/videomae/2.webp" target="_blank" rel="noopener"><img src="figures/videomae/2.webp" alt="原论文图 2 · 同一个空间位置能不能照抄，打开大图" width="1124" height="332" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 同一个空间位置能不能照抄</h3>
+            <ul>
+              <li>每格用带小球的连续画面举例，横向表示时间，红色覆盖是被遮区域。a 是原视频。b 整帧一起遮住或露出，c 随机在时空位置遮盖，d 用沿时间重复的管状遮挡。</li>
+              <li>对照 b、c 和 d 的同一个画面位置。如果邻近一帧还露出那里，就容易复制。d 中同一空间格跨帧一起遮住，减少了这条途径。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2203.12602v3#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2022 年 · VideoMAE 的动作识别</strong>。把训练好的视频特征接到动作分类器，判断视频里做的是哪一种动作。 <a class="figure-source" href="https://arxiv.org/abs/2203.12602">来源 ↗</a></li>
+          <li><strong>2023 年 · VideoMAE V2</strong>。把视频遮挡训练扩到更大的模型，并减少解码器要处理的位置。 <a class="figure-source" href="https://arxiv.org/abs/2303.16727">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="遮挡在空间上随机选，在时间上重复使用。">
+            <legend>1. 管状遮挡表示什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>把完整视频只保留最后一帧</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>每一帧都用不同的颜色</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>同一空间位置跨时间都被盖住</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>把所有目标改成类别名</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="相邻帧经常含有非常相似的内容。">
+            <legend>2. 为什么要让遮挡沿时间持续？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>降低从邻帧直接照抄同一位置的机会</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>固定编码器所有输出</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>让动作名称变短</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>防止读取 RGB 颜色</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="它同时有时间范围和空间范围。">
+            <legend>3. 一个时空块覆盖什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>整段视频的标题</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>几帧中同一小片空间</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>每个视频的完整音频</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>不同视频的随机像素</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="3" data-explanation="原视频的像素提供重建目标。">
+            <legend>4. 预训练预测的直接目标是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>场景的真实距离</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>下一步机器人动作</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>人的名字</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>被遮区域的像素</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="3" data-explanation="分类器把读到的特征用于具体动作类别。">
+            <legend>5. 用训练好的 VideoMAE 识别动作，需要哪一步？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>必须先给它未来动作标签</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>只看解码器填进的随机标记</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>自动输出所有演员的名字</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>用视频特征再训练动作分类器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="i-jepa.html">← 上一课 I-JEPA</a>
+      <a class="text-link" href="slot-attention.html">下一课 Slot Attention →</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,77 @@
+.gallery-frame { width: min(1920px, 95%); margin-inline: auto; }
+main.gallery-frame { padding-bottom: 52px; }
+.gallery-tools {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px 0 12px; background: var(--paper);
+}
+.gallery-tools h1 { margin-right: auto; font-size: clamp(22px, 2.3vw, 34px); }
+.gallery-tools input {
+  width: min(25vw, 320px); min-width: 0; padding: 9px 14px;
+  border: 1px solid #c7c6d0; border-radius: 10px; font: inherit; font-size: 14px;
+}
+.columns { display: flex; padding: 4px; background: #e6e5ec; border-radius: 11px; }
+.columns button, dialog button {
+  padding: 6px 16px; border: 0; border-radius: 8px; font-size: 14px;
+  font-weight: 650; background: transparent; color: var(--muted);
+}
+.columns button[aria-pressed="false"]:hover, dialog button:hover { background: var(--lilac); color: var(--purple); }
+.columns [aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.gallery-info {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline;
+  color: var(--muted); font-size: 14px; margin-bottom: 18px;
+}
+.gallery-grid { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: clamp(8px, 1vw, 18px); }
+.model-card {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--white); border: 1px solid var(--line); border-radius: 14px;
+}
+.model-card:hover, .model-card:focus-within { border-color: var(--purple); }
+.model-card :focus-visible { outline-offset: -3px; }
+.thumbnail {
+  position: relative; width: 100%; aspect-ratio: 1.6; padding: 0;
+  border: 0; background: white; cursor: zoom-in;
+}
+.thumbnail img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4%; object-fit: contain; }
+.model-card a {
+  display: flex; flex: 1; justify-content: center; align-items: center; gap: 7px;
+  padding: 9px 5px; background: #f8f7fc; border-top: 1px solid #eeedf4;
+  text-align: center; text-decoration: none; font-size: clamp(13px, 1vw, 17px);
+  line-height: 1.35; font-weight: 700; overflow-wrap: anywhere;
+}
+.model-card small { color: var(--muted); font-weight: 500; }
+.model-card a:hover { background: var(--lilac); color: var(--purple); }
+#reading { margin-top: 30px; scroll-margin-top: 100px; }
+#reading h2 { font-size: 22px; margin-bottom: 16px; }
+.reading-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.reading-list > div { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.reading-list details { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.reading-list summary { cursor: pointer; }
+.reading-list details a { display: block; margin-top: 6px; }
+html:has(dialog[open]) { overflow: hidden; }
+dialog { width: min(94vw, 1500px); max-width: none; padding: 0; border: 0; border-radius: 18px; color: var(--ink); }
+dialog::backdrop { background: rgb(15 14 27 / 78%); }
+.viewer-head, .viewer-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; }
+.viewer-head a { font-size: 17px; }
+.viewer-nav { background: #f8f7fc; font-size: 14px; text-align: center; }
+.viewer-nav button { font-size: 21px; }
+dialog button { flex: none; background: white; border: 1px solid var(--line); }
+dialog button:disabled { opacity: .4; }
+#position { display: inline-block; color: var(--purple); font-variant-numeric: tabular-nums; margin-right: 8px; }
+#original { display: block; margin: 0 16px 16px; cursor: zoom-in; }
+#original img { display: block; width: 100%; height: min(70dvh, 65vw); object-fit: contain; }
+@media (max-width: 760px) {
+  .gallery-tools { flex-wrap: wrap; gap: 10px; padding-top: 12px; }
+  .gallery-tools input { order: 1; width: 100%; }
+  .columns button { padding-inline: 9px; }
+  .gallery-info, .gallery-info a { font-size: 12px; }
+  .gallery-grid { gap: 5px; }
+  .model-card { border-radius: 7px; }
+  .thumbnail { aspect-ratio: 1.15; }
+  .model-card a { flex-direction: column; gap: 2px; padding: 5px 2px; font-size: 11px; }
+  #reading { scroll-margin-top: 130px; }
+  .viewer-nav, .viewer-head { padding: 10px; gap: 6px; }
+  .viewer-nav button { padding: 4px 10px; }
+  #original { margin: 0 5px 10px; }
+  #original img { height: 55dvh; }
+}

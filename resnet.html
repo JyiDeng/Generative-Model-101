@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>ResNet · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="resnet">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-2">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 2 课 · 视觉基础</span>
+      <h1>ResNet</h1>
+      <p class="paper-title">2015 年首次公开 · 2016 年发表于 CVPR · Deep Residual Learning for Image Recognition</p>
+      <p class="lesson-intro">给电脑一张没见过的照片，让它从已知类别里选出最可能的一个。ResNet 最初用这项任务来研究一个问题。怎样让层数很多的网络也能学会读图？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="课程目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>假设你正在做一个只认猫、狗和自行车的相册。训练时你给每张照片标一个答案，比如“狗”。训练完成后，你再给一张新照片，电脑给三个类别分别打分。分数最高的类就是它的预测。</p>
+        <p>这是整张照片的分类任务。一张照片里就算同时有狗和自行车，这个例子也只要求选一个类别。把狗圈出来属于另一个任务，需要另外训练能预测位置的部分。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>读图时，网络可以先找小范围内的轮廓，再把许多小范围的信息放在一起，辨认出耳朵或车轮。每一层都接收前一层的结果。研究者希望多加几层以后，网络有机会判断更复杂的图案。</p>
+        <p>论文发现，普通网络加深以后，连已经给过答案的训练照片也可能更常猜错。比如原图标的是狗，模型却把猫排在第一，这张图就算猜错。如果 100 张图有 12 张出现这种情况，猜错类别的比例就是 12%。ResNet 想解决的是层数多了以后，网络更难学好这项任务的问题。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，输入彩色照片，另外提供每张照片的正确类别。正确类别只用于计算损失。</li>
+          <li><strong>用来预测时</strong>，输入一张彩色照片。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li><strong>判断类别</strong>时，每个候选类别有一个分数。比如狗最高，模型就选狗。</li>
+          <li><strong>交给另一个模型继续处理</strong>时，可以取出网络中间按位置排列的数字。照片左上方和右下方各自保留一组数字，这样另一个模型才有位置可用。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p><strong>网络结构</strong>讲的是一层怎样接到下一层。ResNet 是带残差连接的卷积网络。卷积是一种反复使用同一套小计算的方法。它先处理图片的一小块，再把这套计算移到别处，因此能在不同位置找同一种图案。</p>
+        <p><strong>训练方法</strong>讲的是模型靠什么答案学。原论文用人标好的类别来训练。后面的 <a href="moco.html">MoCo</a> 和 <a href="simclr.html">SimCLR</a> 也用 ResNet 读图，却会用图片自身构造配对题。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <p>一组接在一起的层叫一个块。进入残差块以后，同一份数字走两条路。直连的一路保留原来的数字，另一路经过卷积计算，给出每个位置该加上多少。两路在对应位置相加。这个改变量就是这里的残差。</p>
+        <p>假设某个位置原来是 5，卷积分支给出 −2，相加后就是 3。如果它给出 0，相加后仍是 5。原论文在相加后还做一次 ReLU。这个操作把负数变成 0，保留 0 和正数。两路的排列大小发生变化时，可以先把直连的数字改成和另一边一样的大小，再相加。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <h3>块里面算什么</h3>
+        <p class="equation">y = ReLU(x + F(x))</p>
+        <ul>
+          <li><code>x</code> 是进入这个块的一组数字。</li>
+          <li><code>F</code> 是卷积分支，<code>F(x)</code> 是它建议在每个位置加上的量。</li>
+          <li><code>+</code> 把两路同一个位置的数字相加。<code>ReLU</code> 把相加结果中的负数变成 0。<code>y</code> 是这一块交给下一块的结果。</li>
+        </ul>
+        <h3>整张照片怎样给出训练信号</h3>
+        <p class="equation">L = −ln(p)</p>
+        <ul>
+          <li><code>L</code> 是这张照片的分类损失。<code>p</code> 是模型分给正确类别的概率。所有候选类别的概率加起来是 1。</li>
+          <li><code>ln</code> 是自然对数。前面的负号让正确类别概率越高，损失就越小。</li>
+        </ul>
+        <p>同一张狗的照片，给狗 0.9 比给狗 0.2 得到的损失小。训练会根据损失调整网络里的数字。训练数据提供的是“狗”这个答案，每个块该加多少由模型自己学。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。每张图下方可以打开原论文对应的页码。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/resnet/2.webp" target="_blank" rel="noopener"><img src="figures/resnet/2.webp" alt="一个残差块怎样处理输入，打开大图" width="486" height="252" decoding="async"></a>
+          <figcaption>
+            <h3>图 2 · 一个残差块怎样处理输入</h3>
+            <ul>
+              <li>从顶端开始。x 是进来的一组数字。左路经过第一层 weight layer，这是有可学习参数的一层。中间的 relu 把负数变成 0，然后第二层给出改变量 F(x)。</li>
+              <li>右边弯曲箭头标着 identity，表示 x 原样经过这条路。两路在圆圈的加号汇合。F(x) + x 表示对应数字相加。底部的 relu 再做一次同样的处理，把结果交给下一块。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <div class="figure-grid">
+          <figure class="paper-figure curve-figure" id="figure-1">
+            <a href="figures/resnet/1.webp" target="_blank" rel="noopener"><img src="figures/resnet/1.webp" alt="普通网络加深以后，训练图和新图分得怎样，打开大图" width="717" height="264" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h3>图 1 · 普通网络加深后，连训练照片的类别也更常猜错</h3>
+              <ul>
+                <li>左图纵轴 training error 看训练用过的照片，右图 test error 看留到最后检查的照片。两边都在数模型把类别猜错的百分比。横轴 iter. 是模型更新了多少次，1e4 表示刻度按一万次计。红线的普通网络有 56 层，黄线有 20 层。</li>
+                <li>先看左图。同样练到后期，56 层模型猜错训练照片的比例更高。右图也看到它在测试照片上更常猜错。作者用这两幅图提出后面要解决的问题。</li>
+              </ul>
+              <div class="figure-qa">
+                <h4>为什么在约 3.2 万次更新时突然下降？</h4>
+                <p>作者在这个小图分类实验中预先安排了两次调整，在 3.2 万和 4.8 万次更新时各把学习率除以 10。学习率控制每次把模型参数改多少。曲线在第一次调整后下降最明显。一种直观理解是，模型已经学到一些规律，接下来用小步更新可以在现有参数附近细调，减少一步走得太远的情况。</p>
+                <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=7">原论文第 4.2 节的训练设置 ↗</a>
+              </div>
+              <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=1">原论文 PDF 第 1 页 ↗</a>
+            </figcaption>
+          </figure>
+          <figure class="paper-figure large-diagram" id="figure-3">
+            <a href="figures/resnet/3.webp" target="_blank" rel="noopener"><img src="figures/resnet/3.webp" alt="三种读图网络从图片到分类分数，打开大图" width="708" height="1689" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h3>图 3 · VGG-19 与两种 34 层网络怎样读图</h3>
+              <ul>
+                <li>从每列顶部的 image 向下读。<a href="vgg.html">VGG-19</a> 是较早的卷积网络。中间的 34-layer plain 有 34 个带参数的层，数据顺着这些层走。右边的 34-layer residual 保留对应的 34 层，在这些卷积层旁加了绕过两层的连接。</li>
+                <li>3 × 3 conv, 64 表示卷积每次看一个 3 × 3 的小区域，并在每个位置给出 64 个数。把同一类数按位置排回去，就得到一张图层。这 64 张图层都覆盖同一套位置，各自记录一种模型学出来的特征。左侧 output size 的 224、112 到 7 表示每张图层一边有多少格。</li>
+                <li>pool 是把一小块的数合成一个数，avg pool 是取每张图层的平均值。fc 是全连接层，用输入的整组数字来计算新的数字。fc 1000 对 1000 个类别分别打分。右列的实线弯箭头原样传数据，虚线弯箭头表示两路的形状需要先对齐才能相加。</li>
+              </ul>
+              <div class="figure-qa">
+                <h4>为什么 19 层和 34 层会画在一起？</h4>
+                <p>左列 VGG-19 给出当时常见的做法，帮助你看出中列借用了多层小卷积。中列也改了缩小图层的做法和末尾的分类结构。VGG-19 还提供了计算量的参照。中列虽然层数更多，开头更早缩小图层，论文算出的总运算量比 VGG-19 少。要看加上残差连接有什么影响，请对照同为 34 层的中列和右列，再看<a class="text-link" href="#figure-4">图 4 的训练曲线</a>。</p>
+              </div>
+              <div class="figure-qa">
+                <h4>为什么写了 /2，有时图层数翻倍，有时保持原数？</h4>
+                <p><code>/2</code> 表示步长为 2。计算窗口沿横向或纵向每次移动两格，所以这里每张图层的高和宽都减半。图层数由这一步用的操作决定。可以按「高 × 宽 × 图层数」读中列的这两处。</p>
+                <ul>
+                  <li><strong>中列的 pool, /2</strong> 把 <code>112 × 112 × 64</code> 变成 <code>56 × 56 × 64</code>。它在每张图层上分别缩小，64 张图层继续保留。</li>
+                  <li><strong>再往下的 3 × 3 conv, 128, /2</strong> 把 <code>56 × 56 × 64</code> 变成 <code>28 × 28 × 128</code>。<code>/2</code> 决定边长减半，<code>128</code> 说明这次卷积要输出 128 张图层。每个位置的数翻倍了，位置数只有原来的四分之一，所以总数仍减少了一半。</li>
+                </ul>
+                <p>作者在若干阶段交界处用更小的网格来记录更多种特征。左列的 VGG 中也能看到分开做这两件事。<code>pool, /2</code> 先把每张图层缩小，下面的 <code>3 × 3 conv, 128</code> 再把图层数从 64 增到 128。VGG 后面还有池化之后图层数保持 512 的例子。</p>
+              </div>
+              <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=4">原论文 PDF 第 4 页 ↗</a>
+            </figcaption>
+          </figure>
+          <figure class="paper-figure curve-figure" id="figure-4">
+            <a href="figures/resnet/4.webp" target="_blank" rel="noopener"><img src="figures/resnet/4.webp" alt="同样加深网络时，残差连接带来什么变化，打开大图" width="1491" height="432" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h3>图 4 · 在 ImageNet 上加深普通网络和 ResNet</h3>
+              <ul>
+                <li>青色是 18 层，红色是 34 层。左图的 plain 指普通卷积网络，右图是带残差连接的 ResNet。横轴按一万次更新计。纵轴是猜错类别的百分比。细线看训练照片，粗线看验证照片，也就是留来检查训练效果的照片。</li>
+                <li>先在同一张小图里比较红线和青线。左图加深普通网络后，红线更高。右图加深 ResNet 后，红线更低。也可以跨小图对照两条 34 层红线，看看图 3 中列和右列的结构训练得怎样。图 4 的残差连接没有额外的可学习参数，所以这个比较更容易看出连接方式的影响。</li>
+              </ul>
+              <div class="figure-qa">
+                <h4>和图 1 相比，这次多回答了什么？</h4>
+                <p><a class="text-link" href="#figure-1">图 1</a>在小图片集上用两种普通网络找出问题。图 4 换用 ImageNet 的照片，在相同的 18 层和 34 层下分别跑普通网络和 ResNet，因此能看到加了残差连接以后，加深网络的结果怎样变化。</p>
+              </div>
+              <div class="figure-qa">
+                <h4>为什么曲线在约 15 万和 30 万次更新时下降得特别快？</h4>
+                <p>论文第 3.4 节说，ImageNet 训练中，猜错比例降得越来越慢时，作者就把学习率除以 10。图上的明显转折在横轴的 15 和 30 附近，对应约 15 万和 30 万次。左右两类网络都出现了这个变化。这些转折正好出现在训练把更新步子调小的时候。</p>
+                <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=4">原论文第 3.4 节的训练设置 ↗</a>
+              </div>
+              <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=5">原论文 PDF 第 5 页 ↗</a>
+            </figcaption>
+          </figure>
+          <figure class="paper-figure">
+            <a href="figures/resnet/5.webp" target="_blank" rel="noopener"><img src="figures/resnet/5.webp" alt="两种残差块里的数字怎样走，打开大图" width="660" height="261" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h3>图 5 · 两种残差块里的数字怎样走</h3>
+              <ul>
+                <li>左图 64-d 指每个位置有 64 个数字。左路连续做两次 3 × 3 卷积，每次都输出 64 个数。右侧弯线上原输入直接过去，两路在加号相加。</li>
+                <li>右图 256-d 是每个位置有 256 个数字。第一个 1 × 1, 64 只在同一个位置混合数字，把 256 个变成 64 个。中间的 3 × 3, 64 读取邻居，末尾的 1 × 1, 256 再变回 256 个，才能和绕过去的 256 个数字相加。relu 仍把负数变成 0。</li>
+              </ul>
+              <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=6">原论文 PDF 第 6 页 ↗</a>
+            </figcaption>
+          </figure>
+          <figure class="paper-figure curve-figure" id="figure-6">
+            <a href="figures/resnet/6.webp" target="_blank" rel="noopener"><img src="figures/resnet/6.webp" alt="残差网络继续加深以后，打开大图" width="1248" height="315" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h3>图 6 · 回到图 1 的小图片集，把网络继续加深</h3>
+              <ul>
+                <li>横轴按一万次更新计，纵轴是猜错类别的百分比。虚线看训练图，粗实线看测试图。图例里 plain 表示普通网络，ResNet 和 residual 表示带残差连接的网络，后面的数字是层数。</li>
+                <li>左图的普通网络加深以后，训练照片通常更难猜对。中图里的 ResNet 加深后，在这些设置里总体猜得更准。右图单独比较 110 和 1202 层。两条训练线都很低，1202 层在测试照片上更常猜错类别。</li>
+              </ul>
+              <div class="figure-qa">
+                <h4>图 1 和图 4 都看过了，图 6 多讲了什么？</h4>
+                <p>左图把<a class="text-link" href="#figure-1">图 1</a>的两种层数放进更多层数的比较中。中图在同一小图片集上加了 ResNet，可以对照<a class="text-link" href="#figure-4">图 4</a>在 ImageNet 上看到的结果。右图再问，层数从 110 加到 1202，训练图已经猜得很准，新图还会一起变准吗？图里的 1202 层模型在新图上更常猜错类别。</p>
+              </div>
+              <div class="figure-qa">
+                <h4>为什么又在相近的更新次数出现台阶？</h4>
+                <p>这组小图实验按图 1 的办法，在 3.2 万和 4.8 万次更新时把学习率各除以 10。左图和中图最显眼的是第一次调整附近的下降。右图只截取 3.5 万次左右以后的曲线，所以你看不到第一次下降。</p>
+                <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=7">原论文第 4.2 节的训练设置 ↗</a>
+              </div>
+              <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=8">原论文 PDF 第 8 页 ↗</a>
+            </figcaption>
+          </figure>
+          <figure class="paper-figure">
+            <a href="figures/resnet/7.webp" target="_blank" rel="noopener"><img src="figures/resnet/7.webp" alt="每层产生的数字通常变化多大，打开大图" width="708" height="366" loading="lazy" decoding="async"></a>
+            <figcaption>
+              <h3>图 7 · 每层产生的数字通常变化多大</h3>
+              <ul>
+                <li>纵轴 std 指标准差，用来量出一组数字散得多开。论文读取每个 3 × 3 卷积层经归一化后、过 ReLU 前的结果。实线是不同层数的 ResNet，虚线是不同层数的普通网络。</li>
+                <li>上图横轴按真实层号排列。下图把各层从标准差最大到最小重新排一遍，因此横轴成了名次。这张图中许多残差层的标准差较小，和它们只需计算改变量的解释相符。</li>
+              </ul>
+              <a class="figure-source" href="https://arxiv.org/pdf/1512.03385v1#page=8">原论文 PDF 第 8 页 ↗</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="source-links"><a class="text-link" href="https://arxiv.org/pdf/1512.03385v1">阅读完整论文 ↗</a></div>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2017 年 · Mask R-CNN</strong> 给照片里的每只动物画出轮廓。它的版本之一先让 ResNet 把照片读成保留位置的数字，再由后续部分预测物体类别、方框和轮廓。<a class="figure-source" href="https://arxiv.org/abs/1703.06870">Mask R-CNN 论文 ↗</a></li>
+          <li><strong>2019 年 · MoCo</strong> 用没有类别标签的照片练习配对。ResNet 负责把每个裁剪变成一组数字，MoCo 负责决定哪些数字应该互相接近。<a class="figure-source" href="https://arxiv.org/abs/1911.05722">MoCo 论文 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel wide quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="连给过答案的照片也更常猜错类别，说明这个较深的普通网络更难训练。">
+            <legend>1. 同一批照片和答案，普通网络加深后连练过的照片也更常猜错类别。这说明了什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>深网络只能记住训练集</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>这组实验里，较深的普通网络更难学会区分这些训练图</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>有答案的训练照片变少了</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>残差连接会让训练照片的类别更容易被猜错</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="直连的一路原样传递，和 0 相加后仍是原输入。">
+            <legend>2. 两路大小一样，卷积分支给出的改变量全是 0。刚加完两路时得到什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>输入本身</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>全是 0 的数字</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>类别分数</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>对输入的数字图层求平均</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="3" data-explanation="两路要按位置相加，要求高和宽相同。每个位置上的数字数量也必须相同。">
+            <legend>3. 卷积那一路把高和宽改小了。直连那一路要怎样才能和它相加？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>把所有像素改成同一数值</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>给类别标签增加一列</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>让卷积一路的参数停止更新</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>把直连一路的数字也改成相同的大小</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="中间特征按位置排列，另一个模型可以查到每个位置的数字。">
+            <legend>4. 另一个模型要找出狗在照片哪里，可以从 ResNet 读取什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>分类概率</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>每个数字图层压成一个平均值后的结果</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>按图片位置排列的中间特征</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>真实类别对应的损失</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="ResNet 可以保留原来的结构，MoCo 用图片配对给它提供训练任务。">
+            <legend>5. 用 ResNet 给 MoCo 读图时，怎样训练？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>可以保留残差块，用图片配对来训练</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>必须保留原来的类别打分训练</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>要去掉所有直接连接</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>它必须输出下一帧图像</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+
+    <footer class="lesson-footer">
+      <a class="text-link" href="vgg.html">← 上一课 VGG</a>
+      <a class="text-link" href="probability-distributions.html">下一课 常见概率分布 →</a>
+    </footer>
+  </main>
+</body>
+</html>

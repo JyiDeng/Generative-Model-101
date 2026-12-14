@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>朴素贝叶斯与高斯判别分析 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="generative-classifiers">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-25">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 25 课 · 概率模型</span>
+      <h1>朴素贝叶斯与高斯判别分析</h1>
+      <p class="lesson-intro">给定一条新观测，比较哪个类别更可能产生它。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#naive-bayes">朴素贝叶斯</a>
+      <a href="#categorical-naive-bayes">类别型朴素贝叶斯</a>
+      <a href="#multinomial-naive-bayes">多项式朴素贝叶斯</a>
+      <a href="#gaussian-naive-bayes">高斯朴素贝叶斯</a>
+      <a href="#bayesian-naive-bayes">贝叶斯朴素贝叶斯</a>
+      <a href="#gda">高斯判别分析、QDA 与线性判别分析</a>
+      <a href="#svm">支持向量机 SVM</a>
+      <a href="#logistic">逻辑回归、Softmax 回归与卷积分类器</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="naive-bayes">
+        <h2>朴素贝叶斯</h2>
+        <p>训练时从带标签的样本估计类别频率和各特征在每类中的概率。预测时给每一类算一个分数，把类别先验乘以该类下各特征的概率或密度。模型假设已知类别以后各特征彼此独立。</p>
+      </section>
+      <section class="panel model-taught" id="categorical-naive-bayes">
+        <h2>类别型朴素贝叶斯</h2>
+        <p>每项特征都有一张类别概率表。例如预测水果类别时，颜色有自己的红、绿、黄三项概率，形状另有一张表。训练时按已知水果类别分别统计。</p>
+      </section>
+      <section class="panel model-taught" id="multinomial-naive-bayes">
+        <h2>多项式朴素贝叶斯</h2>
+        <p>把一篇文章写成词的计数。给每个文章类别学习一个词的概率表。同一个词出现三次，它对应的对数概率在类别分数中就加三次。</p>
+      </section>
+      <section class="panel model-taught" id="gaussian-naive-bayes">
+        <h2>高斯朴素贝叶斯</h2>
+        <p>每类内给每个连续特征分别拟合一个单变量高斯。若同时用身高和体重，模型会分别拟合两张分布，并假定在每个类别内部两项相互独立。</p>
+      </section>
+      <section class="panel model-taught" id="bayesian-naive-bayes">
+        <h2>贝叶斯朴素贝叶斯</h2>
+        <p>给概率表设置先验，再用训练计数更新。预测时可以对参数的后验平均。这样，训练集里一次也没出现过的词仍可能得到正概率。</p>
+      </section>
+      <section class="panel model-taught" id="gda">
+        <h2>高斯判别分析、QDA 与线性判别分析</h2>
+        <p>高斯判别分析给每类拟合一个多元高斯，允许同一类的身高、体重一起变化。各类协方差不同，决策边界通常是二次曲线或曲面，称为 QDA。各类共用协方差时，二次项相消，得到线性判别分析。它和主题模型一课的 LDA 共用缩写。</p>
+      </section>
+      <section class="panel model-taught" id="svm">
+        <h2>支持向量机 SVM</h2>
+        <p>给定已标注的训练数据，找一条能把两类分开并尽量留出间隔的边界。预测时输出样本在边界的哪一边以及原始分数。</p>
+        <a class="figure-source" href="https://doi.org/10.1007/BF00994018">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="logistic">
+        <h2>逻辑回归、Softmax 回归与卷积分类器</h2>
+        <p>逻辑回归把输入的线性分数转成二分类概率。Softmax 回归同时给多个类别分配概率。卷积分类器先用卷积从图片中提取特征，再给类别打分。自回归模型可以用这两种回归方法估计每一步的条件概率。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="独立性假设用来把类别内的联合概率写成各项乘积。">
+            <legend>1. 朴素贝叶斯在什么条件下假定特征独立？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>已经知道预测概率</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>两项特征数值一样</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>已经知道类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="多项模型给每个词分配概率，并把出现次数用于加权。">
+            <legend>2. 哪种变体直接用词出现次数？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>高斯朴素贝叶斯</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>多项式朴素贝叶斯</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>QDA</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="共享协方差时两类之间共同的二次项相消。">
+            <legend>3. 每类共用协方差时，哪种判别边界可以出现？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>线性边界</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>只有圆</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>任何预定曲线</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="有正先验计数时，观察次数为零也可得到正概率。">
+            <legend>4. 平滑为什么能帮助分类没见过的词？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>它自动重新分词</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>它去掉了所有类别先验</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>先验给这个词保留了正概率</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="完整协方差矩阵含有不同连续特征之间的协方差。">
+            <legend>5. 哪种模型能在类别内部记录身高和体重的相关性？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>高斯朴素贝叶斯</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>用完整协方差的高斯判别分析</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>类别型朴素贝叶斯</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="bayesian-models.html">← 上一课 贝叶斯概念学习与离散概率模型</a>
+      <a class="text-link" href="gaussian-mixture.html">下一课 高斯混合模型与 EM →</a>
+    </footer>
+</body>
+</html>

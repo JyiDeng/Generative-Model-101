@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>SAM 2 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="sam2">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-47">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 47 课 · 空间与运动</span>
+      <h1>SAM 2</h1>
+      <p class="paper-title">2024 年首次公开 · SAM 2: Segment Anything in Images and Videos</p>
+      <p class="lesson-intro">在第一帧点一下自行车。SAM 2 之后继续圈出这辆车，还能在跟错对象时接受新的点击。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>视频里的物体会变形或暂时离开视野。用户指定某一帧中的物体，模型要把它的像素区域沿时间继续标出来。这一串对应同一目标的掩码，可以随提示修正。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>把每帧当成无关的照片，模型可能把提示应用到另一个长得很像的对象。视频分割需要记住先前看过的目标，当前帧也要能加入新提示。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，给图片或视频、目标掩码以及模拟的提示。</li>
+          <li><strong>使用时</strong>，输入图像或视频，并在选定帧给点、框或掩码。处理后续帧时还会读取记忆。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>对指定目标给出逐帧像素掩码。</li>
+          <li>输出目标是否出现的估计，并为候选掩码预测质量。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>SAM 2 是可提示的图像和视频分割模型。它把 SAM 的单帧分割加入可跨帧读取的记忆。点跟踪只追坐标，SAM 2 要圈整片像素范围。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>编码当前帧。读取此前存入的图像与目标记忆，让当前帧知道此前在追什么。</li>
+          <li>让掩码解码器综合当前帧的信息和提示。已有提示时照提示圈物体，没新提示时可以靠之前的记忆继续。</li>
+          <li>通过记忆编码器把当前帧特征和选出的掩码写进记忆。新提示到来时可以重新修正和传播。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = L<sub>掩码</sub> + a L<sub>质量</sub> + b L<sub>出现</sub> </p>
+        <ul>
+          <li> L 是训练目标的简写。L<sub>掩码</sub> 检查预测覆盖哪些像素，含关注难像素的 focal loss 和比较重合的 dice loss。 </li>
+          <li> L<sub>质量</sub> 检查预测的重合分数是否接近真实值。L<sub>出现</sub> 检查这帧有没有目标。a、b 决定这两项比重。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/sam2/1.webp" target="_blank" rel="noopener"><img src="figures/sam2/1.webp" alt="原论文图 3 · 当前帧怎样读旧记忆，打开大图" width="1320" height="331" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 3 · 当前帧怎样读旧记忆</h3>
+            <ul>
+              <li>顺 time 的画面先交给 image encoder。memory attention 让当前图像特征参考 memory bank 里的旧目标。点、框和掩码由 prompt encoder 处理。</li>
+              <li>mask decoder 画出这一帧的目标区域。memory encoder 把结果与当前画面特征写进 memory bank。上方回路把已经写下的线索交给下一次读取。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2408.00714v2#page=5">原论文 PDF 第 5 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/sam2/2.webp" target="_blank" rel="noopener"><img src="figures/sam2/2.webp" alt="原论文图 2 · 看漏了舌头时怎样纠正，打开大图" width="1311" height="497" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 2 · 看漏了舌头时怎样纠正</h3>
+            <ul>
+              <li>frame 1 到 frame 4 从左往右是狗的视频。第一行 step 1 中，用户在第 1 帧点出舌头并补上排除点，蓝箭头表示把掩码往后传播。红边圈出接受提示的图。</li>
+              <li>第二行 step 2 中，舌头一度没被模型找到，用户在第 3 帧重新点出它。绿点用于指示舌头，蓝色覆盖是模型画出的区域。旧记忆和新提示一起帮助后面的帧找回目标。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2408.00714v2#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2024 年 · 交互式视频标注</strong>。用户先选择目标，让模型向后处理，再在跟错后的帧上指出如何修正。 <a class="figure-source" href="https://arxiv.org/abs/2408.00714">来源 ↗</a></li>
+          <li><strong>2024 年 · SAM 2 的单帧模式</strong>。也能给静态图上的目标画轮廓。单帧输入无需从历史画面读取线索。 <a class="figure-source" href="https://arxiv.org/abs/2408.00714">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="已处理帧的记忆帮助目标传播。">
+            <legend>1. 视频输入的提示必须每帧都给一次吗？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>每帧必须重输所有点</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>视频不允许提示</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>不必，模型可以从先前的提示和帧继续追踪</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>只允许最后一帧提示</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="当前帧会把以前的目标线索读进来。">
+            <legend>2. 记忆有什么作用？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>替代当前帧像素</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>帮助当前帧认出先前选择的同一个对象</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>调整摄像机角度</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>提前给出后面所有真实掩码</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="模型支持在中途接受纠正。">
+            <legend>3. 发现视频追到了另一个人，可以怎样修正？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>在出问题的帧给新的提示</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>只能重拍整段视频</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>让模型输出深度</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>只能改训练数据名</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="3" data-explanation="掩码与坐标表示的内容不同。">
+            <legend>4. 输出与点跟踪有何区别？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>SAM 2 直接输出米数</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>两者都只给类别名</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>点跟踪必须输出整物体掩码</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>SAM 2 给目标覆盖的像素范围，点跟踪给点坐标</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="模型可以判断当前帧中有没有可分的目标。">
+            <legend>5. 如果物体走出画面，还能读什么输出？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>未来真实像素</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>这一帧目标是否出现的估计</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>旁观者的身份</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>目标在现实中精确的位置</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="sam.html">← 上一课 SAM</a>
+      <a class="text-link" href="depth-anything.html">下一课 Depth Anything →</a>
+    </footer>
+  </main>
+</body>
+</html>

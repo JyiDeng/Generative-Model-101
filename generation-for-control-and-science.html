@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>轨迹生成、通用智能体与科学应用 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="generation-for-control-and-science">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-59">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 59 课 · 世界模型</span>
+      <h1>轨迹生成、通用智能体与科学应用</h1>
+      <p class="lesson-intro">生成一段机器人动作或一个科学候选以后，怎样判断是否有用？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#world-models">World Models</a>
+      <a href="#infogail">InfoGAIL</a>
+      <a href="#diffuser">Diffuser</a>
+      <a href="#gato">Gato</a>
+      <a href="#palm-e">PaLM-E</a>
+      <a href="#alphatensor">AlphaTensor</a>
+      <a href="#molecules">分子生成示例</a>
+      <a href="#proteingan">ProteinGAN</a>
+      <a href="#course-sources">延伸阅读</a>
+      <a href="#quiz-gate-title">随堂练习</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel model-taught" id="world-models">
+        <h2>World Models</h2>
+        <p>用 VAE 编码游戏画面，在低维空间训练循环模型预测未来表示的分布。控制器根据当前内部状态选动作，并可利用学到的内部动态进行训练。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1803.10122">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="infogail">
+        <h2>InfoGAIL</h2>
+        <p>在模仿学习中给策略一个可抽取的隐藏变量，让不同取值对应可区分的行为方式。策略从环境观测预测动作，对抗训练比较策略和专家的行为。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/1703.08840">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="diffuser">
+        <h2>Diffuser</h2>
+        <p>把一段未来状态和动作当成整体轨迹，训练扩散模型去噪。规划时用给定的状态、目标或奖励信息约束生成结果，再从轨迹中取动作执行。</p>
+        <a class="figure-source" href="https://proceedings.mlr.press/v162/janner22a.html">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="gato">
+        <h2>Gato</h2>
+        <p>把文字、图像片段和动作等数据写进同一种序列格式，训练单一 Transformer 预测下一个符号。按任务读取其输出，可能是文字，也可能是控制动作。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2205.06175">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="palm-e">
+        <h2>PaLM-E</h2>
+        <p>把机器人的观测及其他传感数据转成可放入语言模型的表示，和文字放在同一输入序列。模型可以输出讨论场景的文本或较高层的任务步骤。</p>
+        <a class="figure-source" href="https://arxiv.org/abs/2303.03378">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="alphatensor">
+        <h2>AlphaTensor</h2>
+        <p>把寻找矩阵乘法算法写成单人搜索任务。智能体连续选取张量分解步骤，输出可检验的矩阵乘法算法。</p>
+        <a class="figure-source" href="https://www.nature.com/articles/s41586-022-05172-4">论文 ↗</a>
+      </section>
+      <section class="panel model-taught" id="molecules">
+        <h2>分子生成示例</h2>
+        <p>分子生成模型可以为候选分子提出结构，例如原子的连接或空间位置。判断任务是否完成要看候选结构是否符合指定的化学约束。</p>
+      </section>
+      <section class="panel model-taught" id="proteingan">
+        <h2>ProteinGAN</h2>
+        <p>这项研究用 GAN 学习训练数据中的蛋白质序列分布。模型产生候选序列，论文用实验检验部分候选的性质。序列是模型输出，实验结果来自后续测量。</p>
+        <a class="figure-source" href="https://doi.org/10.1038/s42256-021-00310-5">论文 ↗</a>
+      </section>
+      <section class="panel" id="course-sources">
+        <h2>延伸阅读</h2>
+        <ul>
+          <li><a class="text-link" href="dreamerv3.html">DreamerV3 ↗</a></li>
+          <li><a class="text-link" href="diffusion-foundations.html">扩散模型、DDPM、DDIM 与分数 SDE ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="VAE 先把画面压成内部表示，循环模型再预测它怎样变化。">
+            <legend>1. World Models 的循环模型预测什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>真实游戏的源代码</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>未来内部表示的分布</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>人工标好的每个像素</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="训练鼓励不同取值产生可区分的策略行为。">
+            <legend>2. InfoGAIL 的隐藏变量可用来控制什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>学到的行为方式</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>环境观测的文件尺寸</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>真实观察者的数量</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="2" data-explanation="模型在时间轴上联合更新状态和动作。">
+            <legend>3. Diffuser 在规划时一次建模什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>独立的一张终点照片</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>策略使用的随机种子列表</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>未来一段轨迹</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="1" data-explanation="每个分解给出明确的代数运算，可与指定结果比较。">
+            <legend>4. AlphaTensor 的候选解怎样检验？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>检查新闻文字的可读性</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>验证张量分解能否完成矩阵乘法</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>观察图像是否逼真</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="从分布中抽样和测量样本的性质是两个步骤。">
+            <legend>5. ProteinGAN 论文中的候选序列和后续测量分别来自哪里？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>模型提出序列，实验检验候选性质</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>模型直接写出真实实验读数</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>两者都只从语言提示里取得</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+  </main>
+  <footer class="frame lesson-footer">
+      <a class="text-link" href="jepa-wm.html">← 上一课 JEPA-WM</a>
+      <a class="text-link" href="index.html">课程目录</a>
+    </footer>
+</body>
+</html>

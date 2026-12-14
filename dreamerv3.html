@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>DreamerV3 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="dreamerv3">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-53">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 53 课 · 世界模型</span>
+      <h1>DreamerV3</h1>
+      <p class="paper-title">2023 年首次公开 · Mastering Diverse Domains through World Models</p>
+      <p class="lesson-intro">机器人先试着移动几次。DreamerV3 学会用这些经历模仿环境的变化，然后在内部模拟许多动作，练习什么情况下该怎么选。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>给模型一些实际经历，其中记录它做了什么、看到了什么、拿到多少奖励。作者希望练出一个选动作的程序，之后从当前观察就能给出动作。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>到真实环境试每种做法可能很慢。学一个大致的变化模型，就能在内部多做练习。作者还希望换到不同任务时，可以沿用同一套主要训练设置。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练世界模型时</strong>，给执行过的动作、观察、奖励和这一段是否该继续的标记。</li>
+          <li><strong>练选动作时</strong>，从记录的内部状态起步，让当前动作策略选择模拟动作。真实使用时从实际观察估计当前状态。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>世界模型输出内部状态的变化分布，并可预测观察、奖励和继续与否。</li>
+          <li>策略从内部状态输出动作或动作分布。价值网络估计以后可能得到的回报。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>DreamerV3 是基于世界模型的强化学习算法。它用预测的轨迹训练策略。MuZero 则会在实际选动作时再次搜索候选分支。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>观察进入编码器，同过去的记忆一起给当前状态。状态一部分是随序列更新的记忆，一部分是从有限类别抽样得到的数字。</li>
+          <li>世界模型预测下一状态分布，同时学习根据状态预测画面、奖励和是否继续。</li>
+          <li>想多练习时，先从真实记录的状态出发，再让策略选动作，由世界模型模拟后果。用预测奖励训练策略和价值网络。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">L = L<sub>预测</sub> + a L<sub>变化</sub> + b L<sub>表示</sub> </p>
+        <ul>
+          <li> L 是训练世界模型的总损失。L<sub>预测</sub> 比较观察、奖励与继续标记。a、b 决定另外两项的比重。 </li>
+          <li> L<sub>变化</sub> 让仅靠历史与动作得到的内部状态分布接近看过当前观察之后得到的分布。L<sub>表示</sub> 从另一侧调整，同样借助两套分布的差别。真实算法在较小的差别上设置下限。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dreamerv3/1.webp" target="_blank" rel="noopener"><img src="figures/dreamerv3/1.webp" alt="原论文图 3 · 用真实经历学模型，再用模拟练动作，打开大图" width="1325" height="589" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 3 · 用真实经历学模型，再用模拟练动作</h3>
+            <ul>
+              <li>a 是世界模型。x₁、x₂、x₃ 表示实际看到的画面，enc 变出 zₜ，dec 从内部状态画回 x̂ₜ。hₜ 是按时间更新的记忆，aₜ 是实际动作。横向箭头展示记忆怎样用已有状态和动作走向下一步。</li>
+              <li>b 是动作策略和价值训练。先从已有观察起步，随后 aₜ 由策略在模拟中挑选。r̂ₜ 表示预测的即时奖励，vₜ 表示价值估计。右侧的后续 zₜ 是模型模拟出的状态，后续没有新的真实图像输入。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2301.04104v2#page=3">原论文 PDF 第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dreamerv3/2.webp" target="_blank" rel="noopener"><img src="figures/dreamerv3/2.webp" alt="原论文图 4 · 模拟向前走很多步时的画面，打开大图" width="1322" height="605" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 4 · 模拟向前走很多步时的画面</h3>
+            <ul>
+              <li>上半是迷宫，下半是四足机器人。每组 True 行是实际图，Model 行是预测画面。左端 Context Input 是先给的几帧，之后 Open Loop Prediction 表示只用模型向前算和给定动作。</li>
+              <li>横轴 T 表示往后的时间步。可以顺着迷宫墙面或机器人的姿态比较实际和预测。主要布局可以保持一段时间，个别位置和细节会错开。画面展示用来理解模型，训练策略还需要预测的奖励。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2301.04104v2#page=4">原论文 PDF 第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2023 年 · Minecraft 钻石任务</strong>。论文从实际游戏经历训练世界模型，再模拟动作来练会较长的采集顺序。 <a class="figure-source" href="https://arxiv.org/abs/2301.04104">来源 ↗</a></li>
+          <li><strong>2023 年 · 视觉控制任务</strong>。论文在包括带摄像头观察的运动控制任务上，用内部模拟令策略练习选择动作。 <a class="figure-source" href="https://arxiv.org/abs/2301.04104">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="模拟提供更多由预测奖励引导的练习。">
+            <legend>1. DreamerV3 的内部模拟主要用来做什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>替代所有与真实环境的互动</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>先给每块画面标类别</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>训练动作策略和价值网络</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>只生成游戏封面</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="3" data-explanation="真实的前后关系和奖励教模型对行动后果做预测。">
+            <legend>2. 世界模型的训练记录含什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>只有未来动作的人工答案</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>只有模型的文件名</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>只有没有时间顺序的一组文字</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>观察、动作、奖励等实际经历</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="策略训练完成后可以从估计状态给出动作。">
+            <legend>3. 做任务时每一步通常由谁选动作？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>图像解码器</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>学好的策略</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>人工给定同一个动作</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>必须重新跑一棵游戏树</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="这样没看到未来画面时也能预测有用的状态。">
+            <legend>4. 变化分布需要接近谁？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>下一帧的人工类别名称</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>照片的文件格式</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>看到实际观察后的内部状态分布</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>随意抽出的像素位置</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="模型的想象可以供训练，仍要看策略在环境中的表现。">
+            <legend>5. 内部模拟和真实执行的区别是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>前者有真实奖励，后者没有</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>前者用模型预测后果，后者从环境得到实际结果</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>两者都会精确计算物理公式</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>两者都只是复用一张静态图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="muzero.html">← 上一课 MuZero</a>
+      <a class="text-link" href="v-jepa.html">下一课 V-JEPA →</a>
+    </footer>
+  </main>
+</body>
+</html>

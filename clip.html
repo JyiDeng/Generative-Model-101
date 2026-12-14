@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>CLIP · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="clip">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-18">← 返回课程目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 18 课 · 条件生成</span>
+      <h1>CLIP</h1>
+      <p class="paper-title">2021 年首次公开 · Learning Transferable Visual Models From Natural Language Supervision</p>
+      <p class="lesson-intro">一张狗的照片和一句「狗躺在沙发上」可以配对。CLIP 学会给这对图文打高分，再用同样的办法比较一张图和你给出的类别描述。</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#category">它属于哪一类</a>
+      <a href="#method">它怎么做</a>
+      <a href="#training">训练目标和公式</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">后来怎么用</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>训练题是一组图片和一组文字。每张图片要找自己的配对文字，每段文字也要找自己的配对图片。使用时可以把「一张猫的照片」和「一张狗的照片」都当候选，选择与图片最相近的一句。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>给海量图片统一标上固定类别很难。自然语言可以描述类别以外的细节。CLIP 想从现成的图文配对练出较通用的读图能力，并让用户通过提供新文字来改变候选类别。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入</h3>
+        <ul>
+          <li><strong>训练时</strong>，输入一批图片和它们各自配对的文字。</li>
+          <li><strong>比较图文时</strong>，输入一张或多张图片以及要比较的文字。</li>
+        </ul>
+        <h3>输出</h3>
+        <ul>
+          <li>两个编码器分别输出图片和文字的数字表示。每对表示可以算出一个相似分数。</li>
+          <li>给定候选描述时，把分数最高的一句当分类答案。输出类别要由你提供的候选集合决定。</li>
+        </ul>
+      </section>
+      <section class="panel" id="category">
+        <h2>它属于哪一类</h2>
+        <p>CLIP 是图文对比学习。和 SimCLR 一样，它用匹配和不匹配的样本来出题。CLIP 的配对跨过了图片和文字两种数据。</p>
+      </section>
+      <section class="panel" id="method">
+        <h2>它怎么做</h2>
+        <ol>
+          <li>让图像编码器读每张图，文字编码器读每段话。把两种输出映射为相同长度的一组数，并把每组数的长度调成 1。</li>
+          <li>每张图与每段话都算一次相似度，得到一个方格表。正确配对在对角线上。训练既按行选正确文字，也按列选正确图片。</li>
+          <li>用于分类时，先为类别写提示句，再让新图和这些句子逐个比较。例如用「一张鹤的照片」提示模型，这里的鹤指图中的动物。</li>
+        </ol>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标和公式</h2>
+        <p class="equation">sᵢⱼ = a × (vᵢ · tⱼ) </p>
+        <ul>
+          <li> i 编号图片，j 编号文字。vᵢ 和 tⱼ 分别是它们长度为 1 的表示。 </li>
+          <li> · 表示逐项相乘再相加。a 是可学习的正数，用来调整分数的差距。sᵢⱼ 是配对分数。</li>
+        </ul>
+        <p class="equation">L = (L<sub>图到文</sub> + L<sub>文到图</sub>) ÷ 2 </p>
+        <ul>
+          <li> L<sub>图到文</sub> 衡量每行把正确文字选出来有多难。L<sub>文到图</sub> 对每列做同样的事。 </li>
+          <li> L 是总损失。两项都用负对数衡量模型分给正确候选的概率。</li>
+        </ul>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/clip/1.webp" target="_blank" rel="noopener"><img src="figures/clip/1.webp" alt="原论文图 1 · 图文怎样配对与分类，打开大图" width="1376" height="519" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 1 · 图文怎样配对与分类</h3>
+            <ul>
+              <li>左半从图片和图注出发。Image Encoder 和 Text Encoder 分别读图和文字，I₁ 到 Iₙ 是图像表示，T₁ 到 Tₙ 是文字表示，数字是编号，n 是批次大小。方格 IᵢTⱼ 是一张图和一条文字的相似度。对角线是给定的正确配对。</li>
+              <li>右上先把类别名字填进提示句，再由文字编码器得到候选表示。右下把一张新图编码成 I₁，与各候选文字比。最相近的描述就是这次分类预测。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2103.00020v1#page=2">原论文 PDF 第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/clip/2.webp" target="_blank" rel="noopener"><img src="figures/clip/2.webp" alt="原论文图 4 · 类别名写成一句话有什么变化，打开大图" width="672" height="667" loading="lazy" decoding="async"></a>
+          <figcaption>
+            <h3>原论文图 4 · 类别名写成一句话有什么变化</h3>
+            <ul>
+              <li>横轴 Model GFLOPs 是模型读一张图的大致计算量，GFLOPs 指十亿次浮点运算。纵轴 Average Score 是在多组分类任务上得到的平均分。RN 表示 ResNet，x4、x16 等标出计算规模更大的版本。</li>
+              <li>蓝线直接用类别名，绿线用提示句并汇合多种写法。图里的各个模型上，绿线分数都更高。竖向的间隔表示在相近计算量下换文字写法的影响。</li>
+            </ul>
+            <a class="figure-source" href="https://arxiv.org/pdf/2103.00020v1#page=7">原论文 PDF 第 7 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>后来怎么用</h2>
+        <ul>
+          <li><strong>2021 年 · CLIP 图像检索</strong>。给一句描述，对图库里的图片逐张打分，可以先展示与文字最接近的图片。 <a class="figure-source" href="https://arxiv.org/abs/2103.00020">来源 ↗</a></li>
+          <li><strong>2023 年 · SigLIP</strong>。它沿用图文相似度，改成对每对图片和文字分别做二选一判断。 <a class="figure-source" href="https://arxiv.org/abs/2303.15343">来源 ↗</a></li>
+        </ul>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="同一个编号的图片和文字来自同一对训练样本。">
+            <legend>1. 训练时匹配表的对角线是什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>所有类别的名称</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>已知配对的图片和文字</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>每幅图的中心点</span></label>
+              <label class="option"><input type="radio" name="q1" value="3"><span>相似度固定为零的格子</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="2" data-explanation="分类是新图与候选文字的相似度比较。">
+            <legend>2. 用 CLIP 分类前，要给新任务提供什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>两张相邻视频帧</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>每张测试图的正确答案</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>一组候选类别的文字描述</span></label>
+              <label class="option"><input type="radio" name="q2" value="3"><span>每张图的深度</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="3" data-explanation="按列时文字固定，图片候选变化。">
+            <legend>3. 在训练中按列选候选是什么意思？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>给定一张图，读出纵坐标</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>只比较同一图的两种裁剪</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>把图按高度分组</span></label>
+              <label class="option"><input type="radio" name="q3" value="3"><span>给定一句话，在这批图片中找配对图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="单位长度下，点积就是方向的余弦相似度。">
+            <legend>4. 长度调为 1 后，点积越大表示什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>两组数字的方向越接近</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>文字越长</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>图片分辨率越大</span></label>
+              <label class="option"><input type="radio" name="q4" value="3"><span>模型训练轮数越高</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="CLIP 的原任务是比较图和文字。">
+            <legend>5. 想让模型写出一段新图注，这课用到的 CLIP 会直接给什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>一张重建照片</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>图片与给定文字的匹配分数</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>每个像素的类别</span></label>
+              <label class="option"><input type="radio" name="q5" value="3"><span>逐字生成的图注</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="vit.html">← 上一课 ViT</a>
+      <a class="text-link" href="stable-diffusion.html">下一课 Stable Diffusion →</a>
+    </footer>
+  </main>
+</body>
+</html>
