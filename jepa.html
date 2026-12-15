@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA 入门 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -50,9 +50,19 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>以图像版 I-JEPA 为例，先选目标区域，再从可见区域中去掉重合部分。学生编码器提取可见特征。预测器结合位置标记作答，训练程序把它与目标编码器给出的答案比较。换成<a href="mae.html">掩码自编码器 MAE</a>，比较对象就变成了被遮图块的像素值。</p>
+        <h3>在狗的照片上走一遍两条分支</h3>
+        <p>把可见的狗头送入上下文编码器，用一组数字概括线索。再给预测器标出要问的区域，例如画面右下方。训练时目标编码器读取完整的照片，取出右下方的特征向量。把预测向量和这一份答案比较，就能指导下一次更新。</p>
+        <p>如果把两路都改成无论看到什么都输出零，距离也会很小。检查表示有没有用时，可以固定编码器，用一部分猫狗照片训练简单分类器，再拿从未参与训练的照片测分类。下面借用 I-JEPA 的原式说明这个图像例子。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>这两条分支在 I-JEPA 中按下式比较。教师参数如何更新与特征如何比较是两个不同问题。</p>
+        <div class="original-math">
+          <h3>第 4 页 · 一个目标区域怎样计分</h3>
+          <a href="figures/read/i-jepa-eqs10.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 163px" loading="lazy" src="figures/read/i-jepa-eqs10.png" alt="第 4 页 · 一个目标区域怎样计分，放大论文原式"></a>
+          <p>y 表示原图，M 是目标区域的个数，Bᵢ 列出第 i 个区域的图块编号。s 是目标编码器读完整图后取出的特征，带帽子的 ŝ 是预测值。D 表示一个区域的差距。先对位置 j 的每个分量求差再平方相加，得到双竖线右下标 2、右上标 2 表示的平方距离。对区域里的位置求和，最后除以 M。两个区域分别有两格和一格，三格贡献 1、4 和 3，原式给出 (1 + 4 + 3) ÷ 2 = 4。分母数的是区域。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">L = (a − u)² + (b − v)²</p><p>用两个数字演示一个位置的平方距离。a、b 是预测值，u、v 是目标值，L 是两项差的平方和。预测为 (2, 4)，目标为 (1, 6)，得到 1 + 4 = 5。这里省略了跨位置的平均，其他 JEPA 方法也可以用不同距离。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +75,10 @@
             <p>从下往上看。左图直接比较两路编码，中图把解码结果与原始输入 y 比较。右图先由预测器结合额外条件 z，再和 y 的编码比较。红框 D 表示衡量两边差异的函数。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2301.08243#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/jepa-figs34.png" target="_blank" rel="noopener"><img src="figures/read/jepa-figs34.png" alt="论文图 4 · 预测器怎样知道应该回答哪里，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 4 · 预测器怎样知道应该回答哪里</h3><p>第一列是完整照片，第二列是上下文，后面四列各选一个目标区域。沿狗的照片所在一行看，目标可以互相重叠。先把这些区域从上下文删除，再分别把位置交给预测器。训练答案来自完整图上对应位置的编码。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243#page=4">论文第 4 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

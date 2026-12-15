@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>贝叶斯概念学习与离散概率模型 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">看过几次正例或少量计数之后，怎样更新判断并预测下一次？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#concept-learning">贝叶斯概念学习</a>
       <a href="#beta-binomial">Beta-Binomial 模型</a>
       <a href="#dirichlet-multinomial">Dirichlet-Multinomial 模型</a>
@@ -31,6 +32,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/bayesian-models.svg" target="_blank" rel="noopener"><img src="figures/read/bayesian-models.svg" alt="教学示意图 · 贝叶斯更新，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 贝叶斯更新</h3><p>若两个假设原先同样可信，数据在第一个假设下出现的概率高一倍，后验比就是二比一。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="concept-learning">
         <h2>贝叶斯概念学习</h2>
         <p>输入是一组符合某个概念的例子，比如 16、32 和 64。先列出可能的规则并设定各规则的先验概率，再用每条规则产生这些例子的概率更新判断。输出可以是每条规则的后验概率，也可以是新数字属于概念的概率。</p>

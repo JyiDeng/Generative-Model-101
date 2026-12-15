@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DETR 与集合预测 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>卷积网络先生成特征网格，再为每个位置附加坐标信息。Transformer 解码器让对象查询读取这些特征。训练时计算每个候选与每个目标之间的代价，用匈牙利算法找总代价最低的一对一配对。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 给预测框找唯一的配对</h3>
+          <a href="figures/read/detr-eqs32.png" target="_blank" rel="noopener"><img width="658" style="--read-width: 265px" loading="lazy" src="figures/read/detr-eqs32.png" alt="式 (1) 给预测框找唯一的配对，放大论文原式"></a>
+          <p>yᵢ 是第 i 个标准答案，带帽子的 y 是预测。把答案补上空目标后共有 N 项。σ 表示一种排列，匹配代价衡量类别与位置是否合适。把每种排列的代价求和，arg min 选出总数最小的那种。同一个预测不能同时分给两辆车。配对确定后再训练各个框。</p><a class="figure-source" href="https://arxiv.org/pdf/2005.12872#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">配对总代价 = 第一对代价 + 第二对代价</p><p>若甲配左猫花 1，乙配右猫花 2，总计 3。交换后分别花 6 和 5，总计 11。算法选择前一种。实际代价考虑类别和框的位置。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左侧图片变成二维特征，再附加位置。中间对象查询各自读取图像，右边同一套预测网络逐一给出答案。空输出表示此查询没有对应物体。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2005.12872#page=7">原论文第 7 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/detr-figs31.png" target="_blank" rel="noopener"><img src="figures/read/detr-figs31.png" alt="论文图 3 · 相邻的两只动物怎样分开，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 相邻的两只动物怎样分开</h3><p>中间的点位于不同动物上，红色虚线把每个查询点连到对应注意力图。亮处表示编码器在更新该位置时更看重的区域。比较两个相邻点各自照亮哪只动物。这些图展示编码器读图的过程，最后的框还要由解码器产生。</p><a class="figure-source" href="https://arxiv.org/pdf/2005.12872#page=11">论文第 11 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

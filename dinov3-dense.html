@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 密集特征与点匹配 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,8 +30,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -53,13 +53,24 @@
         <p>先将向量除以自身长度，再对每个候选计算对应分量乘积之和，得到余弦相似度。多个位置都很相似时，单凭最高分可能跳到旁边的物体。可尝试反向匹配，看能否回到原点附近。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>式 (2) 怎样从图块算出一张关系表</h3>
+          <a href="figures/read/dinov3-eqs8.png" target="_blank" rel="noopener"><img width="651" style="--read-width: 437px" loading="lazy" src="figures/read/dinov3-eqs8.png" alt="式 (2) 怎样从图块算出一张关系表，放大论文原式"></a>
+          <p>把一张大裁剪切成 P 块，每个位置有 d 个数。学生矩阵 Xₛ 与 Gram 教师矩阵 Xɢ 都有 P 行、d 列，每行都除以自己的长度。右上角 T 表示交换行列。一个矩阵乘自己的转置，结果是 P 行 P 列，第 i 行第 j 列是两个位置向量的点积。下标 F 和平方表示把两张表对应格子的差逐个平方再求和。只对大裁剪算这项。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">s = (a · b) ÷ (‖a‖ × ‖b‖)</p><p>a 是查询向量，b 是候选向量。点号表示对应项相乘求和，双竖线表示长度。若 a 为 (1, 0)，b 为 (2, 0)，得分为 1。若 b 为 (0, 1)，则得 0。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3-dense.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3-dense.svg" alt="教学示意图 · DINOv3 密集特征与点匹配，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3 密集特征与点匹配</h3><p>图块的顺序要与裁剪后的照片对应。若原图被左右翻转，查询点也要做相同变换。两张输入取同一张图，就得到论文中那类图内相似度展示。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/dinov3-dense/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-dense/1.webp" alt="论文图 3 · 先找红色十字再看高分区，打开大图" width="1904" height="1492" decoding="async"></a>
           <figcaption>
             <h3>论文图 3 · 先找红色十字再看高分区</h3>

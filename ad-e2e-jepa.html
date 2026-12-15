@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>AD-E2E-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,13 @@
         <p>固定 DINOv3 编码器，两侧共享一个可训练的压缩网络。训练时用 SIGReg 约束压缩后的特征分布。评估时让候选轨迹分别经过预测器，再将预测终点与编码后的目标比较。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (12) 多步误差怎样合并</h3>
+          <a href="figures/read/ad-e2e-jepa-eqs51.png" target="_blank" rel="noopener"><img width="685" style="--read-width: 381px" loading="lazy" src="figures/read/ad-e2e-jepa-eqs51.png" alt="式 (12) 多步误差怎样合并，放大论文原式"></a>
+          <p>F 表示预测步数。第一项是用真实历史起步的损失，后面依次加入由预测继续推演的损失，合计后除以 F。再用 λ 加权 SIGReg，检查指定时间范围内压缩特征的分布。只看第一步可能遗漏连续推演时逐渐增大的偏差。</p><a class="figure-source" href="https://arxiv.org/pdf/2609.34085#page=6">论文第 6 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">压缩倍数 = 原特征数量 ÷ 压缩后数量</p><p>假设原来有 256 个位置，压缩后剩 16 个，位置数减少为原来的十六分之一。每个位置有多少个数是另一个量，计时还受预测器和候选数影响。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左上两条路线共享压缩网络。右上从候选轨迹中评分选取。右下展示另一个实验，研究者把已训练的压缩网络用于模仿学习。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2609.34085#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/ad-e2e-jepa-figs45.png" target="_blank" rel="noopener"><img src="figures/read/ad-e2e-jepa-figs45.png" alt="论文图 3 · 把计划和真实轨迹放在一起看，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 把计划和真实轨迹放在一起看</h3><p>最右侧 GT 是实际参照。前四列从同一任务出发，对照转弯位置和最终落点，能区分中段偏离与末端偏离。看完这一条轨迹后，还要用多次运行的统计判断偏差是否稳定出现。</p><a class="figure-source" href="https://arxiv.org/pdf/2609.34085#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>GOT-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>先用共同历史确定要跟踪的目标，再让学生在干扰下接近教师的输出。之后把学生接入定位模块。处理遮挡时，OccuSolver 利用目标范围指导点跟踪，再把点的可见性与图像特征结合。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (5) 两个约束各看什么</h3>
+          <a href="figures/read/got-jepa-eqs61.png" target="_blank" rel="noopener"><img width="421" style="--read-width: 271px" loading="lazy" src="figures/read/got-jepa-eqs61.png" alt="式 (5) 两个约束各看什么，放大论文原式"></a>
+          <p>ω 和带帽的 ω 分别表示目标与预测。一致性损失要求两者接近，协方差项检查扩展特征 ωₑₓₚ 的不同分量是否过于相似。α、β 决定两项权重。若所有分量都重复同一串数，表示看起来很长，仍缺少独立的信息。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.14771#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">总损失 = α × 一致性损失 + β × 协方差损失</p><p>第一项衡量学生和教师预测的差距。第二项约束不同特征维度之间的共同变化，减少重复信息。α 和 β 是两项的权重。假设两项分别为 0.2 和 0.5，取 α = 2、β = 1，总和为 0.9。数字只用于演算。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>左上两条路线共用历史，只有学生接收经过干扰的画面。左下把预训练模块接入分类和边框预测。右图上半部的点跟踪给出可见性，沿箭头向下看它怎样参与定位。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2602.14771#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/got-jepa-figs54.png" target="_blank" rel="noopener"><img src="figures/read/got-jepa-figs54.png" alt="论文图 3 · 跟踪困难来自哪个条件，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 跟踪困难来自哪个条件</h3><p>三幅雷达图分别来自三个数据集。沿同一条半径向外读，比较不同颜色方法在同一属性下的得分。先找遮挡或形变对应的轴，再与其他轴比较。不同面板的属性集合会变，直接比较多边形总面积容易混淆任务。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.14771#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

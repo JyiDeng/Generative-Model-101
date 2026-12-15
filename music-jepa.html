@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Music-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>先分别编码频谱与按键，再用状态和动作表示预测后续特征。论文也训练动作预测器。转录时可以把几种候选弹法交给模型，比较预测声音特征与录音特征的差距。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (3) 两个预测器各负责什么</h3>
+          <a href="figures/read/music-jepa-eqs56.png" target="_blank" rel="noopener"><img width="432" style="--read-width: 268px" loading="lazy" src="figures/read/music-jepa-eqs56.png" alt="式 (3) 两个预测器各负责什么，放大论文原式"></a>
+          <p>s 是声音状态，a 是琴键动作的表示。f 用当前声音和下一步动作预测下一段声音，g 用当前动作预测下一动作。两项都比较向量的平方距离，λ 调节动作项。推断演奏动作时可以比较哪组候选动作更能解释听到的声音变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2607.22000#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">得分 = (p − y)²</p><p>用一个特征演示。y 是目标录音的数值 5。弹法甲预测 p 为 4，乙预测 8，得分分别是 1 和 9。选择差距较小的甲。实际声音包含许多特征。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>上方是不同时间的频谱，下方是卷帘。两个编码器各自提取表示，中间绿色模块预测变化。橙色和蓝色的比较分别针对声音状态与动作。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2607.22000#page=1">原论文第 1 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/music-jepa-figs49.png" target="_blank" rel="noopener"><img src="figures/read/music-jepa-figs49.png" alt="论文图 2 · 琴键按错和时刻偏移分别有多大影响，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 琴键按错和时刻偏移分别有多大影响</h3><p>上半比较不同时刻的偏移，下半逐个比较不同动作扰动。损失差用扰动后的损失减去真实动作的损失，正值说明真实动作得分更好。胜率则统计多少次比较给出了这一顺序。少量特别大的差值可以影响均值，却不一定改变多数样本的胜负。</p><a class="figure-source" href="https://arxiv.org/pdf/2607.22000#page=4">论文第 4 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

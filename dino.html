@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -56,6 +56,9 @@
           <li>训练时比较教师与学生为每张裁剪输出的概率分布。</li>
           <li>使用时可取 CLS 的整张图表示，也可读图块信息或画注意力图。注意力图表示模型在看哪里，画出来的亮区可以拿来检查，仍需分割算法才能当通用掩码用。</li>
         </ul>
+        <h3>从图块到整图分数</h3>
+        <p>把一张 224 像素见方的狗照片切成边长 16 的块，共 196 块。ViT 将每一块写成一行数字，并在最前面放一行可学习的 CLS。自注意力让这行按权重汇集其他位置的信息，最后它就能描述这张图。训练用的投影头把它映射成 K 个分数。做图像检索时可以去掉这个头，直接用编码器的向量寻找相近图片。</p>
+        <p>注意力图用 CLS 作查询。把它分给每块的权重排回 14 × 14 的网格，不同注意力头会偏向不同位置。这里画的是读图时分给各位置的权重。分类器若要说出狗这个类别，还得有类别标签或带标签的参考图。</p>
       </section>
       <section class="panel" id="category">
         <h2>它属于哪一类</h2>
@@ -70,13 +73,32 @@
         </ol>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = −Σᵢ pᵢ ln(qᵢ) </p>
-        <ul>
-          <li> i 是输出位置的编号，pᵢ 是教师给该位置的概率，qᵢ 是学生给该位置的概率。 </li>
-          <li> Σᵢ 表示把所有位置的值加起来，ln 是自然对数。L 是这对裁剪的损失。</li>
-        </ul>
-        <p>如果教师大部分分数放在第一个位置，学生把更多概率放到那里，就能减小损失。多个裁剪配对的损失会一起用于训练。</p>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 把分数变成概率</h3>
+          <a href="figures/read/dino-eqs0.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 190px" loading="lazy" src="figures/read/dino-eqs0.png" alt="式 (1) 把分数变成概率，放大论文原式"></a>
+          <p>一张狗的照片裁成 x。学生网络 g 的参数是 θₛ，输出 K 个分数。上标 i 选第 i 个，k 遍历全部位置。先除以正数 τₛ，再用 exp 取自然指数，最后除以所有指数的和。得到的 Pₛ(x) 加起来等于 1。以两个分数 2 和 1 为例，τₛ 取 1 时第一项约为 0.73，取 0.5 时约为 0.88。教师用自己的参数和 τₜ，先减去式 (4) 的中心，再按同样的方式得到教师概率。这些位置没有人工指定的狗或猫标签。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (2) 固定教师，学生学什么</h3>
+          <a href="figures/read/dino-eqs64.png" target="_blank" rel="noopener"><img width="369" style="--read-width: 229px" loading="lazy" src="figures/read/dino-eqs64.png" alt="式 (2) 固定教师，学生学什么，放大论文原式"></a>
+          <p>下标 t 指教师，s 指学生。min 下的 θₛ 指要调整的参数。交叉熵 H 把学生每项概率取自然对数，再乘以对应教师概率，求和后取负。教师给 (0.8, 0.2)，学生给 (0.5, 0.5)，结果约为 0.693。学生改成 (0.8, 0.2) 后结果约为 0.500。即使完全一致，交叉熵也可能大于零。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 哪些裁剪能配成一对</h3>
+          <a href="figures/read/dino-eqs1.png" target="_blank" rel="noopener"><img width="433" style="--read-width: 152px" loading="lazy" src="figures/read/dino-eqs1.png" alt="式 (3) 哪些裁剪能配成一对，放大论文原式"></a>
+          <p>V 是同一张照片的全部视图。外层求和依次选两张大裁剪作教师输入 x，内层给学生选另一张 x′，条件 x′ ≠ x 排除同一视图。假设大裁剪 A、B 都能看见狗，小裁剪 C 只剩耳朵。教师看 A 时学生看 B 或 C，教师看 B 时学生看 A 或 C，一共四项。这样，耳朵提供的线索也要帮学生预测整张大裁剪的分布。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (4) 教师输出的中心怎样更新</h3>
+          <a href="figures/read/dino-eqs2.png" target="_blank" rel="noopener"><img width="421" style="--read-width: 158px" loading="lazy" src="figures/read/dino-eqs2.png" alt="式 (4) 教师输出的中心怎样更新，放大论文原式"></a>
+          <p>B 是批内样本数，i 标出第几张图。对教师还没转换成概率的分数逐维求批平均，再按系数 m 保留旧中心 c 的一部分。箭头表示用右侧结果替换左侧。若旧值是 2，批平均是 4，m 为 0.9，新值就是 2.2。中心影响教师输出，教师权重另按 θₜ ← λθₜ + (1 − λ)θₛ 更新。学生通过反向传播学习，教师保留旧参数的比例是 λ。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=4">论文第 4 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (5) 两边给出一样的答案就够了吗</h3>
+          <a href="figures/read/dino-eqs65.png" target="_blank" rel="noopener"><img width="388" style="--read-width: 272px" loading="lazy" src="figures/read/dino-eqs65.png" alt="式 (5) 两边给出一样的答案就够了吗，放大论文原式"></a>
+          <p>h 是教师分布自身的熵，表示概率分散的程度。KL 散度 D 衡量教师分布与学生分布的差别。两边总给均匀分布时，KL 为零，熵却很高。两边对每张照片都只选同一个位置时，两项都接近零。要判断模型能否区分图片，还得比较不同图片的输出。再看图 7 就能理解作者为什么同时画两条指标。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=9">论文第 9 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -92,7 +114,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=2">原论文 PDF 第 2 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/dino/2.webp" target="_blank" rel="noopener"><img src="figures/dino/2.webp" alt="原论文图 1 · 看注意力落在照片哪里，打开大图" width="1395" height="388" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 1 · 看注意力落在照片哪里</h3>
@@ -102,6 +124,14 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=1">原论文 PDF 第 1 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dino-figs0.png" target="_blank" rel="noopener"><img src="figures/read/dino-figs0.png" alt="论文图 7 · 两边总给相同答案会怎样，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 7 · 两边总给相同答案会怎样</h3><p>横轴是训练轮数。左图纵轴是教师输出的熵，右图是师生分布间的 KL 散度。蓝线只让概率更集中，左图很快贴近零。红虚线只减中心，熵一直很高。看右图，两种单独操作的散度都接近零。橙线把两者合用，教师保留了变化，学生也还有可学习的差异。对照式 (5)，仅凭两边很像无法判断学到了什么。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=9">论文第 9 页 ↗</a></figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dino-figs1.png" target="_blank" rel="noopener"><img src="figures/read/dino-figs1.png" alt="论文图 6 · 教师比学生更早学会分类吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 6 · 教师比学生更早学会分类吗</h3><p>横轴是训练轮数，纵轴是用邻近图片投票时，首选类别正确的百分比。橙色教师曲线前期高于蓝色学生曲线，后期两者逐渐接近。右表换了教师的更新办法，直接复制学生得到 0.1，采用移动平均得到 72.8。这组实验固定了其他设置，数值不能直接搬到其他模型。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=9">论文第 9 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

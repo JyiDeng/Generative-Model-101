@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Causal-JEPA 与对象遮挡 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>给不同对象各分配一个存放向量的位置，论文称为槽位。沿时间遮住选中的槽位，同时保留其他对象及可用的辅助变量。训练让模型利用对象之间的联系补全目标。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (5) 只比较哪些物体</h3>
+          <a href="figures/read/causal-jepa-eqs42.png" target="_blank" rel="noopener"><img width="432" style="--read-width: 170px" loading="lazy" src="figures/read/causal-jepa-eqs42.png" alt="式 (5) 只比较哪些物体，放大论文原式"></a>
+          <p>τ 遍历时刻集合，i 遍历 N 个物体。横线标出的输入特征与原特征不同，方括号前的指示量才取 1。此时才计入预测值与原特征之间的平方距离。对时刻和物体求和，再对抽到的样本取平均。没有被替换的物体仍可以给预测器提供上下文。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.11389#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">平均差距 = 各被遮位置的差距之和 ÷ 被遮位置数</p><p>用三个位置演示汇总，若差距是 1、2 和 6，平均为 3。可见对象提供上下文，不能把它们也当作这三个待测目标。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>每列代表一个时刻，蓝色圆点是可见对象，浅色位置被遮住。图中保留的身份标记只帮助指明对象。绿色行提供其他变量，右侧解释位置和身份编码。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2602.11389#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/causal-jepa-figs38.png" target="_blank" rel="noopener"><img src="figures/read/causal-jepa-figs38.png" alt="论文图 3 · 辅助变量放在哪里会影响结果，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 辅助变量放在哪里会影响结果</h3><p>右图比较单独加入辅助信息和把它拼进对象向量两种输入方式。左图横轴改变辅助变量数量，纵轴是任务得分。蓝线在一个变量处上升，红线却下降。增加输入是否有用，还取决于模型能否区分额外信息和对象本身。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.11389#page=7">论文第 7 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

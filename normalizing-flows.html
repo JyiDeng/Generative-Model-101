@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>归一化流与 NICE、Real NVP、Glow、MAF、IAF · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">把简单分布变成复杂分布时，怎样从变换算出每个样本的密度？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#flow">归一化流</a>
       <a href="#nice">NICE</a>
       <a href="#real-nvp">Real NVP</a>
@@ -34,6 +35,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/normalizing-flows.svg" target="_blank" rel="noopener"><img src="figures/read/normalizing-flows.svg" alt="教学示意图 · 可逆生成模型，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 可逆生成模型</h3><p>一次把坐标放大两倍会使同一段概率分布在更长区间，密度也要随之调整。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="flow">
         <h2>归一化流</h2>
         <p>在简单随机变量与观测之间学习可逆变换。输入一条真实观测时，先倒回简单分布，再用变换前后的小区域体积比修正密度。训练可以直接最大化观测的对数似然。生成时从简单分布抽样，沿另一方向变换。</p>

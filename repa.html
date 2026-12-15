@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>REPA 与 DINOv2 特征对齐 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,18 @@
         <p>取生成器某个中间层的表示，在空间位置对齐后，用小网络调整向量维度。比较预测与教师方向，同时训练原有的生成任务。在这个设置下，DINOv2 提供额外的训练参照，采样时无需提供待生成的原图。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (8) 生成网络的中间层要学什么</h3>
+          <a href="figures/read/repa-eqs28.png" target="_blank" rel="noopener"><img width="630" style="--read-width: 242px" loading="lazy" src="figures/read/repa-eqs28.png" alt="式 (8) 生成网络的中间层要学什么，放大论文原式"></a>
+          <p>x* 是干净样本，ε 是噪声，t 表示加噪时刻。固定视觉网络从干净图得到目标 y*。生成网络的中间特征 hₜ 经过参数为 ϕ 的映射后，逐位置 n 和目标计算相似度 sim。先平均 N 个位置，再在样本、噪声和时刻上取期望。前面的负号让最小化损失等价于提高相似度。</p><a class="figure-source" href="https://arxiv.org/pdf/2410.06940#page=6">论文第 6 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (9) 两项怎样一起训练</h3>
+          <a href="figures/read/repa-eqs66.png" target="_blank" rel="noopener"><img width="527" style="--read-width: 386px" loading="lazy" src="figures/read/repa-eqs66.png" alt="式 (9) 两项怎样一起训练，放大论文原式"></a>
+          <p>velocity 项让网络学会从噪声向数据移动的速度。λ 乘上前面的对齐损失，再与速度项相加。λ 设为零就只剩生成任务。比较两次训练时还要固定数据和训练步数。</p><a class="figure-source" href="https://arxiv.org/pdf/2410.06940#page=6">论文第 6 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">总损失 = 生成损失 + λ × 对齐损失</p><p>λ 表示对齐项的权重。若生成损失为 1.2，对齐损失用负余弦相似度表示且为负 0.6，权重取 0.5，总损失为 0.9。只有采用相同定义的数值才适合比较。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +77,10 @@
             <p>左图在不同网络层测试类别信息是否容易读出。中图检查与视觉编码器的特征接近程度。右图把分类表现与生成质量放在一起。比较曲线时先确认横轴是层数还是生成指标。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2410.06940#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/repa-figs27.png" target="_blank" rel="noopener"><img src="figures/read/repa-figs27.png" alt="论文图 2 · 应该拿生成网络的哪一层来比较，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 应该拿生成网络的哪一层来比较</h3><p>左图横轴是层号，纵轴是固定该层特征再训练线性分类器得到的准确率。中图沿层号比较特征邻居与 DINOv2 是否重合。蓝线先升后降，最末层没有取得最高值。右图横轴换成训练步数，不能把它当作层号继续读。</p><a class="figure-source" href="https://arxiv.org/pdf/2410.06940#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

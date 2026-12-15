@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" width="840" height="560" font-family="system-ui, sans-serif" text-anchor="middle"><title>把三层网格放在一起算</title><rect width="100%" height="100%" fill="white"/>
+<text x="420" y="35" fill="#33285a" font-size="27.0" font-weight="700">把三层网格放在一起算</text>
+<rect x="30" y="53" width="780" height="86" rx="16" fill="#22243b"/>
+<text x="420" y="105" fill="#fff" font-size="27.0" font-weight="700">假设提示词切成 10 个词元</text>
+<path d="M218 143v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="172" width="376" height="86" rx="16" fill="#eeeaff"/>
+<text x="218" y="208" fill="#493197" font-size="27.0" font-weight="700">细网格 P3</text>
+<text x="218" y="240" fill="#493197" font-size="27.0" font-weight="500">40 × 40</text>
+<path d="M218 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="291" width="376" height="86" rx="16" fill="#eeeaff"/>
+<text x="218" y="327" fill="#493197" font-size="27.0" font-weight="700">1600 个图像位置</text>
+<text x="218" y="359" fill="#493197" font-size="27.0" font-weight="500">16000 对匹配</text>
+<path d="M218 381v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<path d="M622 143v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="434" y="172" width="376" height="86" rx="16" fill="#e2f2fc"/>
+<text x="622" y="208" fill="#174669" font-size="27.0" font-weight="700">粗网格 P5</text>
+<text x="622" y="240" fill="#174669" font-size="27.0" font-weight="500">10 × 10</text>
+<path d="M622 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="434" y="291" width="376" height="86" rx="16" fill="#e2f2fc"/>
+<text x="622" y="327" fill="#174669" font-size="27.0" font-weight="700">100 个图像位置</text>
+<text x="622" y="359" fill="#174669" font-size="27.0" font-weight="500">1000 对匹配</text>
+<path d="M622 381v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="410" width="780" height="86" rx="16" fill="#ddf6ec"/>
+<text x="420" y="462" fill="#145344" font-size="27.0" font-weight="700">Edge 先让粗网格与文字交互</text>
+<text x="420" y="538" fill="#145344" font-size="27.0" font-weight="700">再把信息送回更细的空间网格</text>
+</svg>

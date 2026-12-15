@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>时间轨迹拉直 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,33 @@
         <p>用后一帧的向量减去前一帧，得到一段位移。计算连续两段位移的方向相似度。训练同时考虑预测差距和方向变化，规划时再根据预测终点评分。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (3) 先求两段变化</h3>
+          <a href="figures/read/latent-planning-eqs68.png" target="_blank" rel="noopener"><img width="408" style="--read-width: 286px" loading="lazy" src="figures/read/latent-planning-eqs68.png" alt="式 (3) 先求两段变化，放大论文原式"></a>
+          <p>z 是状态编码，t 是时刻。相邻两帧的编码相减得到变化向量 v。连续三帧给出两个向量，它们共用中间的状态。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (4) 比较方向</h3>
+          <a href="figures/read/latent-planning-eqs45.png" target="_blank" rel="noopener"><img width="354" style="--read-width: 184px" loading="lazy" src="figures/read/latent-planning-eqs45.png" alt="式 (4) 比较方向，放大论文原式"></a>
+          <p>点积除以两个向量的长度乘积得到余弦 C。方向相同时为 1，垂直时为 0。若一段完全静止，分母为零，需要单独处理。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (5) 下一步还要预测准</h3>
+          <a href="figures/read/latent-planning-eqs78.png" target="_blank" rel="noopener"><img width="361" style="--read-width: 216px" loading="lazy" src="figures/read/latent-planning-eqs78.png" alt="式 (5) 下一步还要预测准，放大论文原式"></a>
+          <p>预测编码与真实下一步编码的平方距离给出预测损失，sg 表示阻止梯度经过目标分支。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=4">论文第 4 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (6) 怎样度量转弯</h3>
+          <a href="figures/read/latent-planning-eqs79.png" target="_blank" rel="noopener"><img width="336" style="--read-width: 226px" loading="lazy" src="figures/read/latent-planning-eqs79.png" alt="式 (6) 怎样度量转弯，放大论文原式"></a>
+          <p>用 1 减去余弦，直行时结果为 0，直角转弯时为 1。这个量没有要求相邻两步走得一样远。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=4">论文第 4 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (7) 两个目标的取舍</h3>
+          <a href="figures/read/latent-planning-eqs80.png" target="_blank" rel="noopener"><img width="365" style="--read-width: 245px" loading="lazy" src="figures/read/latent-planning-eqs80.png" alt="式 (7) 两个目标的取舍，放大论文原式"></a>
+          <p>λ 是转弯项的权重。若预测损失降低了 0.2，转弯项增加了 1，取 λ = 0.1 时总损失仍会降低 0.1。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">转弯分数 = 1 − cos(θ)</p><p>θ 是两段非零位移的夹角。方向相同时得 0，垂直时得 1，完全反向时得 2。这个教学写法和负余弦相差一个常数。静止时没有明确的位移方向。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +92,10 @@
             <p>左半图上方跨越三个状态的连线衡量弯曲程度，下一步预测另有自己的损失。右半图从初始状态递推多步，把预测终点与目标状态比较。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/latent-planning-figs40.png" target="_blank" rel="noopener"><img src="figures/read/latent-planning-figs40.png" alt="论文图 2 · 表示空间的路线和实际路线有何区别，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 表示空间的路线和实际路线有何区别</h3><p>上排是推块旋转，下排是迷宫转弯。两组曲线各给出低维投影和到目标的距离随时间的变化。右组距离下降得更平稳。即使表示空间的线条变直，实际执行时仍然要沿通道绕墙。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

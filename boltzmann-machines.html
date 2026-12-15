@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>玻尔兹曼机、RBM、DBN 与 DBM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">连接方式怎样决定隐藏单元能否成批抽样？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#bm">玻尔兹曼机</a>
       <a href="#rbm">受限玻尔兹曼机 RBM</a>
       <a href="#contrastive-divergence">对比散度 CD</a>
@@ -32,6 +33,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/boltzmann-machines.svg" target="_blank" rel="noopener"><img src="figures/read/boltzmann-machines.svg" alt="教学示意图 · 受限玻尔兹曼机，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 受限玻尔兹曼机</h3><p>同一层内没有直接连接，给定另一层时可以同时更新这一层的各个单元。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="bm">
         <h2>玻尔兹曼机</h2>
         <p>玻尔兹曼机用无向连接表示二值单元之间的相互影响。整组可见和隐藏单元的取值确定一个能量。要得到可见单元的分布，需要把所有隐藏状态的概率加起来。</p>

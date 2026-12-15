@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>条件、半监督与降噪 VAE · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">给模型一个类别或一张损坏的图，它应该重建什么？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#cvae">条件变分自编码器 CVAE</a>
       <a href="#m2">M2 半监督 VAE</a>
       <a href="#cmma">条件多模态自编码器 CMMA</a>
@@ -34,6 +35,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/vae-variants.svg" target="_blank" rel="noopener"><img src="figures/read/vae-variants.svg" alt="教学示意图 · 条件 VAE，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 条件 VAE</h3><p>生成新样本时可以直接按条件从先验抽样，省去输入原图的步骤。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="cvae">
         <h2>条件变分自编码器 CVAE</h2>
         <p>训练时编码器读目标和条件来估计隐藏表示。预测时把已知条件交给模型，从先验抽隐藏表示，再产生符合条件的输出。多个隐藏样本可以在同一个条件下生成不同结果。</p>

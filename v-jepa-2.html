@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA 2 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -67,14 +67,16 @@
           <li>用上下文编码器和预测器猜缺失处。完整视频由慢慢更新的目标编码器读取，给同位置答案。</li>
           <li>用学到的编码器做多种读出评估。固定编码器时，分数主要反映已有特征能否给一个新的输出层提供线索。</li>
         </ol>
+        <h3>理解视频和预测动作后果分两步学</h3>
+        <p>第一步从视频中遮住一些时空块，学习从其余部分猜特征。若要判断人正在打开还是关上抽屉，可以让读出网络比较不同时间的特征。第二步使用机器人记录，把动作和机器人自身状态也交给预测器。此时可以从同一个起点分别试算拉和推。第二步的完整损失见下一课 V-JEPA 2-AC。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = 平均值(∣ŷ − y∣) </p>
-        <ul>
-          <li> ŷ 是被遮位置的预测特征，y 是目标编码器给同一位置的特征。 </li>
-          <li> ∣·∣ 逐项取绝对值，L 把各差值取平均。这里写的是论文的 L1 特征回归目标。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 视频预训练怎样得到监督</h3>
+          <a href="figures/read/v-jepa-2-eqs12.png" target="_blank" rel="noopener"><img width="666" style="--read-width: 383px" loading="lazy" src="figures/read/v-jepa-2-eqs12.png" alt="式 (1) 视频预训练怎样得到监督，放大论文原式"></a>
+          <p>完整视频 y 经过目标编码器，再选出被遮位置作为答案。x 只含可见内容。E 是编码器，P 是预测器。θ、ϕ 分别是两者在学生一侧的参数，Δᵧ 是标出目标位置的可学习标记。minimize 下列出了这三组可调整的量。带横线的 θ 由移动平均更新，sg 让答案一侧不接收这次反向传播。下标 1 表示绝对差之和。这个阶段无需提供机器人的动作。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=4">论文第 4 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -90,7 +92,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=4">原论文 PDF 第 4 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/v-jepa-2/2.webp" target="_blank" rel="noopener"><img src="figures/v-jepa-2/2.webp" alt="原论文图 5 · 模型和片段长度增大时怎样比较，打开大图" width="1328" height="416" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 5 · 模型和片段长度增大时怎样比较</h3>
@@ -100,6 +102,10 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=8">原论文 PDF 第 8 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/v-jepa-2-figs10.png" target="_blank" rel="noopener"><img src="figures/read/v-jepa-2-figs10.png" alt="论文图 4 · 增加视频和筛选视频分别改变了什么，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 4 · 增加视频和筛选视频分别改变了什么</h3><p>左右各组柱高表示准确率，Avg. 是任务平均值。左图比较 VM2M 与 VM22M，后者平均提高约 1 个百分点。右图比较同一来源筛选前后的数据，筛选后平均提高约 1.4 个百分点。两边对照组不同，不能把两个差值加成一次训练的增益。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=7">论文第 7 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

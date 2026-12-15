@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>MAE · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -66,14 +66,17 @@
           <li>把可见块变成的特征和表示“这个位置看不到”的标记，按位置排在一起，给解码器。</li>
           <li>解码器给每个位置预测像素。训练时检查原来被遮的块。模型练好后，分类等任务通常只保留编码器。</li>
         </ol>
+        <h3>把遮挡率换算成实际的输入长度</h3>
+        <p>以 224 × 224 的彩色图和边长 16 的图块为例，一共 196 块。随机遮住 75% 后剩 49 块，编码器只处理这些可见图块和额外的 CLS 整图位置。解码器把 147 个遮挡标记补回原位置，加上位置编码，再预测每格的像素。每块有 16 × 16 × 3 = 768 个颜色数值。</p>
+        <p>同一个遮挡标记能在左上角和右下角得到不同的预测，因为两处的位置编码不同。预训练结束后做分类时，拿掉解码器，把完整图片交给编码器。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = (1 ÷ m) Σᵢ (xᵢ − x̂ᵢ)² </p>
-        <ul>
-          <li> i 枚举被遮区域内的像素数值，彩色图每个像素的不同颜色分量各算一次，m 是参与计算的数值总数。 </li>
-          <li> xᵢ 是原图数值，x̂ᵢ 是预测数值。Σᵢ 求和，L 是平均平方差。论文也比较了使用归一化图块像素作目标。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <p>论文第 3 节用文字定义了遮挡区域的均方误差，没有为它单列编号公式。下面按文字定义展开，方便逐项计算。</p>
+        <p class="equation">ℒ = (1 / (|M|D)) ∑<sub>i∈M</sub> ∑<sub>j=1</sub><sup>D</sup> (ŷ<sub>ij</sub> − y<sub>ij</sub>)²</p>
+        <p>M 是被遮图块的编号集合，|M| 是块数。D 是每块的颜色数值个数，i 选块，j 选块内分量。带帽子的 y 是解码器预测，另一个 y 是目标。原文还比较了先在每块内部减去均值并按标准差缩放再当目标的版本。可见位置不计入这项损失。</p>
+        <p>若只遮两块，每块只用两个数来演示，四个预测偏差是 1、0、−2、1，损失就是 (1 + 0 + 4 + 1) ÷ 4 = 1.5。即使可见图块也有预测偏差，这个结果也不变。</p>
+        <a class="figure-source" href="https://arxiv.org/pdf/2111.06377v3#page=4">论文第 4 页 ↗</a>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -89,7 +92,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2111.06377v3#page=1">原论文 PDF 第 1 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/mae/2.webp" target="_blank" rel="noopener"><img src="figures/mae/2.webp" alt="原论文图 2 · 看得见的块和补出来的图，打开大图" width="1389" height="488" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 2 · 看得见的块和补出来的图</h3>
@@ -99,6 +102,14 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2111.06377v3#page=2">原论文 PDF 第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/mae-figs14.png" target="_blank" rel="noopener"><img src="figures/read/mae-figs14.png" alt="论文图 5 · 为什么经常选 75% 遮挡，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 5 · 为什么经常选 75% 遮挡</h3><p>横轴给出遮挡比例，纵轴给出 ImageNet 分类准确率。上图允许整个网络继续训练，在 60% 左右达到 85.0，75% 时仍有 84.9。下图固定编码器只学线性分类，75% 附近达到 73.5。两种评估选出的最高点不同。遮挡比例高还会减少编码器需要处理的图块。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.06377v3#page=4">论文第 4 页 ↗</a></figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/mae-figs15.png" target="_blank" rel="noopener"><img src="figures/read/mae-figs15.png" alt="论文图 6 · 相同比例下，缺口分布会改变任务吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 6 · 相同比例下，缺口分布会改变任务吗</h3><p>每组左图是输入，右图是重建。左边随机遮 75%，中间成块遮 50%，右边按网格遮 75%。看汽车的轮廓，成片挖空会拿走相邻线索，网格仍留下规则间隔的线索。要固定遮挡比例做比较，就先看左右两组。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.06377v3#page=6">论文第 6 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

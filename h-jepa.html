@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>H-JEPA 与分层规划 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>先确定上层每次看几个下层状态，这叫窗口宽度。再确定相邻窗口隔几步，这叫步长。每层用已有状态和动作预测下一状态，并用 SIGReg 约束特征分布。训练时上层目标也能影响下层编码器。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (5) 上层的一个位置包含什么</h3>
+          <a href="figures/read/h-jepa-eqs50.png" target="_blank" rel="noopener"><img width="718" style="--read-width: 463px" loading="lazy" src="figures/read/h-jepa-eqs50.png" alt="式 (5) 上层的一个位置包含什么，放大论文原式"></a>
+          <p>上标 ℓ 标记层级，E 是上层编码器。先按起始位置和窗口宽度 w 从下层取连续的一段 z，再将这段合为上层的一个向量。i 标出上层位置，K 是这一层的位置总数。两个窗口可能共享下层状态，所以计算跨度时还要看步长。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.06805#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">上层一步的时长 = 下层一步的时长 × 步长</p><p>假设下层每步 0.1 秒，步长为 2，上层相邻状态就相隔 0.2 秒。若窗口宽度为 1，上层每次只读一个下层状态。各层训练比较预测和目标的平方距离，再加入分布约束。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>看左图，上层取第 0 和第 2 个状态，中间浅色的第 1 个状态仍在下层。右侧的两个动作合成一个上层动作表示。图的右半边展示每层怎样同时学习预测和维持特征差异。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2610.06805#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/h-jepa-figs44.png" target="_blank" rel="noopener"><img src="figures/read/h-jepa-figs44.png" alt="论文图 3 · 上层预测怎样传给下层，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 上层预测怎样传给下层</h3><p>先读最上层较稀的状态，再沿向下箭头找到下层要追的中间目标。底部动作编号更密，表示下层要完成多次实际操作才能到达一个上层目标。右侧给出的步长和窗口宽度分别控制时间间隔和一次读取的范围。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.06805#page=4">论文第 4 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

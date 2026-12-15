@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>HP-JEPA 与多尺度图结构 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -50,6 +50,10 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>每种尺度独立划分原图，再给每个区域提取特征。学生读取上下文，预测器利用目标的结构位置作答。移动平均教师读取目标内容，提供训练答案。补齐长度用的空位不参与计算。</p>
+        <h3>不同尺度的空位怎样处理</h3>
+        <p>例如一张图在细尺度产生 16 个区域，在粗尺度只有 4 个区域。批处理时把粗尺度一行补到 16 项，额外 12 项没有图像内容。算注意力时要排除这些位置，算预测损失时也不能让它们贡献分数。只给 4 个真实位置算平均，才可以和另一张同样尺度的图比较。</p>
+        <h3>真正要猜的两个坐标是什么</h3>
+        <p>教师把每个目标区域编码为一行数字，先取这行的平均值，再把均值 m 变为两个坐标 cosh(m) 与 sinh(m)。前者是 e 的 m 次方与负 m 次方之和的一半，后者是两者之差的一半。若 m 为零，目标就是 (1, 0)。学生为同一区域预测两个数。每一维用平滑绝对差计分，两维平均后再按目标区域平均。区域集合记作 T，真实目标数记作 M，单个区域的分数记作 ℓ，原文第 6 页把这一层级的图损失写成 M⁻¹ ∑ₜ∈T ℓₜ。这里只省略了固定的图与层级下标。例子里的有效区域比例只检查补齐操作。</p>
       </section>
       <section class="panel" id="training">
         <h2>训练目标与计算</h2>
@@ -65,6 +69,10 @@
             <p>左侧从同一张图得到多套划分，中间在各自尺度内完成预测，右侧展示怎样将各尺度的表示汇总后用于下游任务。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2608.00491#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/hp-jepa-figs50.png" target="_blank" rel="noopener"><img src="figures/read/hp-jepa-figs50.png" alt="论文图 1 · 同一张图为什么要分几次区域，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 1 · 同一张图为什么要分几次区域</h3><p>先从左边找一个局部结构，再看中间上下两种切法。划得过细容易分开本来相关的节点，过粗会合并不同局部。右侧保留多套分区，在具体任务中按需要选择各尺度的信息。</p><a class="figure-source" href="https://arxiv.org/pdf/2608.00491#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

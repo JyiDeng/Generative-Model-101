@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>PixelRNN、PixelCNN 与 GraphRNN · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">生成像素或图的边时，如何防止模型提前看见答案？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#pixelrnn">PixelRNN</a>
       <a href="#pixelcnn">PixelCNN</a>
       <a href="#gated-pixelcnn">Gated PixelCNN</a>
@@ -31,6 +32,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/pixel-and-graph-autoregression.svg" target="_blank" rel="noopener"><img src="figures/read/pixel-and-graph-autoregression.svg" alt="教学示意图 · PixelCNN，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · PixelCNN</h3><p>训练能并行计算很多位置。生成时后面的格子要等前面的像素确定。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="pixelrnn">
         <h2>PixelRNN</h2>
         <p>按固定顺序生成像素和颜色通道。图像较早位置是输入，下一通道的取值分布是输出。Row LSTM 按行推进，Diagonal BiLSTM 用倾斜排列传递已知像素的信息。</p>

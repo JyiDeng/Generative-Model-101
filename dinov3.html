@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -32,7 +32,7 @@
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
       <a href="#training">训练目标和公式</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
@@ -56,6 +56,12 @@
           <li>编码器输出整图特征和逐图块特征。</li>
           <li>比较任意两个图块可得到相似分数。深度、检测或分割还需要任务输出。</li>
         </ul>
+        <h3>先分清三个网络在看什么</h3>
+        <p>假设照片里有两只斑马。取一个图块的输出，就是一行记录这块及周围内容的数字。整图向量 CLS 来自额外加入的一个位置，经过注意力计算后汇集全图信息。即使 CLS 仍能认出斑马，草地和斑马边界的图块也可能越来越像。此时分类还能答对，分割却可能把草地涂进去。</p>
+        <p>学生负责学习。普通教师用学生历次参数的加权平均提供整图和遮挡任务的目标。另存的 Gram 教师专门提供图块之间的关系。对照图 5 时要分清图块与 CLS 的相似度和两个图块的相似度，式 (2) 用后者。</p>
+        <h3>手算两块的 Gram 表</h3>
+        <p>教师给两个位置的向量是 (1, 0) 与 (0, 1)，两者点积为 0。学生给 (1, 0) 与 (0.6, 0.8)，点积为 0.6。两张表的对角线都是 1，因为单位向量与自身点积为 1。表的右上角和左下角各差 0.6，式 (2) 得到 0.72。</p>
+        <p>若把两条教师向量同时旋转 90 度，得到 (0, 1) 与 (−1, 0)。各分量变了，两两点积没变，损失为 0。选一个参考块，把它在关系表里那一行排回网格，就能画出图 10 那样的相似度图。</p>
       </section>
       <section class="panel" id="category">
         <h2>它属于哪一类</h2>
@@ -70,22 +76,31 @@
         </ol>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">Gᵢⱼ = uᵢ · uⱼ </p>
-        <ul>
-          <li> i、j 是两个图块的编号，uᵢ、uⱼ 是长度为 1 的特征。 </li>
-          <li> · 是逐项乘积之和，Gᵢⱼ 是两块的余弦相似度。整张表叫 G。</li>
-        </ul>
-        <p class="equation">L = Σᵢⱼ (G<sup>学生</sup>ᵢⱼ − G<sup>教师</sup>ᵢⱼ)² </p>
-        <ul>
-          <li> L 是这项关系损失，两个 G 分别来自学生和教师。 </li>
-          <li> Σᵢⱼ 表示把每对图块的平方差加起来。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 先训练整图与图块</h3>
+          <a href="figures/read/dinov3-eqs7.png" target="_blank" rel="noopener"><img width="676" style="--read-width: 389px" loading="lazy" src="figures/read/dinov3-eqs7.png" alt="式 (1) 先训练整图与图块，放大论文原式"></a>
+          <p>Pre 表示预训练。DINO 让学生和教师对同一张照片的不同裁剪给出接近的整图原型分布。iBOT 让学生预测被遮位置在教师眼中的原型分布。两项都用交叉熵，也就是用教师概率为学生的负对数概率加权。DKoleo 是分布式近邻约束，作者把 16 个整图向量分成一组，惩罚不同样本的最近邻距离过小，系数为 0.1。前一课列出了这三项各自的算法。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">论文第 10 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (2) 怎样从图块算出一张关系表</h3>
+          <a href="figures/read/dinov3-eqs8.png" target="_blank" rel="noopener"><img width="651" style="--read-width: 437px" loading="lazy" src="figures/read/dinov3-eqs8.png" alt="式 (2) 怎样从图块算出一张关系表，放大论文原式"></a>
+          <p>把一张大裁剪切成 P 块，每个位置有 d 个数。学生矩阵 Xₛ 与 Gram 教师矩阵 Xɢ 都有 P 行、d 列，每行都除以自己的长度。右上角 T 表示交换行列。一个矩阵乘自己的转置，结果是 P 行 P 列，第 i 行第 j 列是两个位置向量的点积。下标 F 和平方表示把两张表对应格子的差逐个平方再求和。只对大裁剪算这项。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 哪些教师在何时起作用</h3>
+          <a href="figures/read/dinov3-eqs9.png" target="_blank" rel="noopener"><img width="709" style="--read-width: 408px" loading="lazy" src="figures/read/dinov3-eqs9.png" alt="式 (3) 哪些教师在何时起作用，放大论文原式"></a>
+          <p>Ref 表示后期细化。原有教师持续对学生参数做指数移动平均，给整图与图块任务提供答案。另存一份较早的教师作为 Gram 教师。作者在训练一百万步后引入关系表，附录给出的设置是每一万步用当时的移动平均教师刷新一次，最多三次。w<sub>D</sub> 和 w<sub>DK</sub> 调整整图项和近邻项的比重，iBOT 前的系数为 1，w<sub>Gram</sub> 取 2。部署时直接读取训练好的编码器，无需再提供教师。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3.svg" alt="教学示意图 · DINOv3，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3</h3><p>这是细化阶段新增的分支。普通教师仍为原来的整图和遮挡任务提供答案。部署时只用训练好的视觉编码器，从新图直接取整图向量和图块网格。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/dinov3/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3/1.webp" alt="原论文图 5 · 分类和分割可以分开变化，打开大图" width="1322" height="603" decoding="async"></a>
           <figcaption>
             <h3>原论文图 5 · 分类和分割可以分开变化</h3>
@@ -96,7 +111,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">原论文 PDF 第 10 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/dinov3/2.webp" target="_blank" rel="noopener"><img src="figures/dinov3/2.webp" alt="原论文图 10 · 加入图块关系约束以后，打开大图" width="1309" height="785" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 10 · 加入图块关系约束以后</h3>
@@ -106,6 +121,18 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=14">原论文 PDF 第 14 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dinov3-figs4.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs4.png" alt="论文图 7 · 加入关系约束后哪一项先变，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 7 · 加入关系约束后哪一项先变</h3><p>横轴是训练步数。左图看遮挡图块的 iBOT 损失，中图看整图 DINO 损失，右图单独画 Gram 损失。绿色对应细化阶段。看一百万步附近，左边绿色明显下降，中间的变化较小。右图从一百万步附近起画，纵轴还有十的负二次方倍率。不能按三条曲线在纸面上的高度比较损失大小。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a></figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dinov3-figs5.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs5.png" alt="论文图 8 · 训练损失下降后，分割真的改善了吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 8 · 训练损失下降后，分割真的改善了吗</h3><p>按横轴找到开始细化的区间。蓝色沿用旧目标，绿色和橙色分别对应普通细化与使用更高分辨率教师的细化。左边 VOC 和中间 ADE20K 的纵轴是各类区域交并比的平均值，越高表示预测区域和标注越吻合。右边 ObjectNet 看分类准确率。分割曲线回升的同时，分类的变化幅度较小。三个纵轴起点不同。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=13">论文第 13 页 ↗</a></figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dinov3-figs17.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs17.png" alt="论文图 9 · 分辨率更高的教师怎样给出同样大小的表，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 9 · 分辨率更高的教师怎样给出同样大小的表</h3><p>左侧先找输入图，再对照 256 和 512 的相似度图。中间 Downsample 一列将高分辨率特征缩小，让教师和学生在相同位置比较。右表按教师保存时刻和分辨率逐行对照。IN1k、ADE 看分类与分割，NYU 看深度误差，最后一列越低越好。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=14">论文第 14 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

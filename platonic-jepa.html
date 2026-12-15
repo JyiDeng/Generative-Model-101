@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Platonic JEPA 与跨模态对齐 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
     </nav>
@@ -53,13 +53,23 @@
         <p>理论论文考查两种模态中正样本关系是否保留同一套场景结构。在文中给出的假设下，两套表示可以只差一次旋转。后续 Platonic Reasoning 研究怎样选择文本视图，再用线性映射连接到另一套表示。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 何时两套坐标描述同一个结构</h3>
+          <a href="figures/read/platonic-jepa-eqs54.png" target="_blank" rel="noopener"><img width="428" style="--read-width: 209px" loading="lazy" src="figures/read/platonic-jepa-eqs54.png" alt="式 (2) 何时两套坐标描述同一个结构，放大论文原式"></a>
+          <p>gₘ 把隐藏状态变成第 m 种观测，fₘ 是这一模态学到的编码器。圆圈表示先做右边再做左边。h* 是共同表示。Qₘ 属于 k 维正交矩阵集合，允许旋转或镜像，同时保持距离。这个结论依赖原文关于数据生成和视图的假设。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.39302#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">对齐差距 = ‖R x − y‖²</p><p>x 和 y 是同一场景的两种向量，R 表示旋转，双竖线平方表示各坐标差的平方和。若 R 把 (1, 0) 转成 (0, 1)，而 y 为 (0, 1)，差距就是零。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/platonic-jepa.svg" target="_blank" rel="noopener"><img src="figures/read/platonic-jepa.svg" alt="教学示意图 · Platonic JEPA 与跨模态对齐，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · Platonic JEPA 与跨模态对齐</h3><p>以照片和描述为例，先用已知配对估计坐标变换，保留另一批配对检查检索。若描述漏掉颜色，就不能指望文本一定保留这种区别。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/platonic-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/platonic-jepa/1.webp" alt="论文图 3 · 八条描述之间的连线，打开大图" width="2052" height="672" decoding="async"></a>
           <figcaption>
             <h3>论文图 3 · 八条描述之间的连线</h3>

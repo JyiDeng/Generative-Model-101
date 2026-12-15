@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Grounding DINO 1.5 Pro 与 Edge · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -51,9 +51,18 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>Edge 先让较粗的高层图像特征 P5 与文字交换信息，再通过跨尺度融合接回较细的 P3、P4 特征。Pro 采用更大的模型与训练规模。比较时要区分主干、数据与融合方式的影响。</p>
+        <h3>把一句话和特征网格对应起来</h3>
+        <p>文字编码器把提示拆成词元，每个词元有一行向量。把每个位置与每个词元配对，得到一张位置乘词元的表。高层网格位置更少，先在这里交换信息能降低配对数量。细层网格随后补回小目标的位置线索。配对数没有计入其余计算，实际耗时要在设备上测量。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>式 (1) 哪些图像位置进入解码器</h3>
+          <a href="figures/read/grounding-dino-eqs35.png" target="_blank" rel="noopener"><img width="613" style="--read-width: 366px" loading="lazy" src="figures/read/grounding-dino-eqs35.png" alt="式 (1) 哪些图像位置进入解码器，放大论文原式"></a>
+          <p>Xᵢ 的每行对应图像位置，Xₜ 的每行对应一段文字。转置后相乘得到位置和词的匹配表。Max 沿文字方向取最大值，再由 Top 选出得分最高的若干位置编号 I。假设两个位置对两个词分别得到 (0.9, 0.1) 与 (0.6, 0.7)，只留一处就选第一处。</p><a class="figure-source" href="https://arxiv.org/pdf/2303.05499#page=7">论文第 7 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">配对数 = 图像位置数 × 文字位置数</p><p>假设文字占 10 个位置，细网格有 400 格，粗网格有 100 格。两者分别形成 4000 和 1000 对。这个算例只衡量一次全配对，不代表整网就能快四倍。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +75,10 @@
             <p>左图显示图片与文字分别进入编码器，增强模块在查询选择前处理两路输入。右侧表格展示区域与词语的匹配监督。图示是两种型号共有的总体过程。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2405.10300#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/grounding-dino-15.svg" target="_blank" rel="noopener"><img src="figures/read/grounding-dino-15.svg" alt="教学示意图 · 把三层网格放在一起算，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 把三层网格放在一起算</h3><p>这是两种网格的独立计数示例。若中间层 P4 是 20 × 20，单独与文字配对会有 4000 对。实际网络还要提取特征并融合各层。</p></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

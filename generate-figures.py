@@ -12,9 +12,12 @@ class MainFigures(HTMLParser):
         super().__init__()
         self.in_main = False
         self.images = []
+        self.lesson = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'body' and 'data-model' in attrs:
+            self.lesson = True
         if tag == 'figure':
             self.in_main = 'main-figure' in attrs.get('class', '').split()
         if self.in_main and tag == 'img':
@@ -30,6 +33,11 @@ if __name__ == '__main__':
     for page in sorted(ROOT.glob('*.html')):
         parser = MainFigures()
         parser.feed(page.read_text(encoding='utf-8'))
+        if parser.lesson and not parser.images:
+            raise ValueError(f"{page.name} 缺少课程主图")
+        for src, caption in parser.images:
+            if not caption or not (ROOT / src).is_file():
+                raise ValueError(f"{page.name} 的主图缺少图片或说明 {src}")
         if parser.images:
             lines.append(f"  '{page.stem}': [")
             for image in parser.images:

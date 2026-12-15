@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA-WM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -71,17 +71,17 @@
         </ol>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = 平均值((ẑ − z)²) </p>
-        <ul>
-          <li> ẑ 是预测特征，z 是同一位置实际观察编码出的特征。 </li>
-          <li> L 是论文中基本预测训练用的平均平方差。扩展的多步版本还会比较连续预测的结果。</li>
-        </ul>
-        <p class="equation">J = D(ẑ<sub>H</sub>, z<sub>g</sub>) </p>
-        <ul>
-          <li> H 是计划步数，ẑ<sub>H</sub> 是预测到的终点，z<sub>g</sub> 是目标图表示。 </li>
-          <li> D 是选定的特征差别，例如两组数相减后的平方距离。J 简写视觉部分的规划代价，部分设置还包含自身状态或不同时间的代价。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 一个批次怎样训练</h3>
+          <a href="figures/read/jepa-wm-eqs74.png" target="_blank" rel="noopener"><img width="712" style="--read-width: 255px" loading="lazy" src="figures/read/jepa-wm-eqs74.png" alt="式 (1) 一个批次怎样训练，放大论文原式"></a>
+          <p>上标 b 选出 B 段记录中的一段，w 决定可见历史。E 编码观察 o，A 编码动作 a，P 接收两种编码，预测时刻 t + 1 的状态。θ 与 ϕ 标出不同模块的参数。内层 L 比较预测和下一次真实观察的编码，外层把 B 个结果平均。训练阶段能拿到下一次观察，实际规划时只能继续推算。</p><a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=4">论文第 4 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (2) 规划可以考虑机器人自身状态</h3>
+          <a href="figures/read/jepa-wm-eqs75.png" target="_blank" rel="noopener"><img width="754" style="--read-width: 450px" loading="lazy" src="figures/read/jepa-wm-eqs75.png" alt="式 (2) 规划可以考虑机器人自身状态，放大论文原式"></a>
+          <p>从当前观察 oₜ 出发，把 H 步候选动作交给 G 推演。用 E 编码目标观察 oɢ。视觉差距记作 Lᵥᵢₛ，自身状态差距记作 Lₚᵣₒₚ。α 取 0 时只看画面。若两条路线的视觉差距都是 1，自身状态差距分别为 2 和 4，取 α = 0.5 后两条路线的分数分别为 2 和 3。</p><a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=5">论文第 5 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -97,7 +97,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=3">原论文 PDF 第 3 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/jepa-wm/2.webp" target="_blank" rel="noopener"><img src="figures/jepa-wm/2.webp" alt="原论文图 2 · 同一画面，换动作能否预测到不同结果，打开大图" width="1320" height="455" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 2 · 同一画面，换动作能否预测到不同结果</h3>

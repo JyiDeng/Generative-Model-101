@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>FINO 与元数据引导 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>保留整图和图块自监督训练。对于有用的离散记录，模型把图像特征与对应分组的代表向量比较。对于希望减弱的信息，梯度反转让编码器学习减少可供分类器辨认这项信息的线索。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (4) 元数据怎样加入训练</h3>
+          <a href="figures/read/fino-eqs31.png" target="_blank" rel="noopener"><img width="725" style="--read-width: 403px" loading="lazy" src="figures/read/fino-eqs31.png" alt="式 (4) 元数据怎样加入训练，放大论文原式"></a>
+          <p>x 是输入，x′ 表示图中的另一种输入处理。DINO 比较整图，iBOT 比较被遮图块，SIGReg 约束特征分布。最后的求和逐个加入元数据任务，c 是对应标签，λ 调节各项强度。先分清优化哪个模块。预测头学习辨认元数据，反向传播到编码器时，作者对指定任务改变梯度方向。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.05107#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">反传给编码器的变化信号 = −λ × g</p><p>g 表示干扰分类任务原本传回的梯度，λ 是强度。若 g 为 2，λ 为 0.5，传回的数值是负 1。反转只作用于指定路径，其他训练目标仍各自产生信号。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>上方蓝色路径强调有用信息，下方红色路径在送回编码器前反转梯度。右图展示如何用教师输出更新不同元数据分组的代表向量。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2606.05107#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/fino-figs30.png" target="_blank" rel="noopener"><img src="figures/read/fino-figs30.png" alt="论文图 1 · 同一条元数据应该保留还是抑制，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 1 · 同一条元数据应该保留还是抑制</h3><p>左侧样本伴随采集来源等额外记录。沿右上两条路线看，预测头学习这些记录，回到编码器的更新方向却取决于它们与任务的关系。下方不同颜色的柱子按任务比较。若换采集设备后性能下降，就要检查表示是否过度依赖设备线索。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.05107#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

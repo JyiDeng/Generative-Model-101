@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 多模型蒸馏 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -51,9 +51,23 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>先分配教师计算，再把输入和结果汇集起来。训练设备分成多组，每组更新一种学生。计算量大的学生可以获得更多设备，使各组尽量同时完成。学生保留各自的参数。</p>
+        <h3>为什么同一批教师输出能用多次</h3>
+        <p>假设三名学生都看同一批裁剪。教师先给出整图和局部目标，每个学生再用自己的投影头给出对应概率。教师输出可以在各组设备间共享，学生的预测和梯度各算各的。比较每轮等待时间时先找最晚完成的组。处理更多图片或使用更大的模型都会改变这个时间。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面用 DINOv2 的两项交叉熵读懂教师提供的两种目标。DINOv3 蒸馏时用固定的大教师，学生各自学习。</p>
+        <div class="original-math">
+          <h3>第 4 节 · DINO 怎样比较整图</h3>
+          <a href="figures/read/dinov2-eqs4.png" target="_blank" rel="noopener"><img width="316" style="--read-width: 160px" loading="lazy" src="figures/read/dinov2-eqs4.png" alt="第 4 节 · DINO 怎样比较整图，放大论文原式"></a>
+          <p>把自行车照片裁成两张不同的图。教师取一张的 CLS，学生取另一张的 CLS。两边各用一个投影头，也就是把特征变成一排分数的小网络。每个分数对应一个训练中学到的原型。学生用 softmax 把分数取指数后除以总和，得到概率 pₛ。教师用三轮 Sinkhorn-Knopp 交替调整批内的行和列，得到 pₜ，让各原型在一批样本中的使用更均衡。Σ 遍历原型，log 表示自然对数。若教师给 (0.8, 0.2)，学生给 (0.6, 0.4)，这项就是 −0.8 ln 0.6 − 0.2 ln 0.4，约为 0.592。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>第 4 节 · iBOT 怎样比较车轮所在的格子</h3>
+          <a href="figures/read/dinov2-eqs5.png" target="_blank" rel="noopener"><img width="306" style="--read-width: 145px" loading="lazy" src="figures/read/dinov2-eqs5.png" alt="第 4 节 · iBOT 怎样比较车轮所在的格子，放大论文原式"></a>
+          <p>这次两边看同一裁剪。学生用可学习的遮挡标记代替车轮图块，教师能看到车轮。下标 i 只遍历学生被遮的位置。每个位置的 pₜᵢ 和 pₛᵢ 都是一整排原型概率，先在这一排上做交叉熵，再把被遮位置的结果加起来。若遮了第 3 和第 8 格，两格分别贡献 0.4 和 0.7，图中求和就是 1.1。整图和图块共用读图网络，各自训练独立的投影头。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">等待时间 = 最慢一组用时 − 本组用时</p><p>假设三组分别花 5、7 和 9 秒，同步前第一组等待 4 秒。这里只计算学生阶段的一轮等待，实际训练还包括教师计算和通信。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +80,10 @@
             <p>上方黄色框分发样本，绿色长条表示共享教师推理。下面三个蓝色区域分别训练学生。粉色区域标注等待，最下方横线表示各组需要同步。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=16">原论文第 16 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dinov3-distill-figs23.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-distill-figs23.png" alt="论文图 2 · 小模型保留了哪些能力，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 小模型保留了哪些能力</h3><p>三个面板横轴都是计算量的对数。左图 ADE20K 看分割，中图 NAVI 看不同视角下的点对应，右图 ObjectNet 看分类。先在相近横坐标找同一任务里较高的点，再换任务检查顺序是否变化。只用这图无法把差距归因于蒸馏。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=3">论文第 3 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>A-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,8 +52,13 @@
         <p>训练开始时更多采用普通块遮挡。随着训练推进，逐渐提高按时间或频率遮挡的概率。教师通过学生参数的移动平均更新。用声音标签训练分类器是后续步骤。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
-        <p class="equation">P(按时频遮挡) = p，P(普通块遮挡) = 1 − p</p><p>P 表示选择某种方式的概率，p 随训练进度增加。假设 p = 0.7，做 100 次独立选择，平均约 70 次采用时频遮挡。这里算的是策略选择概率，每次遮住多大面积还要另外决定。训练比较预测和目标的特征距离。</p>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 与式 (2) 怎样抽取遮挡方式</h3>
+          <a href="figures/read/a-jepa-eqs59.png" target="_blank" rel="noopener"><img width="439" style="--read-width: 131px" loading="lazy" src="figures/read/a-jepa-eqs59.png" alt="式 (1) 与式 (2) 怎样抽取遮挡方式，放大论文原式"></a>
+          <p>s 表示训练进度，函数 f 给出此时选择时频遮挡的概率。伯努利抽样得到的 p 只能是 0 或 1。p 为 1 时在输入 I 上遮掉部分频率和时段，为 0 时采用块遮挡，r 控制遮挡比例。哪一类缺口更常见会随训练进度变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2311.15830#page=3">论文第 3 页 ↗</a>
+        </div>
+        <p>练习中给出的是选择概率，若 f(s) 为 0.7，抽到普通块遮挡的概率是 1 − 0.7 = 0.3。</p>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -65,6 +70,10 @@
             <p>左上是学生输入，左下是完整频谱。沿颜色追踪目标小块。上路结合位置预测，虚线把每个输出连到下路对应位置，右下的 L2 衡量两组数字之间的距离。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2311.15830#page=1">原论文第 1 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/a-jepa-figs53.png" target="_blank" rel="noopener"><img src="figures/read/a-jepa-figs53.png" alt="论文图 3 · 学习过程中什么时候开始多遮时间或频率，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 学习过程中什么时候开始多遮时间或频率</h3><p>横轴是预训练进度，纵轴是选择时频遮挡的概率。中间时刻，蓝色平方根曲线高于红色直线，绿色余弦曲线更低。纵轴改变的是抽到哪一种策略的机会，每次具体遮多少由另一参数控制。</p><a class="figure-source" href="https://arxiv.org/pdf/2311.15830#page=4">论文第 4 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">
@@ -102,7 +111,7 @@
             <p class="feedback" role="status"></p>
           </fieldset>
           <fieldset class="question" data-number="3" data-answer="2" data-explanation="两种选择的概率之和为 1。">
-            <legend>3. p 为 0.7，普通块遮挡的概率是多少？</legend>
+            <legend>3. 选择时频遮挡的概率为 0.7，普通块遮挡的概率是多少？</legend>
             <div class="answers">
               <label class="option"><input type="radio" name="q3" value="0"><span>0.7</span></label>
               <label class="option"><input type="radio" name="q3" value="1"><span>0.03</span></label>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 SAT 卫星影像模型 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,8 +30,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -53,13 +53,24 @@
         <p>先固定主干，保留图块在原图的排列。为每个位置训练一个输出类别的模块。换成连续数值输出，就可以学习估计树冠高度。两种任务需要各自的训练目标。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下式是 DINOv3 视觉主干的预训练目标。用卫星图做地表分类时，另用有标注的位置计算分类损失。</p>
+        <div class="original-math">
+          <h3>式 (1) 先训练整图与图块</h3>
+          <a href="figures/read/dinov3-eqs7.png" target="_blank" rel="noopener"><img width="676" style="--read-width: 389px" loading="lazy" src="figures/read/dinov3-eqs7.png" alt="式 (1) 先训练整图与图块，放大论文原式"></a>
+          <p>Pre 表示预训练。DINO 让学生和教师对同一张照片的不同裁剪给出接近的整图原型分布。iBOT 让学生预测被遮位置在教师眼中的原型分布。两项都用交叉熵，也就是用教师概率为学生的负对数概率加权。DKoleo 是分布式近邻约束，作者把 16 个整图向量分成一组，惩罚不同样本的最近邻距离过小，系数为 0.1。前一课列出了这三项各自的算法。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">论文第 10 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">一个图块覆盖的地面边长 = 图块边长 × 每像素地面长度</p><p>假设影像每像素表示半米，边长 16 像素的块就跨越 8 米。这个计算描述输入采样范围。注意力还会利用周围信息。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3-sat.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3-sat.svg" alt="教学示意图 · DINOv3 SAT 卫星影像模型，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3 SAT 卫星影像模型</h3><p>两条分支各需自己的标注。分类头给出每种地表类别的分数，回归头预测连续数值。更换影像分辨率时，先把图块宽度换算到地面尺度。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/dinov3-sat/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-sat/1.webp" alt="论文图 18 · 五张图中哪些需要额外训练，打开大图" width="1904" height="492" decoding="async"></a>
           <figcaption>
             <h3>论文图 18 · 五张图中哪些需要额外训练</h3>

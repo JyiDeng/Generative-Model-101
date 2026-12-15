@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>GAN 的图像转换、图像合成与音乐应用 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">用同一类对抗训练时，输入的配对关系、生成尺度和控制方式可以怎么变？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#pix2pix">pix2pix</a>
       <a href="#cyclegan">CycleGAN</a>
       <a href="#musegan">MuseGAN</a>
@@ -39,6 +40,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/gan-vision-and-audio.svg" target="_blank" rel="noopener"><img src="figures/read/gan-vision-and-audio.svg" alt="教学示意图 · 配对图像翻译，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 配对图像翻译</h3><p>训练时真实照片提供参照，使用时只需提供新的轮廓图。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="pix2pix">
         <h2>pix2pix</h2>
         <p>训练要有一一配对的源图和目标图，如同一地点的地图和航拍图。生成器接收源图，学习生成相应的目标图。判别器对源图和候选目标图的组合打分，重建损失约束内容。</p>

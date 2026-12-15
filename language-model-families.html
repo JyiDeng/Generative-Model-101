@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>语言、代码与科学文本模型 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">从架构、训练输入和使用目标看几个语言模型家族。</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#t5">T5</a>
       <a href="#gpt-neo">GPT-Neo</a>
       <a href="#gpt-j">GPT-J</a>
@@ -45,6 +46,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/language-model-families.svg" target="_blank" rel="noopener"><img src="figures/read/language-model-families.svg" alt="教学示意图 · 代码续写，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 代码续写</h3><p>模型给出的高概率代码仍需测试，尤其要覆盖空输入等边界情况。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="t5">
         <h2>T5</h2>
         <p>把翻译、摘要与分类都写成输入文字、输出文字。预训练时遮住一段文字，用编码器读残缺输入，由解码器输出被移除的片段。</p>

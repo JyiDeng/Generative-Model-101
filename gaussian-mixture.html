@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>高斯混合模型与 EM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">一组数据可能来自几种看不见的来源，怎样同时估计各来源和样本归属？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#single-gaussian">单高斯模型</a>
       <a href="#gmm">高斯混合模型 GMM</a>
       <a href="#em">期望最大化算法 EM</a>
@@ -32,6 +33,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/gaussian-mixture.svg" target="_blank" rel="noopener"><img src="figures/read/gaussian-mixture.svg" alt="教学示意图 · 高斯混合与 EM，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 高斯混合与 EM</h3><p>两个成分交界处的样本可以同时参与两边的参数更新。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="single-gaussian">
         <h2>单高斯模型</h2>
         <p>用所有观测估计一个均值和方差。观测大致只有一个中心时，单高斯就能描述围绕中心的变化。若数据由两个相距很远的来源产生，一个高斯常会把两群之间稀疏的区域也当成常见位置。</p>

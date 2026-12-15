@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>扩散模型、DDPM、DDIM 与分数 SDE · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">怎样从加噪数据学会反向更新？噪声估计和分数是什么关系？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#early-diffusion">非平衡热力学启发的扩散模型</a>
       <a href="#ddpm">去噪扩散概率模型 DDPM</a>
       <a href="#ddim">DDIM</a>
@@ -35,6 +36,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/diffusion-foundations.svg" target="_blank" rel="noopener"><img src="figures/read/diffusion-foundations.svg" alt="教学示意图 · 扩散模型，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 扩散模型</h3><p>这里用预测噪声的 DDPM 说明，训练只需要抽取一个时刻来练习。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="early-diffusion">
         <h2>非平衡热力学启发的扩散模型</h2>
         <p>2015 年的工作先定义一串能把数据变成简单分布的随机更新，再学习反向转移。生成时从简单分布抽样，沿学习到的反向过程恢复结构。</p>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA 2.1 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -50,10 +50,26 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>给每个小块加入位置和输入类型信息。学生只编码可见块，将中间几层的输出合并压缩，再添加代表缺口的标记。预测器同时处理两类位置。训练时分开计算遮挡位置和可见位置的差距。</p>
+        <h3>为什么要读中间层</h3>
+        <p>同一个图块在较浅的层和较深的层会有不同的特征。深层监督让学生在多个指定层接收教师的目标，因而训练信号能直接到达中间层。可以对照图 5，检查添加这一步后分割与分类各有什么变化。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
-        <p class="equation">w = λ / √d</p><p>这是可见位置的权重。d 是该位置到最近遮挡块的时空距离，λ 控制整体强度，w 乘到该位置的绝对差上。取 λ = 1，距离为 1 和 4 时权重分别为 1 和 0.5。被遮块另算预测损失。</p>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 先对被遮位置计算</h3>
+          <a href="figures/read/v-jepa-2-1-eqs73.png" target="_blank" rel="noopener"><img width="696" style="--read-width: 267px" loading="lazy" src="figures/read/v-jepa-2-1-eqs73.png" alt="式 (1) 先对被遮位置计算，放大论文原式"></a>
+          <p>M 是被遮位置集合，竖线夹住集合表示位置数。E 把可见输入 x 编码，P 结合目标位置标记 Δᵧ 给出各格预测。下标 i 选一格，sg 阻止梯度沿完整视频 y 的教师分支回传。每格算绝对差之和，再对 M 中各格取平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=4">论文第 4 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (2) 可见的格子也要预测</h3>
+          <a href="figures/read/v-jepa-2-1-eqs23.png" target="_blank" rel="noopener"><img width="680" style="--read-width: 313px" loading="lazy" src="figures/read/v-jepa-2-1-eqs23.png" alt="式 (2) 可见的格子也要预测，放大论文原式"></a>
+          <p>C 是可见位置集合。学生只看到局部，教师能参考完整画面，所以即使两边都看到了球，教师对球的编码也可能包含远处球门的信息。λᵢ 是分给第 i 格的权重。每格乘完权重再求和，分母仍是可见位置数。训练把这项加到被遮位置的损失上。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 近处和远处的权重怎样变</h3>
+          <a href="figures/read/v-jepa-2-1-eqs69.png" target="_blank" rel="noopener"><img width="610" style="--read-width: 328px" loading="lazy" src="figures/read/v-jepa-2-1-eqs69.png" alt="式 (3) 近处和远处的权重怎样变，放大论文原式"></a>
+          <p>dₘᵢₙ 是从可见位置 i 到最近被遮位置的距离，λ 决定总体强度。若距离分别为 1 和 4，权重分别是 λ 和 λ 的一半。靠近缺口的可见格得到更大的权重。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=7">论文第 7 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -65,6 +81,10 @@
             <p>上方学生路线先移除被遮块，再融合多层输出。下方教师保留全部块，两路虚线把目标送到右侧。蓝色对应可见位置，红色对应被遮位置。停止梯度标记表示两项损失都把教师输出当作固定答案。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/v-jepa-2-1-figs18.png" target="_blank" rel="noopener"><img src="figures/read/v-jepa-2-1-figs18.png" alt="论文图 5 · 可见格子加入监督以后，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 5 · 可见格子加入监督以后</h3><p>横向每组都在前一组上改变训练条件。蓝柱看左轴的 ADE20K 分割成绩，浅橙柱看右轴的 SSv2 动作分类。加入可见区域监督时，分割提高，动作分类一度下降。再给中间层监督后，分类成绩回升。两种柱子要各读各的数值。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=6">论文第 6 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

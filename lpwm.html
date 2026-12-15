@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LpWM 与稀疏表示 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,13 @@
         <p>先将负值截到零，再把特征的分布与一个也经过截断的参考分布比较。这项约束叫 RDMReg。配合下一步预测损失，可以改变特征的稀疏程度。模型怎样使用非零分量还需要实验检查。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 哪一项会影响零值的数量</h3>
+          <a href="figures/read/lpwm-eqs41.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 558px" loading="lazy" src="figures/read/lpwm-eqs41.png" alt="式 (1) 哪一项会影响零值的数量，放大论文原式"></a>
+          <p>编码器参数 θ 与预测器参数 ϕ 一起训练。带帽子的 z 是动作后的预测，另一项是实际观察的编码。两者按欧氏距离比较。R 将一批编码投到随机方向上，比较投影与经过截断的参考分布。λ 控制分布约束的影响。零值占比是训练后另行统计的量。</p><a class="figure-source" href="https://arxiv.org/pdf/2608.22764#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">稀疏率 = 零值个数 ÷ 分量总数</p><p>向量 (0, 2, 0, 0, 3) 中有三个零，稀疏率是 60%。即使下一帧的稀疏率相同，非零分量所在的位置也可能改变。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>编码器末端的整流操作截掉负值。预测器还接收动作，预测结果与下一帧编码比较。右图按预测器类型比较 PushT 成功率，上下两排分别对应开环和闭环执行。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2608.22764#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/lpwm-figs37.png" target="_blank" rel="noopener"><img src="figures/read/lpwm-figs37.png" alt="论文图 2 · 非零分量能否区分不同运动区域，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 非零分量能否区分不同运动区域</h3><p>左图在网格上比较非零位置集合的重合程度。中图用这些信息读出状态，右图改变规划步数后看任务表现。先找热图的分界，再检查状态读出能否区分边界两侧。非零项数量相同的两个向量仍可能激活完全不同的位置。</p><a class="figure-source" href="https://arxiv.org/pdf/2608.22764#page=4">论文第 4 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

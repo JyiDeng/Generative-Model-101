@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA 与慢特征 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -52,13 +52,23 @@
         <p>分别制作两批数据。第一批每帧都重新抽噪声，第二批只在每段视频开始时抽一次。固定其他条件后，比较同一编码器结构在两组数据上的位置预测表现。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (3) 与式 (4) 哪些检查仍可能遗漏静止背景</h3>
+          <a href="figures/read/slow-jepa-eqs36.png" target="_blank" rel="noopener"><img width="738" style="--read-width: 159px" loading="lazy" src="figures/read/slow-jepa-eqs36.png" alt="式 (3) 与式 (4) 哪些检查仍可能遗漏静止背景，放大论文原式"></a>
+          <p>S 保存每个时刻每个样本的特征。T + 1 是观察次数，N 是样本数，D 是维数。第一项对每一维检查批内标准差是否低于 γ，根号里的 ε 用于稳定计算。第二项跨不同维度 i、j 检查它们是否共同变化。一个背景在不同视频间差异很大，在同一视频内却完全静止，仍可能满足这些要求。等号右边的零来自作者构造的例子。</p><a class="figure-source" href="https://arxiv.org/pdf/2211.10831#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">变化量 = abs(x₂ − x₁)</p><p>x₁ 和 x₂ 是相邻时刻同一个特征的数值，abs 表示取绝对值。背景数值从 4 到 4，变化为零。白点坐标从 2 到 5，变化为 3。这个例子描述变化速度，论文训练时还让预测器使用动作。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/slow-jepa.svg" target="_blank" rel="noopener"><img src="figures/read/slow-jepa.svg" alt="教学示意图 · JEPA 与慢特征，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · JEPA 与慢特征</h3><p>固定背景比移动物体更容易预测。若预训练损失很低，位置读出仍不准，就要检查向量是否主要记录了背景。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/slow-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/slow-jepa/1.webp" alt="论文图 2 · 图中哪些内容随时间移动，打开大图" width="1616" height="492" decoding="async"></a>
           <figcaption>
             <h3>论文图 2 · 图中哪些内容随时间移动</h3>

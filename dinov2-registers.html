@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv2 with Registers · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -47,13 +47,27 @@
         <h2>输入与输出</h2>
         <h3>输入和训练答案</h3><ul><li>输入含图块向量和 CLS 整图向量。</li><li>训练时另加可学习的寄存器向量，它们没有对应的像素。</li></ul>
         <h3>输出与用途</h3><ul><li>注意力层让三类向量互相交换信息。</li><li>读出时取整图或图块向量，空间网格中跳过寄存器。</li></ul>
+        <h3>CLS、寄存器和图块怎样分开</h3>
+        <p>普通 ViT 把可学习的 CLS 放在图块前面，用它汇总整图。寄存器也是额外加入的可学习向量，供层与层之间传递信息。若 224 像素见方的图片按边长 14 切块，有 256 个空间位置。带四个寄存器时，输出序列开头的五行都没有像素坐标，只把余下的 256 行排回 16 × 16 的网格。</p>
       </section>
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>DINOv2 的寄存器版本加入四个额外向量，让模型有专门的位置处理内部计算。官方为 ViT-S/14、B/14、L/14 和 g/14 提供普通版及寄存器版。给旧模型输出随意补四行零，无法获得训练过的寄存器行为。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>第 4 节 · DINO 怎样比较整图</h3>
+          <a href="figures/read/dinov2-eqs4.png" target="_blank" rel="noopener"><img width="316" style="--read-width: 160px" loading="lazy" src="figures/read/dinov2-eqs4.png" alt="第 4 节 · DINO 怎样比较整图，放大论文原式"></a>
+          <p>把自行车照片裁成两张不同的图。教师取一张的 CLS，学生取另一张的 CLS。两边各用一个投影头，也就是把特征变成一排分数的小网络。每个分数对应一个训练中学到的原型。学生用 softmax 把分数取指数后除以总和，得到概率 pₛ。教师用三轮 Sinkhorn-Knopp 交替调整批内的行和列，得到 pₜ，让各原型在一批样本中的使用更均衡。Σ 遍历原型，log 表示自然对数。若教师给 (0.8, 0.2)，学生给 (0.6, 0.4)，这项就是 −0.8 ln 0.6 − 0.2 ln 0.4，约为 0.592。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>第 4 节 · iBOT 怎样比较车轮所在的格子</h3>
+          <a href="figures/read/dinov2-eqs5.png" target="_blank" rel="noopener"><img width="306" style="--read-width: 145px" loading="lazy" src="figures/read/dinov2-eqs5.png" alt="第 4 节 · iBOT 怎样比较车轮所在的格子，放大论文原式"></a>
+          <p>这次两边看同一裁剪。学生用可学习的遮挡标记代替车轮图块，教师能看到车轮。下标 i 只遍历学生被遮的位置。每个位置的 pₜᵢ 和 pₛᵢ 都是一整排原型概率，先在这一排上做交叉熵，再把被遮位置的结果加起来。若遮了第 3 和第 8 格，两格分别贡献 0.4 和 0.7，图中求和就是 1.1。整图和图块共用读图网络，各自训练独立的投影头。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">序列长度 = 1 + 寄存器数 + 图块数</p><p>224 见方的图用边长 14 切分得到 256 块。加 1 个 CLS 和 4 个寄存器共有 261 个向量。映射回原图时只保留对应图块的 256 个，排成 16 × 16。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +80,10 @@
             <p>下方蓝色块来自照片，黑色是 CLS，黄色为寄存器。三者一起通过网络。上方输出只取蓝色与黑色，模型可以在计算过程中使用黄色向量。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2309.16588#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dinov2-registers-figs21.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-registers-figs21.png" alt="论文图 2 · 高注意力的位置一定有物体吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 高注意力的位置一定有物体吗</h3><p>沿一行看同一张输入在不同编码器里的注意力分布。对照第一列的背景，有些明亮小点落在天空等纹理很少的位置。再看寄存器结构图，新增向量给网络提供了不对应任何像素的计算位置。</p><a class="figure-source" href="https://arxiv.org/pdf/2309.16588#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

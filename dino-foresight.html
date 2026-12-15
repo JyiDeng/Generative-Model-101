@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-Foresight · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>固定视觉基础模型，把多帧网格按时间排列。将待预测部分遮挡，Transformer 利用已有帧补出目标特征。训练用平滑的绝对差损失比较预测和真实未来表示。实际预测时只能用历史观测。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 预测偏一点和偏很多怎样计分</h3>
+          <a href="figures/read/dino-foresight-eqs26.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 317px" loading="lazy" src="figures/read/dino-foresight-eqs26.png" alt="式 (2) 预测偏一点和偏很多怎样计分，放大论文原式"></a>
+          <p>x、y 是两组 D 维特征。对第 d 个分量先算绝对差。差小于正数 β 时，平方后乘 0.5 再除以 β。否则只从绝对差中减去半个 β。取 β 为 1，差为 0.2 时贡献 0.02，差为 3 时贡献 2.5。最后按维度相加。大偏差区间用直线增长，能减轻少数位置对训练的影响。</p><a class="figure-source" href="https://arxiv.org/pdf/2412.11673#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">每帧特征数 = 网格高度 × 网格宽度 × 每格维度</p><p>假设网格为 3 × 4，每格 8 个数，一帧就要预测 96 个数。每个位置有自己的特征，读出模块可以保留车所在的区域。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左上是已有画面，中间模块填入未来位置。左下真实未来帧只在训练时提供答案。右侧三条路线说明同一组预测能供不同任务使用。表面法线是垂直于物体表面的方向。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2412.11673#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dino-foresight-figs25.png" target="_blank" rel="noopener"><img src="figures/read/dino-foresight-figs25.png" alt="论文图 3 · 同一份未来特征怎样变成三种输出，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 同一份未来特征怎样变成三种输出</h3><p>先看最近的上下文帧，再对照未来帧。Ours 一列从预测特征读出任务结果，Oracle 使用未来帧的信息作参照。上下几排分别显示类别区域、深度和表面朝向。沿车身边缘看同一个位置，三种颜色分别表示不同物理量。</p><a class="figure-source" href="https://arxiv.org/pdf/2412.11673#page=10">论文第 10 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

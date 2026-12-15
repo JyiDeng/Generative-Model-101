@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LLM-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,13 @@
         <p>分别获得两段内容的向量。训练时比较预测向量与真实代码向量的方向，同时保留下一词预测任务。部署后可以执行生成的查询，检查返回的数据。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 写出代码和预测代码表示如何同时训练</h3>
+          <a href="figures/read/llm-jepa-eqs53.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 266px" loading="lazy" src="figures/read/llm-jepa-eqs53.png" alt="式 (2) 写出代码和预测代码表示如何同时训练，放大论文原式"></a>
+          <p>求和项让语言模型用之前的文字预测第 t 个词元，L 是序列长度。右侧把描述 Text 编码后交给 Pred，再与代码 Code 的编码算距离 d，λ 决定这部分的比重。两段程序的表示接近，也要实际运行测试才能判断输出是否符合要求。</p><a class="figure-source" href="https://arxiv.org/pdf/2509.14252#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">L = A + λ × B</p><p>A 是下一词预测损失，B 衡量两个向量的差距，λ 是附加项的权重。若 A 为 1.2，B 为 0.4，λ 为 0.5，总和为 1.4。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左边蓝色路线从描述预测代码特征，绿色路线直接读取训练答案。右边展示正则表达式和数据库查询两个例子。红框比较的是向量。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2509.14252#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/llm-jepa-figs46.png" target="_blank" rel="noopener"><img src="figures/read/llm-jepa-figs46.png" alt="论文图 3 · 文字表示和代码表示的差异怎样读，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 文字表示和代码表示的差异怎样读</h3><p>左图将配对向量相减得到差值矩阵，横轴是按大小排序的方向编号，纵轴是相应奇异值，表示差异在该方向上的强度。蓝线较低说明这些方向的差异较小。要判断代码是否实现文字要求，还需要运行功能测试。</p><a class="figure-source" href="https://arxiv.org/pdf/2509.14252#page=5">论文第 5 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

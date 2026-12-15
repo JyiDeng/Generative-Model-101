@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" width="840" height="560" font-family="system-ui, sans-serif" text-anchor="middle"><title>反事实世界模型</title><rect width="100%" height="100%" fill="white"/>
+<text x="420" y="35" fill="#33285a" font-size="27.0" font-weight="700">反事实世界模型</text>
+<rect x="30" y="53" width="780" height="86" rx="16" fill="#22243b"/>
+<text x="420" y="105" fill="#fff" font-size="27.0" font-weight="700">同一起点，给出已做动作与替代动作</text>
+<path d="M218 143v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="172" width="376" height="86" rx="16" fill="#eeeaff"/>
+<text x="218" y="224" fill="#493197" font-size="27.0" font-weight="700">预测原动作后果</text>
+<path d="M218 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="291" width="376" height="86" rx="16" fill="#eeeaff"/>
+<text x="218" y="327" fill="#493197" font-size="27.0" font-weight="700">实际值减预测值</text>
+<text x="218" y="359" fill="#493197" font-size="27.0" font-weight="500">估计本次扰动</text>
+<path d="M218 381v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<path d="M622 143v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="434" y="172" width="376" height="86" rx="16" fill="#e2f2fc"/>
+<text x="622" y="224" fill="#174669" font-size="27.0" font-weight="700">预测替代动作后果</text>
+<path d="M622 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="434" y="291" width="376" height="86" rx="16" fill="#e2f2fc"/>
+<text x="622" y="327" fill="#174669" font-size="27.0" font-weight="700">保留替代预测</text>
+<text x="622" y="359" fill="#174669" font-size="27.0" font-weight="500">共用同一扰动假设</text>
+<path d="M622 381v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="410" width="780" height="86" rx="16" fill="#ddf6ec"/>
+<text x="420" y="462" fill="#145344" font-size="27.0" font-weight="700">把偏差加到替代预测上</text>
+<text x="420" y="538" fill="#145344" font-size="27.0" font-weight="700">估计当时换个动作会怎样</text>
+</svg>

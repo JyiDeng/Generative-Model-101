@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO 检测器与去噪训练 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>用编码器得分高的位置初始化位置查询，内容查询则保留学到的参数。去噪训练中，靠近目标的正样本学习还原标注，另一组负样本学习输出空类别。解码器逐层修正框。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 最难匹配的框离目标有多远</h3>
+          <a href="figures/read/dino-detector-eqs33.png" target="_blank" rel="noopener"><img width="651" style="--read-width: 284px" loading="lazy" src="figures/read/dino-detector-eqs33.png" alt="式 (1) 最难匹配的框离目标有多远，放大论文原式"></a>
+          <p>bᵢ 是真实框，aᵢ 是与它匹配的初始框，二者都含中心坐标和宽高。下标 1 表示四个量的绝对差相加。topK 选 N 个距离中最大的 k 个，ATD 取它们的平均。若距离为 1、2 和 6，取 k = 2 就得到 4。这是检查起始框的指标。</p><a class="figure-source" href="https://arxiv.org/pdf/2203.03605#page=9">论文第 9 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">横向修正量 = 目标中心 − 当前中心</p><p>若框中心在横坐标 42，目标在 50，几何上应右移 8 个单位。这里只演示中心差，实际检测还需同时学习宽高和类别。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左侧多尺度图像特征进入编码器。沿上方查询选择路线找到普通候选的位置，再看训练标注生成的另一组查询。右侧解码器输出类别和框，训练结束后移除去噪分支。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2203.03605#page=6">原论文第 6 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dino-detector-figs32.png" target="_blank" rel="noopener"><img src="figures/read/dino-detector-figs32.png" alt="论文图 3 · 有噪声的框如何分成正负两组，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 有噪声的框如何分成正负两组</h3><p>右图以真实框为参照，近处候选和更远的候选承担不同任务。沿左侧进入解码器的两组颜色向上看，正例要恢复类别和框，负例要学会回答没有对象。训练时才用标注生成这些查询。</p><a class="figure-source" href="https://arxiv.org/pdf/2203.03605#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

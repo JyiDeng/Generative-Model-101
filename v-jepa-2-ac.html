@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA 2-AC · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -69,17 +69,22 @@
         </ol>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = L<sub>实帧起步</sub> + L<sub>接着预测</sub> </p>
-        <ul>
-          <li> L 是论文里的组合训练目标。两个分项都用预测特征与实际画面特征的绝对差。 </li>
-          <li> L<sub>实帧起步</sub> 每一步用已经观察到的特征作输入，L<sub>接着预测</sub> 允许用较早一步的预测继续算。</li>
-        </ul>
-        <p class="equation">J = ‖ẑ<sub>T</sub> − z<sub>g</sub>‖₁ </p>
-        <ul>
-          <li> J 是候选动作的目标代价，T 是计划预测到的最后一步。 </li>
-          <li> ẑ<sub>T</sub> 是预测终点特征，z<sub>g</sub> 是目标图特征。‖·‖₁ 表示把对应数字的绝对差加起来。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 每一步从真实观测出发</h3>
+          <a href="figures/read/v-jepa-2-ac-eqs13.png" target="_blank" rel="noopener"><img width="811" style="--read-width: 344px" loading="lazy" src="figures/read/v-jepa-2-ac-eqs13.png" alt="式 (2) 每一步从真实观测出发，放大论文原式"></a>
+          <p>E 固定，xₜ 是相机画面，sₜ 是机器人自身状态，aₜ 是动作。预测器 P 的参数是 ϕ。在第 k 步，只读截至 k 的真实记录，预测下一帧特征 ẑ，再与真实画面编码 z 比较。下标 1 表示各分量绝对差之和。T 个起点各算一次再平均。第二步读真实的第二帧，即使第一步曾预测偏了也能重新起步。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 让第二步承受第一步的偏差</h3>
+          <a href="figures/read/v-jepa-2-ac-eqs14.png" target="_blank" rel="noopener"><img width="644" style="--read-width: 519px" loading="lazy" src="figures/read/v-jepa-2-ac-eqs14.png" alt="式 (3) 让第二步承受第一步的偏差，放大论文原式"></a>
+          <p>这里给出起始状态 s₁、起始视觉特征 z₁ 和动作序列 a₁ 到 a<sub>T</sub>。模型要一路推到第 T + 1 帧，最终对照该帧的真实特征。论文取 T = 2。假设第一次把杯子预测得偏右，接下来就要从偏右的预测继续推。这个过程接近实际规划时还没拍到后续画面的情形。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (4) 训练和选动作分别改什么</h3>
+          <a href="figures/read/v-jepa-2-ac-eqs15.png" target="_blank" rel="noopener"><img width="648" style="--read-width: 402px" loading="lazy" src="figures/read/v-jepa-2-ac-eqs15.png" alt="式 (4) 训练和选动作分别改什么，放大论文原式"></a>
+          <p>L 把前两项直接相加。训练时调整预测器参数 ϕ。规划时固定模型，让同一初始画面配上不同的动作序列，用预测终点和目标图编码之间的绝对差之和给各序列打分。选出代价较小的动作后重新观察，下一轮从新的真实画面出发。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -105,6 +110,10 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=11">原论文 PDF 第 11 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/v-jepa-2-ac-figs11.png" target="_blank" rel="noopener"><img src="figures/read/v-jepa-2-ac-figs11.png" alt="论文图 8 · 模型算的代价和实际距离有什么区别，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 8 · 模型算的代价和实际距离有什么区别</h3><p>每列给出一次实验。上面是起始画面和目标画面，下面横轴为实际执行步数，纵轴是机械臂末端和目标的空间距离，单位为米。三次最后都在 4 厘米以内。中图末段几乎不再下降。规划器选动作时比较的是图像特征，实验人员另用物理距离检查是否到达。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=12">论文第 12 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

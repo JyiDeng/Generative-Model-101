@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>轨迹生成、通用智能体与科学应用 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">生成一段机器人动作或一个科学候选以后，怎样判断是否有用？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#world-models">World Models</a>
       <a href="#infogail">InfoGAIL</a>
       <a href="#diffuser">Diffuser</a>
@@ -35,6 +36,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/generation-for-control-and-science.svg" target="_blank" rel="noopener"><img src="figures/read/generation-for-control-and-science.svg" alt="教学示意图 · 动作序列扩散，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 动作序列扩散</h3><p>控制模型可以把生成结果直接写成动作。每次重新观察都能修正先前的估计。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="world-models">
         <h2>World Models</h2>
         <p>用 VAE 编码游戏画面，在低维空间训练循环模型预测未来表示的分布。控制器根据当前内部状态选动作，并可利用学到的内部动态进行训练。</p>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>CHMv2 树冠高度估计 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -31,7 +31,7 @@
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -57,9 +57,13 @@
         <p class="equation">平均绝对偏差 = 各位置高度差的绝对值之和 ÷ 位置数</p><p>假设两棵树真实高度分别为 8 米与 12 米，模型预测 10 米与 11 米。两个偏差分别为 2 米和 1 米，平均为 1.5 米。这是评估示例。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/chmv2.svg" target="_blank" rel="noopener"><img src="figures/read/chmv2.svg" alt="教学示意图 · CHMv2 树冠高度估计，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · CHMv2 树冠高度估计</h3><p>右边只在准备监督时需要。若标签向东错一格，树冠边界两侧会同时出现偏差，先排查配准再解释模型表现。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/chmv2/1.webp" target="_blank" rel="noopener"><img src="figures/chmv2/1.webp" alt="论文图 1 · 沿同一行比较林地边界，打开大图" width="2056" height="1728" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 沿同一行比较林地边界</h3>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 512" width="840" height="512" font-family="system-ui, sans-serif" text-anchor="middle"><title>动作序列扩散</title><rect width="100%" height="100%" fill="white"/>
+<text x="420" y="35" fill="#33285a" font-size="27.0" font-weight="700">动作序列扩散</text>
+<rect x="34" y="54" width="772" height="86" rx="16" fill="#22243b"/>
+<text x="420" y="106" fill="#fff" font-size="27.0" font-weight="700">编码当前环境观察</text>
+<path d="M420 144v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="34" y="172" width="772" height="86" rx="16" fill="#eeeaff"/>
+<text x="420" y="224" fill="#493197" font-size="27.0" font-weight="700">用观察引导带噪动作序列去噪</text>
+<path d="M420 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="34" y="290" width="772" height="86" rx="16" fill="#e2f2fc"/>
+<text x="420" y="342" fill="#174669" font-size="27.0" font-weight="700">得到一段候选动作</text>
+<path d="M420 380v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="34" y="408" width="772" height="86" rx="16" fill="#ddf6ec"/>
+<text x="420" y="460" fill="#145344" font-size="27.0" font-weight="700">执行开头几步，再观察并重新生成</text>
+</svg>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO 主干与图块尺寸 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,8 +30,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -53,13 +53,29 @@
         <p>把每个图块变成一个输入向量。注意力机制允许不同位置交换信息。最后一层某个位置虽然对应原图的一小块，其特征也包含其他位置带来的信息。原版还公开了 ViT-B/8 和 ViT-B/16。XCiT 系列提供 Small 12 层和 Medium 24 层两种规模，各有 8 与 16 两种图块边长。ResNet-50 则用卷积逐步缩小特征图。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>式 (1) 把分数变成概率</h3>
+          <a href="figures/read/dino-eqs0.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 190px" loading="lazy" src="figures/read/dino-eqs0.png" alt="式 (1) 把分数变成概率，放大论文原式"></a>
+          <p>一张狗的照片裁成 x。学生网络 g 的参数是 θₛ，输出 K 个分数。上标 i 选第 i 个，k 遍历全部位置。先除以正数 τₛ，再用 exp 取自然指数，最后除以所有指数的和。得到的 Pₛ(x) 加起来等于 1。以两个分数 2 和 1 为例，τₛ 取 1 时第一项约为 0.73，取 0.5 时约为 0.88。教师用自己的参数和 τₜ，先减去式 (4) 的中心。这些位置没有人工指定的狗或猫标签。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 哪些裁剪能配成一对</h3>
+          <a href="figures/read/dino-eqs1.png" target="_blank" rel="noopener"><img width="433" style="--read-width: 152px" loading="lazy" src="figures/read/dino-eqs1.png" alt="式 (3) 哪些裁剪能配成一对，放大论文原式"></a>
+          <p>V 是同一张照片的全部视图。外层求和依次选两张大裁剪作教师输入 x，内层给学生选另一张 x′，条件 x′ ≠ x 排除同一视图。假设大裁剪 A、B 都能看见狗，小裁剪 C 只剩耳朵。教师看 A 时学生看 B 或 C，教师看 B 时学生看 A 或 C，一共四项。这样，耳朵提供的线索也要帮学生预测整张大裁剪的分布。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">图块数 = (宽 ÷ 边长) × (高 ÷ 边长)</p><p>假设图像宽高都能整除图块边长。224 像素见方的图，边长 16 时有 14 × 14 = 196 块，边长 8 时有 28 × 28 = 784 块。这里没有计入 CLS。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/dino-backbones.svg" target="_blank" rel="noopener"><img src="figures/read/dino-backbones.svg" alt="教学示意图 · DINO 主干与图块尺寸，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINO 主干与图块尺寸</h3><p>两个分支对应两种模型配置。给同一只鸟画图，较小的块能把喙和头部分到更多格，注意力高低仍取决于模型学到的权重。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/dino-backbones/1.webp" target="_blank" rel="noopener"><img src="figures/dino-backbones/1.webp" alt="论文图 1 · 同一张照片为何有多张热图，打开大图" width="2020" height="644" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 同一张照片为何有多张热图</h3>

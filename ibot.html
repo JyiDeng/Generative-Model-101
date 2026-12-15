@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>iBOT · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -56,6 +56,8 @@
           <li>教师和学生都给整张图输出一组概率。学生也要在被遮块的位置给出概率分布。</li>
           <li>学好的编码器输出可用于分类和像素级任务的特征。</li>
         </ul>
+        <h3>两张裁剪怎样交给师生</h3>
+        <p>图块经过编码后各有一行向量。另加的一行 CLS 会通过注意力汇集全图信息。在自行车照片里，比较两张不同裁剪的 CLS 可以让模型认出同一主体。比较车轮所在的图块时，必须让教师看到学生缺少的那一格。原版 iBOT 让这两种任务共享投影头，DINOv2 训练时把头分开。</p>
       </section>
       <section class="panel" id="category">
         <h2>它属于哪一类</h2>
@@ -70,12 +72,17 @@
         </ol>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = L<sub>整图</sub> + L<sub>被遮块</sub> </p>
-        <ul>
-          <li> L 是总损失，L<sub>整图</sub> 比较不同裁剪的整图概率，L<sub>被遮块</sub> 只在遮住的位置比较师生的概率。 </li>
-          <li> 每个比较可以写成 −Σᵢ pᵢ ln(qᵢ)。i 是输出位置编号，pᵢ 和 qᵢ 分别是教师和学生的概率，ln 是自然对数，Σᵢ 表示求和。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 比较两个视图的整图分布</h3>
+          <a href="figures/read/ibot-eqs37.png" target="_blank" rel="noopener"><img width="558" style="--read-width: 360px" loading="lazy" src="figures/read/ibot-eqs37.png" alt="式 (2) 比较两个视图的整图分布，放大论文原式"></a>
+          <p>u 和 v 来自同图的两次裁剪。θ′ 是教师参数，θ 是学生参数。P 的上标 CLS 表示先取整图向量，再把它映射成概率。T 表示转置，左侧教师概率和右侧学生对数概率做点积后取负。互换两张裁剪再算一次，两个方向取平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=3">论文第 3 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 每个缺口都有自己的教师答案</h3>
+          <a href="figures/read/ibot-eqs3.png" target="_blank" rel="noopener"><img width="579" style="--read-width: 239px" loading="lazy" src="figures/read/ibot-eqs3.png" alt="式 (3) 每个缺口都有自己的教师答案，放大论文原式"></a>
+          <p>教师看完整的 u，学生看带遮挡的 û。N 是图块数，i 是位置，mᵢ 在被遮时为 1，其余为 0。P 的 patch 上标表示图块分布。这里对齐同一裁剪的同一格，避免两个裁剪里同一编号分别落在车轮和天空上。若四格只遮第二格和第四格，求和时只剩这两项。对另一裁剪 v 重复并平均，最后与整图目标相加。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=3">论文第 3 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -91,7 +98,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=4">原论文 PDF 第 4 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/ibot/2.webp" target="_blank" rel="noopener"><img src="figures/ibot/2.webp" alt="原论文图 4 · 模型会把哪些局部图案放在一起，打开大图" width="1123" height="303" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 4 · 模型会把哪些局部图案放在一起</h3>
@@ -101,6 +108,10 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=7">原论文 PDF 第 7 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/ibot-figs13.png" target="_blank" rel="noopener"><img src="figures/read/ibot-figs13.png" alt="论文图 7 · 整图和局部的配对箭头怎样区分，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 7 · 整图和局部的配对箭头怎样区分</h3><p>浅色列是学生，深色列是教师。x 表示大裁剪，y 表示小裁剪。图 a 中实线跨到另一张裁剪，虚线留在同一张裁剪。沿着同一行读虚线，可以找到被遮位置的完整答案。再比较 b 到 d，作者改变小裁剪参与哪些配对。多一条输入不代表每个目标都多一个答案。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=14">论文第 14 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

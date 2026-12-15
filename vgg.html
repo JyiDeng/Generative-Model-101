@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>VGG · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -90,7 +90,11 @@
       <section class="panel" id="figures">
         <h2>读论文原表</h2>
         <p class="figure-instruction">点击图片可以放大。先只看最右边的 E 列，它就是下一课会引用的 VGG-19。</p>
-        <figure class="paper-figure main-figure large-diagram">
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/vgg.svg" target="_blank" rel="noopener"><img src="figures/read/vgg.svg" alt="教学示意图 · VGG 分类，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · VGG 分类</h3><p>以论文表格中的 D 列为例，按行向下读，每次池化会改变空间分辨率。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure large-diagram">
           <a href="figures/vgg/table-1.webp" target="_blank" rel="noopener"><img src="figures/vgg/table-1.webp" alt="VGG 论文表 1，A 到 E 各版本的网络结构，打开大图" width="740" height="746" decoding="async"></a>
           <figcaption>
             <h3>表 1 · 从照片到类别的每一步</h3>

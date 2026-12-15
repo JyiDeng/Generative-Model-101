@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeHami 与长期预测 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -52,13 +52,23 @@
         <p>模型学习一个标量函数，表示类似动能和势能的两项之和。每次先更新半步动量，再更新位置，最后完成另半步动量。这种交替方法叫蛙跳积分。论文使用的更新保持相空间体积，即一小片初始状态经过变换后占据的总体积。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 先得到位置和动量</h3>
+          <a href="figures/read/lehami-eqs48.png" target="_blank" rel="noopener"><img width="725" style="--read-width: 334px" loading="lazy" src="figures/read/lehami-eqs48.png" alt="式 (1) 先得到位置和动量，放大论文原式"></a>
+          <p>编码器从画面窗口提取位置 q。SG 在这一式里用一段位置历史估计动量 p。下方的演化函数接收位置、动量和控制量 u，一起算出下一时刻的两个量。只给一张静止的球的照片，通常无法判断球正向哪边运动。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.15267#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">H(q, p; u) = T(p) + V(q, u)</p><p>q 类似位置，p 类似动量，u 是动作。T 和 V 是学到的两个函数，H 是它们的和。若两项为 2 和 3，总值为 5。保持体积和逐步精确保能是不同的数学条件。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/lehami.svg" target="_blank" rel="noopener"><img src="figures/read/lehami.svg" alt="教学示意图 · LeHami 与长期预测，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · LeHami 与长期预测</h3><p>初始动量要与位置一起进入演化计算。比较长时间预测时，既看轨迹位置，也看完成一个周期所用的时间。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/lehami/1.webp" target="_blank" rel="noopener"><img src="figures/lehami/1.webp" alt="论文图 1 · 看蓝色轨迹绕了几圈，打开大图" width="1616" height="972" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 看蓝色轨迹绕了几圈</h3>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>反事实世界模型 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -52,13 +52,23 @@
         <p>先用真实结果减去原动作的预测，得到残差。再把残差加到替代动作的预测上。当同一个扰动以加法作用于两种结果时，这条规则有理论依据。若改变动作会改变碰撞状态，残差就可能无法共用。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>同一次外部扰动怎样进入两个情境</h3>
+          <a href="figures/read/jepa-counterfactual-eqs44.png" target="_blank" rel="noopener"><img width="682" style="--read-width: 393px" loading="lazy" src="figures/read/jepa-counterfactual-eqs44.png" alt="同一次外部扰动怎样进入两个情境，放大论文原式"></a>
+          <p>sₜ 是起始状态，aₜ 是动作，εₜ 代表这次未知的外界影响，Fₛ 描述它们怎样共同决定下一状态。反事实问题要求保留这次扰动，同时换掉动作。若扰动的影响随动作改变，原动作下测到的偏差就不能直接加到另一条轨迹上。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.24778#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">修正结果 = 替代预测 + (真实结果 − 原预测)</p><p>以横向坐标为例，原预测为 3 米，实际为 5 米，残差是 2 米。替代动作原本预测到 7 米，修正后得到 9 米。这个例子假设两种航向受到相同的额外横向位移。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/jepa-counterfactual.svg" target="_blank" rel="noopener"><img src="figures/read/jepa-counterfactual.svg" alt="教学示意图 · 反事实世界模型，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 反事实世界模型</h3><p>原动作的真实后果是额外输入。只有当外界影响能按同样方式相加时，这种修正才有依据。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/jepa-counterfactual/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-counterfactual/1.webp" alt="论文图 1 · 菱形为什么只有一个，打开大图" width="1764" height="1004" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 菱形为什么只有一个</h3>

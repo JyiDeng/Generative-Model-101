@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>RAE 与 DINOv2 表征自编码器 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>先固定 DINOv2，训练图像解码器。随后在编码器定义的空间中训练生成网络。生成时从噪声得到一组新特征，交给解码器画成图。REPA 用特征指导中间层，RAE 则直接在表示空间生成。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 为什么作者关心生成网络的宽度</h3>
+          <a href="figures/read/rae-eqs29.png" target="_blank" rel="noopener"><img width="658" style="--read-width: 241px" loading="lazy" src="figures/read/rae-eqs29.png" alt="式 (2) 为什么作者关心生成网络的宽度，放大论文原式"></a>
+          <p>这条式子给出论文假设下速度预测损失的下界。x 来自数据，ε 是标准正态噪声，xₜ 是时刻 t 的混合输入，g 预测速度 ε − x。先取平均平方距离，再从 0 到 1 对时间积分。右边把第 d + 1 到 n 个特征值 λᵢ 相加，表示受限的 d 维空间可能遗漏多少变化。这个推导依赖论文的模型假设，不能直接拿来估算生成图片的质量。</p><a class="figure-source" href="https://arxiv.org/pdf/2510.11690#page=6">论文第 6 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">表示维度总数 = 图块数 × 每块维度</p><p>用一个缩小的例子，16 个位置，每个位置 32 维，共有 512 个数。空间网格变小仍可能保留大量数值。预测网络处理这些数的能力会影响学习效果。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左图使用 VAE 的编码和解码部分。右图把预训练表示编码器与新解码器组合，中间网络处理新的表示。下方数字是图中具体配置的计算量，不能当作任意型号的固定耗时。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2510.11690#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/rae-figs28.png" target="_blank" rel="noopener"><img src="figures/read/rae-figs28.png" alt="论文图 3 · 加宽与加深分别改变了什么，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 加宽与加深分别改变了什么</h3><p>这里刻意只拟合一个样本。左边横轴是网络宽度，右边是深度，纵轴都是损失。比较左边曲线下降前后的样图，再看右边固定宽度加深时能否得到相同变化。拟合一个样本只能检验表达能力，无法检验新图上的生成质量。</p><a class="figure-source" href="https://arxiv.org/pdf/2510.11690#page=5">论文第 5 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

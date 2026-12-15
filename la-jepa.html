@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>La-JEPA 与机器人策略 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>冻结的 V-JEPA 2.1 编码器提取画面特征。另一个编码器处理指令。世界模型和动作模型都是处理带噪输入的 Transformer。训练时两边都练习把随机噪声引向示范数据的变化方向，这种训练方法叫流匹配。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 视觉和动作各有一个速度目标</h3>
+          <a href="figures/read/la-jepa-eqs58.png" target="_blank" rel="noopener"><img width="608" style="--read-width: 540px" loading="lazy" src="figures/read/la-jepa-eqs58.png" alt="式 (2) 视觉和动作各有一个速度目标，放大论文原式"></a>
+          <p>y 与 A 分别表示未来视觉特征和动作序列，ε 是各自的随机起点。带帽子的 v 是网络预测的变化方向。MSE 对预测速度与从噪声指向真实数据的向量计算均方差。两个任务分别算完再相加，最后对随机样本取平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.08156#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">x(t) = (1 − t) × n + t × a</p><p>取一个动作数值演示直线插值。n 是随机起点，a 是示范动作，t 从 0 变到 1，x(t) 是中间值。取 n = 2、a = 6，走到一半得到 4，目标变化率为 a − n = 4。模型学习估计变化率，执行时从噪声出发多次更新。真实动作有许多分量。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>左图蓝色部分处理近期视觉特征和带噪未来特征，橙色部分处理动作。指令和机器人状态为两边提供条件。右图展示同一个视觉编码器如何分别读取近期帧和未来帧。执行时只需要生成动作。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2611.08156#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/la-jepa-figs52.png" target="_blank" rel="noopener"><img src="figures/read/la-jepa-figs52.png" alt="论文图 1 · 运行时到底用了多少参数，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 1 · 运行时到底用了多少参数</h3><p>三个面板按不同策略分组。横轴是部署时需要的参数量，包含固定的编码器。纵轴是任务成功率。固定相近的横坐标再比较点的高度。冻结参数可以减少训练更新量，运行时仍然要执行编码器。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.08156#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

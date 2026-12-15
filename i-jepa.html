@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>I-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -68,14 +68,17 @@
           <li>可见块编码器只看剩下的内容。预测器同时拿到目标的位置信息，按位置给出预测。</li>
           <li>目标编码器先读整张图，再选出目标位置的数字。训练缩短预测和这些数字的距离，目标编码器慢慢随可见块编码器更新。</li>
         </ol>
+        <h3>从一张图选出四块目标</h3>
+        <p>论文的一种设置在图上选 4 个矩形区域，每块占图像面积的 15% 到 20%。再选面积约 85% 到 100% 的上下文，扣掉与目标重叠的部分。上下文编码器只读剩下的格子。目标编码器先看完整图片，再取目标区域对应的输出。先裁掉周围内容再编码，会改变每个位置能利用的线索。</p>
+        <p>预测器每次收到同一份上下文和一个目标区域的位置标记。它可以知道要回答的是狗头附近还是尾巴附近，标记本身没有提供被遮图案。训练用目标向量打分，实际分类可以固定上下文编码器，另用少量标签训练分类器。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = (1 ÷ M) Σᵢ Σⱼ∈Bᵢ ‖ẑⱼ − zⱼ‖₂² </p>
-        <ul>
-          <li> i 编号目标区域，M 是区域总数。Bᵢ 是第 i 个区域包含的位置集合，j 遍历其中的位置。 </li>
-          <li> ẑⱼ 是预测特征，zⱼ 是目标编码器的特征。‖·‖₂² 把各项差值平方后相加，Σ 表示求和。L 将所有区域的损失取平均。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>第 4 页 · 一个目标区域怎样计分</h3>
+          <a href="figures/read/i-jepa-eqs10.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 163px" loading="lazy" src="figures/read/i-jepa-eqs10.png" alt="第 4 页 · 一个目标区域怎样计分，放大论文原式"></a>
+          <p>y 表示原图，M 是目标区域的个数，Bᵢ 列出第 i 个区域的图块编号。s 是目标编码器读完整图后取出的特征，带帽子的 ŝ 是预测值。D 表示一个区域的差距。先对位置 j 的每个分量求差再平方相加，得到双竖线右下标 2、右上标 2 表示的平方距离。对区域里的位置求和，最后除以 M。两个区域分别有两格和一格，三格贡献 1、4 和 3，原式给出 (1 + 4 + 3) ÷ 2 = 4。分母数的是区域。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=4">论文第 4 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -91,7 +94,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=3">原论文 PDF 第 3 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/i-jepa/2.webp" target="_blank" rel="noopener"><img src="figures/i-jepa/2.webp" alt="原论文图 4 · 可见区域为何有缺口，打开大图" width="676" height="502" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 4 · 可见区域为何有缺口</h3>
@@ -101,6 +104,14 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=4">原论文 PDF 第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/i-jepa-figs6.png" target="_blank" rel="noopener"><img src="figures/read/i-jepa-figs6.png" alt="论文图 6 · 同一块缺口为什么能出现几种画法，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 6 · 同一块缺口为什么能出现几种画法</h3><p>每组第一列是原图，第二列是上下文，后续列把同一份预测特征交给额外的生成模型多次采样。看红车那排的绿色框，比较车身的大致形状，再看各次车轮细节的差别。训练式里比较的是框内位置的向量。生成模型可以补出自己的细节，不能据此认定预测器保存了所有像素。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=8">论文第 8 页 ↗</a></figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/i-jepa-figs7.png" target="_blank" rel="noopener"><img src="figures/read/i-jepa-figs7.png" alt="论文图 5 · 只给少量标签怎样比较预训练，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 5 · 只给少量标签怎样比较预训练</h3><p>横轴是预训练耗费的 GPU 小时，纵轴是在 ImageNet 只用 1% 标签做后续训练的分类准确率。先在相近高度比较左右位置。越靠左，达到相近准确率花的预训练计算时间越少。不同点使用的模型和设置有区别，图上横轴没有计入用户设备上处理一张图片所需的时间。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=7">论文第 7 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

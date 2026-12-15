@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 的 ViT 与 ConvNeXt · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,8 +30,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -53,13 +53,24 @@
         <p>先按设备内存筛选可运行的型号，再用相同图片尺寸和检索库比较。若还要跟踪局部点，应额外评估空间特征。ViT 的图块网格和卷积主干不同阶段的输出步长需要分别核对。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>式 (1) 先训练整图与图块</h3>
+          <a href="figures/read/dinov3-eqs7.png" target="_blank" rel="noopener"><img width="676" style="--read-width: 389px" loading="lazy" src="figures/read/dinov3-eqs7.png" alt="式 (1) 先训练整图与图块，放大论文原式"></a>
+          <p>Pre 表示预训练。DINO 让学生和教师对同一张照片的不同裁剪给出接近的整图原型分布。iBOT 让学生预测被遮位置在教师眼中的原型分布。两项都用交叉熵，也就是用教师概率为学生的负对数概率加权。DKoleo 是分布式近邻约束，作者把 16 个整图向量分成一组，惩罚不同样本的最近邻距离过小，系数为 0.1。前一课列出了这三项各自的算法。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">论文第 10 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">图块数比 = (512 ÷ 256)² = 4</p><p>边长为 16 时，256 见方的图有 256 块，512 见方有 1024 块。这里计算的是输入块数。注意力需要比较不同位置，整网运行时间要实测。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3-sizes.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3-sizes.svg" alt="教学示意图 · DINOv3 的 ViT 与 ConvNeXt，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3 的 ViT 与 ConvNeXt</h3><p>两个分支是可选主干。比较推理速度时固定图像尺寸和设备。卷积网络逐层缩小网格，不能直接用 ViT 的图块数推算它的计算量。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/dinov3-sizes/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-sizes/1.webp" alt="论文图 16 · 先选同一分辨率的列，打开大图" width="1904" height="876" decoding="async"></a>
           <figcaption>
             <h3>论文图 16 · 先选同一分辨率的列</h3>

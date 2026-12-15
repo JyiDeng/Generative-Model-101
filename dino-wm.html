@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-WM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -70,17 +70,17 @@
         </ol>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = 平均值((ẑ − z)²) </p>
-        <ul>
-          <li> ẑ 是预测器给的下一帧特征，z 是从实际下一帧读取的特征。 </li>
-          <li> L 是下一步监督的平均平方差，按图块和每块数字分量计算。</li>
-        </ul>
-        <p class="equation">J = 平均值((ẑ<sub>T</sub> − z<sub>g</sub>)²) </p>
-        <ul>
-          <li> T 指候选动作做完后的时刻，ẑ<sub>T</sub> 是预测的终点特征，z<sub>g</sub> 是目标图的特征。 </li>
-          <li> J 是候选动作的规划代价，越小表示模型预估越接近目标。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 训练时比较两张特征网格</h3>
+          <a href="figures/read/dino-wm-eqs21.png" target="_blank" rel="noopener"><img width="442" style="--read-width: 238px" loading="lazy" src="figures/read/dino-wm-eqs21.png" alt="式 (1) 训练时比较两张特征网格，放大论文原式"></a>
+          <p>o 是观测，a 是动作，t 是当前时刻，H 决定回看多长的历史。enc 把各帧变成图块向量，ϕ 把动作编码成预测器能读的向量。p 据此预测下一帧，右侧用真实下一帧编码提供答案。双竖线外的平方表示把所有位置和分量的差平方后相加。视觉编码器固定，学习的是动作怎样改变这些特征。</p><a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>第 5 页 · 规划怎样用预测器</h3>
+          <a href="figures/read/dino-wm-eqs63.png" target="_blank" rel="noopener"><img width="401" style="--read-width: 127px" loading="lazy" src="figures/read/dino-wm-eqs63.png" alt="第 5 页 · 规划怎样用预测器，放大论文原式"></a>
+          <p>把起始图和目标图分别编码成起点和 zɢ。按候选动作 a 反复调用 p，把上一步的预测接回去。T 步后才比较终点和目标，C 是两者的平方距离。两条路线即使经过不同地方也可能同分。若希望限制中途行为，就要另外检查途中状态。</p><a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=5">论文第 5 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -96,7 +96,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=4">原论文 PDF 第 4 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/dino-wm/2.webp" target="_blank" rel="noopener"><img src="figures/dino-wm/2.webp" alt="原论文图 4 · 用真实动作检查多步预测，打开大图" width="1370" height="1090" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 4 · 用真实动作检查多步预测</h3>

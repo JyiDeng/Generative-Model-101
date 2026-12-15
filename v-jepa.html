@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -68,14 +68,17 @@
           <li>预测器结合可见块的特征和缺口的位置，从上下文猜各缺口的教师特征。</li>
           <li>教师先编码完整视频，再拿出相应位置的数字当目标。教师随在线编码器慢慢更新。</li>
         </ol>
+        <h3>遮挡沿时间延伸有什么用</h3>
+        <p>假设第一帧看见手靠近杯子，后一帧遮住杯口。只遮一帧时，模型可能在隔壁帧找到几乎相同的图案。把一片空间区域沿时间连续遮住，就需要借助手腕方向和杯子下半部来判断动作。训练时目标编码器看完整片段，学生只读可见的时空块。</p>
+        <p>视频中的每个位置同时带有时间和空间坐标。知道缺口位于哪一帧，可以让同一份可见信息回答不同问题。看第 6 图的画面时要记住，额外解码器把特征转成画面，像素没有直接进入下面的损失。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标和公式</h2>
-        <p class="equation">L = 平均值(∣ẑ − z∣) </p>
-        <ul>
-          <li> ẑ 指预测器给出的被遮位置特征，z 是教师在同位置给的目标。 </li>
-          <li> ∣·∣ 表示对应数字的绝对差，L 是对这些差值取平均后的损失。</li>
-        </ul>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 从可见视频预测遮住的部分</h3>
+          <a href="figures/read/v-jepa-eqs11.png" target="_blank" rel="noopener"><img width="430" style="--read-width: 277px" loading="lazy" src="figures/read/v-jepa-eqs11.png" alt="式 (1) 从可见视频预测遮住的部分，放大论文原式"></a>
+          <p>x 表示可见内容，y 是要预测的内容，Δᵧ 给出目标在视频中的位置。E 是编码器，θ 是其参数。预测器 P 用参数 ϕ 把可见特征和位置映射成预测。带横线的 θ 来自编码器参数的移动平均。sg 保留数值，阻止损失沿目标分支回传。下标 1 表示对应分量的绝对差之和。比如预测 (2, 4)，目标 (1, 6)，损失为 1 + 2 = 3。若按 I-JEPA 的平方距离计算，同一对数会得到 5。</p><a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=3">论文第 3 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -91,7 +94,7 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=4">原论文 PDF 第 4 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/v-jepa/2.webp" target="_blank" rel="noopener"><img src="figures/v-jepa/2.webp" alt="原论文图 6 · 额外解码器怎样把预测画给人看，打开大图" width="1415" height="1104" loading="lazy" decoding="async"></a>
           <figcaption>
             <h3>原论文图 6 · 额外解码器怎样把预测画给人看</h3>
@@ -101,6 +104,14 @@
             </ul>
             <a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=10">原论文 PDF 第 10 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/v-jepa-figs8.png" target="_blank" rel="noopener"><img src="figures/read/v-jepa-figs8.png" alt="论文图 4 · 允许整个网络一起学习时看什么，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 4 · 允许整个网络一起学习时看什么</h3><p>横轴按百万计，记录预训练看过的样本数。纵轴是 Something-Something v2 视频动作分类准确率。蓝色圆点和黑色方块分别代表预测特征与预测像素的方法。V-JEPA 在图的左上方，表示在这组实验中见过较少样本也能取得较高准确率。此图允许全部网络继续更新。</p><a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=8">论文第 8 页 ↗</a></figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/v-jepa-figs9.png" target="_blank" rel="noopener"><img src="figures/read/v-jepa-figs9.png" alt="论文图 5 · 冻结读视频网络后再比较，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 5 · 冻结读视频网络后再比较</h3><p>这次横轴换成预训练小时数，纵轴仍是动作分类准确率。固定视频编码器，只训练读取特征的部分。蓝点所处位置表示现成特征能用于动作分类。和上图对照时要先读纵轴刻度，两图并未共用同一条数字刻度。</p><a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

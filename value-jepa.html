@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>价值引导的 JEPA 规划 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
     </nav>
@@ -53,13 +53,23 @@
         <p>目标条件价值描述从当前状态出发到达指定目标的收益。把每一步记作负收益时，价值的相反数可以表示剩余代价。研究者将这个量与状态间的距离联系起来。若方向影响代价，可使用允许正反方向不同的距离。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 如何用相邻状态训练价值函数</h3>
+          <a href="figures/read/value-jepa-eqs81.png" target="_blank" rel="noopener"><img width="738" style="--read-width: 238px" loading="lazy" src="figures/read/value-jepa-eqs81.png" alt="式 (1) 如何用相邻状态训练价值函数，放大论文原式"></a>
+          <p>sₜ 是时刻 t 的状态，gₙ 是第 n 个目标。V 用状态和目标编码之间的欧氏距离取负，表示预期收益。只要尚未到达，指示项就让收益减 1。再加上下一状态的价值乘折扣 γ，减去当前估计，得到偏差 x。横线表示不沿下一状态的价值回传梯度。偏差为非负时乘 τ，负时乘 1 − τ，两种情形都对偏差取平方后加权。最后沿时间和目标求和。例如 τ = 0.8，同样偏离 2，正偏差贡献 3.2，负偏差贡献 0.8。</p><a class="figure-source" href="https://arxiv.org/pdf/2601.00844#page=2">论文第 2 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">剩余代价 = 每步代价 × 到达所需步数</p><p>假设每步代价为 1，忽略折扣。隔墙直线距离为 2 格，绕门走 10 步，实际代价为 10。若一条路只能单向通过，反向可能要绕得更远。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/value-jepa.svg" target="_blank" rel="noopener"><img src="figures/read/value-jepa.svg" alt="教学示意图 · 价值引导的 JEPA 规划，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 价值引导的 JEPA 规划</h3><p>隔墙两点的直线距离很小，走到门口却可能要绕远。价值函数要利用可行的状态转移来反映这段代价。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/value-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/value-jepa/1.webp" alt="论文图 1 · 红线在哪穿过了墙，打开大图" width="928" height="508" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 红线在哪穿过了墙</h3>

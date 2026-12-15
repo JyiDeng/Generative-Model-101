@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>HWM 与分层动作规划 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,13 @@
         <p>将连续动作压缩成宏动作，用较长时间间隔的画面训练上层世界模型。规划时先寻找有利于最终任务的宏动作，取第一段结束时的预测作为子目标。下层用短时模型处理这段动作。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>上层怎样选一段动作</h3>
+          <a href="figures/read/hwm-eqs49.png" target="_blank" rel="noopener"><img width="376" style="--read-width: 178px" loading="lazy" src="figures/read/hwm-eqs49.png" alt="上层怎样选一段动作，放大论文原式"></a>
+          <p>z₁ 和 zɢ 是起点和目标。F 的上标 2 指上层世界模型。输入 H 个候选动作编码后，比较预测终点与目标各分量的绝对差之和，得到代价 E₂。上层选好一段计划后，下层还要把它变成可以执行的操作。</p><a class="figure-source" href="https://arxiv.org/pdf/2604.03208#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">上层步数 = 总步数 ÷ 每段步数</p><p>假设 24 步恰好按每段 6 步划分，上层处理 4 步。执行时仍需下层给出具体动作。段越长，子目标是否可达越值得检查。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>右上沿宏动作预测较远的状态，最右和最终目标比较。中间向下的连线把第一段预测交给左下的短时规划器。左下只追踪眼前子目标。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2604.03208#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/hwm-figs43.png" target="_blank" rel="noopener"><img src="figures/read/hwm-figs43.png" alt="论文图 4 · 上层子目标怎样对应真实动作，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 4 · 上层子目标怎样对应真实动作</h3><p>每行是一段执行记录，横向标出时刻。先找红色虚线标出的子目标列，再看它前后的夹爪位置。末列红框给出最终目标。子目标只规定中间希望达到的状态，实际移动由下层完成。</p><a class="figure-source" href="https://arxiv.org/pdf/2604.03208#page=5">论文第 5 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

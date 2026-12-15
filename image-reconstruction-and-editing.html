@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>图像编辑、修复与重建 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">输入已经限定了部分画面，模型怎样补出缺失的信息？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#deoldify">DeOldify</a>
       <a href="#pulse">PULSE</a>
       <a href="#partial-convolutions">局部卷积图像修复</a>
@@ -35,6 +36,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/image-reconstruction-and-editing.svg" target="_blank" rel="noopener"><img src="figures/read/image-reconstruction-and-editing.svg" alt="教学示意图 · 局部重绘，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 局部重绘</h3><p>若只想换掉背景，就把主体留在已知区域。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="deoldify">
         <h2>DeOldify</h2>
         <p>把灰度图或旧视频作为条件，为每帧估计颜色。颜色需要由亮度、上下文和训练中的颜色规律推断，可能有多种和输入一致的结果。</p>

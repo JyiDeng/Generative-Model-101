@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Grounded SAM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,8 +30,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -53,13 +53,24 @@
         <p>先按文字匹配分数保留候选框。把框转换到 SAM 所使用的图像坐标，分别送入提示编码器。掩码解码器结合图像特征和框提示画出轮廓。两部分可以分别测试。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>式 (1) 哪些图像位置进入解码器</h3>
+          <a href="figures/read/grounding-dino-eqs35.png" target="_blank" rel="noopener"><img width="613" style="--read-width: 366px" loading="lazy" src="figures/read/grounding-dino-eqs35.png" alt="式 (1) 哪些图像位置进入解码器，放大论文原式"></a>
+          <p>Xᵢ 的每行对应图像位置，Xₜ 的每行对应一段文字。转置后相乘得到位置和词的匹配表。Max 沿文字方向取最大值，再由 Top 选出得分最高的若干位置编号 I。假设两个位置对两个词分别得到 (0.9, 0.1) 与 (0.6, 0.7)，只留一处就选第一处。</p><a class="figure-source" href="https://arxiv.org/pdf/2303.05499#page=7">论文第 7 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">掩码重合度 = 交集面积 ÷ 并集面积</p><p>交集是预测和标注都包含的像素，并集是至少一边包含的像素。若交集为 60 个像素，并集为 80，重合度为 0.75。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/grounded-sam.svg" target="_blank" rel="noopener"><img src="figures/read/grounded-sam.svg" alt="教学示意图 · Grounded SAM，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · Grounded SAM</h3><p>左路决定要找哪一个对象，右路提供边缘和纹理。用人工给出的框替换检测框，能检查轮廓偏差是否源于框的位置。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/grounded-sam/1.webp" target="_blank" rel="noopener"><img src="figures/grounded-sam/1.webp" alt="论文图 2 · 先读每组图下方的提示词，打开大图" width="2012" height="1404" decoding="async"></a>
           <figcaption>
             <h3>论文图 2 · 先读每组图下方的提示词</h3>

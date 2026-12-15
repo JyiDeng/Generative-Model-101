@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DALL·E、Imagen、Muse、SD3 与其他文生图模型 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">从同一条文字出发，模型可以逐个补图像编号，也可以逐步更新带噪表示。</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#dall-e">DALL·E</a>
       <a href="#dall-e-2">DALL·E 2</a>
       <a href="#dall-e-3">DALL·E 3</a>
@@ -38,6 +39,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/text-to-image-models.svg" target="_blank" rel="noopener"><img src="figures/read/text-to-image-models.svg" alt="教学示意图 · 文字条件扩散，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 文字条件扩散</h3><p>这里选用潜空间扩散这一种结构。改动提示词时，可以固定初始噪声比较结果。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="dall-e">
         <h2>DALL·E</h2>
         <p>把文字和图像写成两段离散编号，自回归模型先读文字，再逐步产生图像编号。图像解码器把编号变回像素。</p>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>S-JEPA 与语音软标签 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,13 @@
         <p>第一阶段用描述声音频谱形状的梅尔倒谱系数拟合固定的高斯混合模型。第二阶段用编码器产生的特征在线更新聚类。训练用 KL 散度衡量目标分布和预测分布的差别，两个分布相同时该值为零。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (4) 软标签怎样给预测打分</h3>
+          <a href="figures/read/s-jepa-eqs55.png" target="_blank" rel="noopener"><img width="417" style="--read-width: 168px" loading="lazy" src="figures/read/s-jepa-eqs55.png" alt="式 (4) 软标签怎样给预测打分，放大论文原式"></a>
+          <p>S 收集需要监督的位置。每个时刻 t 都有目标分布 q 和预测分布 p。KL 把每项 q 乘上对应概率比 q 除以 p 的自然对数，再相加。若两份分布一致，每项的对数都为零。最后把所有受监督位置的值平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.19398#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">目标分布 = (0.55, 0.45)</p><p>用两组声音演示。第一个数表示第一组的归属概率，第二个数属于第二组。若只选最大项，记录就变成 (1, 0)，丢掉了第二组的 45%。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左侧从声音提取特征并拟合混合模型。右侧上方分别处理遮挡输入与完整输入。沿图中的阶段标记看目标何时从固定分组切换到在线分组。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2606.19398#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/s-jepa-figs48.png" target="_blank" rel="noopener"><img src="figures/read/s-jepa-figs48.png" alt="论文图 2 · 声音表示使用了多少个变化方向，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 声音表示使用了多少个变化方向</h3><p>横轴是训练步数，纵轴是有效秩。有效秩概括特征的变化分布在多少个方向上。每条颜色对应一层，两个面板对应两个训练阶段。右图几条线明显分开，要按同一层追踪变化。方向更多也需要下游语音任务来检验。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.19398#page=5">论文第 5 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

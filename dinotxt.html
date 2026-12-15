@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>dino.txt 与图文对齐 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>固定视觉主干，让附加视觉模块更新特征。将 CLS 和所有图块的平均向量拼接后，与文本向量进行对比学习。正确配对在同一批候选中应得到更高分。定位时可以利用与图块对应的文本信息进行逐位置比较。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 文本要和哪一组图像特征比较</h3>
+          <a href="figures/read/dinotxt-eqs24.png" target="_blank" rel="noopener"><img width="410" style="--read-width: 315px" loading="lazy" src="figures/read/dinotxt-eqs24.png" alt="式 (2) 文本要和哪一组图像特征比较，放大论文原式"></a>
+          <p>c′ 是适配网络更新后的整图向量，f′ 是 N 个局部向量。σ 把局部向量汇总，分号表示首尾拼接。若整图和汇总后的向量各有 768 个数，拼接结果 g 就有 1536 个数。整图和局部在这一层仍各占一段。</p><a class="figure-source" href="https://arxiv.org/pdf/2412.16334#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">平均图块向量 = (p₁ + p₂ + … + pₙ) ÷ n</p><p>p 是图块向量，下标表示位置，n 是图块数。两个图块为 (2, 0) 和 (0, 4)，平均为 (1, 2)。若 CLS 也是两维，拼接后的整图表示有四维。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左图展示已有视觉特征。中间一条路线处理图像，另一条读取文字，两者通过配对损失联系。右上选择整图类别，右下对不同位置分类。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2412.16334#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dinotxt-figs22.png" target="_blank" rel="noopener"><img src="figures/read/dinotxt-figs22.png" alt="论文图 1 · 一张照片怎样配上多个文字标签，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 1 · 一张照片怎样配上多个文字标签</h3><p>左图横轴是总训练计算量，纵轴是无需单独训练分类器的准确率。沿同一条曲线看增加计算量后的变化。右边上排是照片，下排给各区域涂色。比较桌上物体和桌面的交界，就能看到局部向量在整图分类以外的用途。</p><a class="figure-source" href="https://arxiv.org/pdf/2412.16334#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

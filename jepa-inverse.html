@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA 与逆动力学 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,18 @@
         <p>训练同时检查多步预测和端点逆动力学。若两次施加不同的力，终点特征却完全相同，逆向网络就难以区分这两次操作。研究者检验这项额外约束何时有助于保留控制信息。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (4) 先构造端点的编码</h3>
+          <a href="figures/read/jepa-inverse-eqs47.png" target="_blank" rel="noopener"><img width="738" style="--read-width: 656px" loading="lazy" src="figures/read/jepa-inverse-eqs47.png" alt="式 (4) 先构造端点的编码，放大论文原式"></a>
+          <p>每个时刻将当前观测 y、相邻观测的差和机器人自身状态 s 一起交给编码器 E。θ 是可学习参数，k 从起点走到第 H 步。相同的位置可能对应不同移动方向，相邻帧之差有助于区分它们。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.07540#page=4">论文第 4 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (14) 从两个端点恢复一整段动作</h3>
+          <a href="figures/read/jepa-inverse-eqs76.png" target="_blank" rel="noopener"><img width="703" style="--read-width: 241px" loading="lazy" src="figures/read/jepa-inverse-eqs76.png" alt="式 (14) 从两个端点恢复一整段动作，放大论文原式"></a>
+          <p>D 接收起止两端的状态向量 z。方括号下标 t 取预测序列里的第 t 个动作，与实际动作 a 算平方距离。先平均 H 个时刻，再对数据集中的轨迹 τ 取期望。若两条轨迹的两端完全相同，中间动作不同，这个任务就存在多种可能答案。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.07540#page=8">论文第 8 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">动作平方差 = (预测动作 − 实际动作)²</p><p>用单个动作演示，实际为 2，预测为 0.5，平方差为 2.25。完整任务比较一段动作。有些系统中多条路径能到同一终点，端点未必唯一决定动作。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +77,10 @@
             <p>底部编码器逐帧产生真实状态，中间预测器按动作向前递推。上方网络把两端连起来估计中间动作，和每一步的状态预测分开评分。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2610.07540#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/jepa-inverse-figs42.png" target="_blank" rel="noopener"><img src="figures/read/jepa-inverse-figs42.png" alt="论文图 3 · 哪些相邻画面需要动作信息才能解释，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 3 · 哪些相邻画面需要动作信息才能解释</h3><p>三行依次是小车平衡杆、行走和迷宫。沿每行从左向右看，再比较首尾两帧。端点限制了位移，却未必确定中间如何施力。逆动力学的难点就在于这些可能给出相近终点的不同动作。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.07540#page=10">论文第 10 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA 与直觉物理 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
     </nav>
@@ -53,13 +53,24 @@
         <p>在相同的预测起点让模型估计后续特征，实际后续只用于评分。分别计算正常事件和异常事件的分数。还要检查遮挡位置和视频剪辑是否泄露了类别。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
+        <div class="original-math">
+          <h3>式 (1) 从可见视频预测遮住的部分</h3>
+          <a href="figures/read/v-jepa-eqs11.png" target="_blank" rel="noopener"><img width="430" style="--read-width: 277px" loading="lazy" src="figures/read/v-jepa-eqs11.png" alt="式 (1) 从可见视频预测遮住的部分，放大论文原式"></a>
+          <p>x 表示可见内容，y 是要预测的内容，Δᵧ 给出目标在视频中的位置。E 是编码器，θ 是其参数。预测器 P 用参数 ϕ 把可见特征和位置映射成预测。带横线的 θ 来自编码器参数的移动平均。sg 保留数值，阻止损失沿目标分支回传。下标 1 表示对应分量的绝对差之和。比如预测 (2, 4)，目标 (1, 6)，损失为 1 + 2 = 3。若按 I-JEPA 的平方距离计算，同一对数会得到 5。</p><a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">相对分数 = 异常视频分数 − 正常视频分数</p><p>用教学差值演示成对比较。假设异常视频得 0.8，正常视频得 0.3，差为 0.5。正值表示这一次模型对异常结果更意外。不同数据集的汇总方式可不同。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/jepa-physics.svg" target="_blank" rel="noopener"><img src="figures/read/jepa-physics.svg" alt="教学示意图 · V-JEPA 与直觉物理，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · V-JEPA 与直觉物理</h3><p>先固定模型能看到的开头。若异常片段同时出现剪辑痕迹，模型也可能因为画面不连续而给出较大偏差。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/jepa-physics/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-physics/1.webp" alt="论文图 1 · 沿时间找出两段视频分开的时刻，打开大图" width="1920" height="1080" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 沿时间找出两段视频分开的时刻</h3>

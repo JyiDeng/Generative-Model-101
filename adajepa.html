@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>AdaJEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
@@ -53,7 +53,13 @@
         <p>先提出一段动作，执行第一步。将预测结果与新观测的编码比较，只调整选定的少量参数，再从新观测出发规划。论文还比较了更新编码器和预测器不同层的效果。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>测试时怎样用刚得到的观察更新模型</h3>
+          <a href="figures/read/adajepa-eqs43.png" target="_blank" rel="noopener"><img width="732" style="--read-width: 337px" loading="lazy" src="figures/read/adajepa-eqs43.png" alt="测试时怎样用刚得到的观察更新模型，放大论文原式"></a>
+          <p>B 保存已经执行的动作和前后观察，分母是记录条数。f 从当前表示和经编码的动作预测后果，ℓ 比较预测与真实下一帧的表示。sg 表示更新时不沿答案分支回传。每次只改变指定的一部分参数，再用更新后的模型预测下一次动作。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.32026#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">位移偏差 = 实际位移 − 预计位移</p><p>示例中得到 2 − 5 = −3 厘米，负号表示模型高估了位移。实际训练比较的是状态向量。这个标量只为说明新观测提供了什么信息。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左图从规划到执行，返回新画面后，橙色更新步骤改变模型。右图里的动作序列都由当前世界模型预测。下一轮开始时，模型参数和起点都可能变化。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2606.32026#page=2">原论文第 2 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/adajepa-figs39.png" target="_blank" rel="noopener"><img src="figures/read/adajepa-figs39.png" alt="论文图 4 · 质量或阻力变化后如何读轨迹，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 4 · 质量或阻力变化后如何读轨迹</h3><p>沿左边三幅看默认条件、降低质量但固定模型、降低质量后允许更新。绿色折线记录实际位置。右边三幅换成较高阻力重复比较。观察折线能否绕开墙到达目标，单次成功例需要结合多次试验的成功率判断。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.32026#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

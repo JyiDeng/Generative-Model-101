@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>RNN、LSTM 与 GRU · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">一串输入逐步读入时，网络怎样在当前状态里保留以前的信息？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#rnn">循环神经网络 RNN</a>
       <a href="#lstm">长短期记忆网络 LSTM</a>
       <a href="#gru">门控循环单元 GRU</a>
@@ -30,6 +31,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/recurrent-networks.svg" target="_blank" rel="noopener"><img src="figures/read/recurrent-networks.svg" alt="教学示意图 · 循环网络，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 循环网络</h3><p>同一个循环单元会在不同位置复用，状态携带前文的信息。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="rnn">
         <h2>循环神经网络 RNN</h2>
         <p>每一步读取当前输入及上一步的隐藏状态，再算出新的隐藏状态。用于生成时，输出层可把该状态变成下一个符号的概率。一些任务只读取最后一个状态。</p>

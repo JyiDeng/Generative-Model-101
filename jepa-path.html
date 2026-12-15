@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeCun 的自主智能架构 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -30,7 +30,7 @@
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
     </nav>
@@ -57,9 +57,13 @@
         <p class="equation">总分 = 路程 + 10 × 碰撞次数</p><p>这是演示决策的例子，分数越低越好。直推走 3 格并碰撞一次，得 13 分。绕行走 5 格且没有碰撞，得 5 分。改变惩罚权重可能改变选择。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/jepa-path.svg" target="_blank" rel="noopener"><img src="figures/read/jepa-path.svg" alt="教学示意图 · LeCun 的自主智能架构，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · LeCun 的自主智能架构</h3><p>两路共享同一个世界模型。将同一起点和目标固定后，比较不同动作带来的结果，可以检查预测是否帮助决策。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/jepa-path/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-path/1.webp" alt="论文图 1 · 预测和决策怎样配合，打开大图" width="2052" height="1008" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 预测和决策怎样配合</h3>

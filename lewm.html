@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeWorldModel（LeWM） · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -50,10 +50,37 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>编码器把每帧压成向量。预测器读取一段历史，只使用当时可见的信息，并用动作调节网络各层的计算。训练时每一步都用真实历史，预测和目标两侧都能更新编码器。规划时固定参数，把预测结果接回输入。交叉熵法反复抽取候选动作，保留得分较好的序列来调整下一轮抽样。机器人只执行选中序列的开头，再拍一张图重新规划。</p>
+        <h3>连续推演时模型能看到什么</h3>
+        <p>以桌面推块为例，编码器读几帧画面，把每帧压成一行状态向量。预测器按时间排列这些向量，用因果遮挡挡住未来帧。动作通过自适应层归一化进入各层，也就是用动作调整特征缩放与平移的系数。同一张起始画面配上不同推力，就能得到两条预测。</p>
+        <p>训练时每个起点都能用真实历史。规划时先固定参数，第二步所需的下一帧还没拍到，就把第一步的预测接回来。目标照片只在最后评价候选计划时使用。这样可以在执行前比较许多候选，而不必真的把物块推很多遍。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
-        <p class="equation">L = D + λ × R</p><p>D 是预测向量与真实下一帧向量的平方差损失，R 是 SIGReg 对一批状态特征施加的分布约束，λ 决定约束强度。假设 D 为 0.4，R 为 2，λ 为 0.1，总损失为 0.6。规划时另算终点到目标的平方距离。若目标是 (2, 1)，方案甲预测 (2, 3)，方案乙预测 (3, 1)，距离平方分别为 4 和 1，规划器偏向乙。</p>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 真实下一帧提供什么答案</h3>
+          <a href="figures/read/lewm-eqs16.png" target="_blank" rel="noopener"><img width="594" style="--read-width: 399px" loading="lazy" src="figures/read/lewm-eqs16.png" alt="式 (1) 真实下一帧提供什么答案，放大论文原式"></a>
+          <p>zₜ 是画面在时刻 t 的编码，aₜ 是动作。预测器 pred 的参数为 ϕ，帽子标出预测。右式给出预测，左式把它与真实下一帧编码的各个分量相减，再平方求和。文中用一步写法，预测器实际能读一段历史。若所有画面都编码为零，预测器也输出零，这一项就会为零，模型却无法区分起点和终点。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (2) 一批相同的编码怎样被发现</h3>
+          <a href="figures/read/lewm-eqs17.png" target="_blank" rel="noopener"><img width="630" style="--read-width: 207px" loading="lazy" src="figures/read/lewm-eqs17.png" alt="式 (2) 一批相同的编码怎样被发现，放大论文原式"></a>
+          <p>Z 按历史长度 N、批大小 B 和每个向量的维数 d 排列。选 M 个长度为 1 的随机方向。第 m 个方向同每个向量做点积，得到一列数 h⁽ᵐ⁾。函数 T 用 Epps-Pulley 统计量检查这列数与标准正态分布的差距。对 M 次检查取平均就是 SIGReg。若每个向量都是零，往哪个方向投影都只有零，和均值为 0、方差为 1 的目标分布差别很大。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (3) 编码器怎样学到有区别的状态</h3>
+          <a href="figures/read/lewm-eqs18.png" target="_blank" rel="noopener"><img width="581" style="--read-width: 347px" loading="lazy" src="figures/read/lewm-eqs18.png" alt="式 (3) 编码器怎样学到有区别的状态，放大论文原式"></a>
+          <p>λ 控制分布约束的比重。若把预测项简记为 D，约束项简记为 R，取 D = 0.4、R = 2、λ = 0.1，合计 0.6。两帧共用编码器，预测端和目标端都能改变它的参数。对照 V-JEPA 的 sg，会发现这里没有切断目标端的梯度。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=5">论文第 5 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (4) 到达目标的代价</h3>
+          <a href="figures/read/lewm-eqs19.png" target="_blank" rel="noopener"><img width="622" style="--read-width: 528px" loading="lazy" src="figures/read/lewm-eqs19.png" alt="式 (4) 到达目标的代价，放大论文原式"></a>
+          <p>把目标图 oɢ 送进编码器 enc 得到 zɢ。对一段动作推演 H 步，得到预测终点 ẑʜ。C 是终点到目标的平方距离。若目标为 (2, 1)，甲到 (2, 3)，乙到 (3, 1)，代价分别为 4 和 1。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=6">论文第 6 页 ↗</a>
+        </div>
+        <div class="original-math">
+          <h3>式 (5) 选哪段动作</h3>
+          <a href="figures/read/lewm-eqs20.png" target="_blank" rel="noopener"><img width="597" style="--read-width: 401px" loading="lazy" src="figures/read/lewm-eqs20.png" alt="式 (5) 选哪段动作，放大论文原式"></a>
+          <p>arg min 返回让代价最小的动作序列，星号标出选中的解。在上例的两个候选中会选乙。实际搜索用交叉熵法反复采样，按较好的候选更新采样分布。执行开头几步就重新拍摄，避免预测偏差一直累积。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=6">论文第 6 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -74,13 +101,17 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=4">原论文第 4 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure main-figure">
+        <figure class="paper-figure reading-figure">
           <a href="figures/lewm/6.webp" target="_blank" rel="noopener"><img src="figures/lewm/6.webp" alt="论文图 6 · 换一个任务，模型排名会变吗，打开大图" width="2050" height="530" decoding="async"></a>
           <figcaption>
             <h3>论文图 6 · 换一个任务，模型排名会变吗</h3>
             <p>纵轴是成功率，横轴是方法。看第三组 PushT，LeWM 和 DINO-WM 的柱高约为 96% 和 74%。再看最右侧的 OGBench-Cube，分别约为 74% 和 84%。DINO-WM+prop 还使用机器人自身状态，需要和 DINO-WM 分开读。图中是论文报告的实验结果，不能用一组柱高决定哪一种方法对所有任务更好。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=7">原论文第 7 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/lewm-figs12.png" target="_blank" rel="noopener"><img src="figures/read/lewm-figs12.png" alt="论文图 7 · 预测连续走五步后还剩哪些细节，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 7 · 预测连续走五步后还剩哪些细节</h3><p>虚线左边给三帧真实观察作为上下文。右边上排是真实后续，下排是模型只按动作推演的结果，横向数字是时间。对比第 15 和第 35 时刻，分别看方块位置和夹爪角度。作者事后训练解码器把向量画出来，细节偏差可能来自预测或解码。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

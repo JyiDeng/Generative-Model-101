@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Grounding DINO · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>图像和文字先分别编码，再通过特征增强模块交换信息。用文字相关性选择有希望的位置，交给能同时读取图像和文本的解码器。每个候选最终给出框和文字匹配结果。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 哪些图像位置进入解码器</h3>
+          <a href="figures/read/grounding-dino-eqs35.png" target="_blank" rel="noopener"><img width="613" style="--read-width: 366px" loading="lazy" src="figures/read/grounding-dino-eqs35.png" alt="式 (1) 哪些图像位置进入解码器，放大论文原式"></a>
+          <p>Xᵢ 的每行对应图像位置，Xₜ 的每行对应一段文字。转置后相乘得到位置和词的匹配表。Max 沿文字方向取最大值，再由 Top 选出得分最高的若干位置编号 I。假设两个位置对两个词分别得到 (0.9, 0.1) 与 (0.6, 0.7)，只留一处就选第一处。</p><a class="figure-source" href="https://arxiv.org/pdf/2303.05499#page=7">论文第 7 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">候选分数示例 = max(词语匹配分数)</p><p>max 表示取最大值。一个框对两个词得分为 0.2 和 0.8，最大值为 0.8。这个例子只演示筛选候选。单词得分很高仍可能漏掉颜色或关系条件。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>左侧图像与文字沿不同路径进入模型。右下放大特征增强模块，图文信息在这里交换。中间查询选择决定优先看哪些位置。右上解码器继续读取两种信息。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2303.05499#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/grounding-dino.svg" target="_blank" rel="noopener"><img src="figures/read/grounding-dino.svg" alt="教学示意图 · 按两个词挑出候选位置，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 按两个词挑出候选位置</h3><p>这个例子把匹配简化成两个词。若只留一个位置，书本会排在蓝杯前面。只按最大值无法验证颜色和物体这两个条件是否同时成立。</p></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA 训练与 EMA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
@@ -52,13 +52,24 @@
         <p>I-JEPA 先把学生的参数复制给教师。每一步先计算两路特征，计算损失时把教师答案当作常数，这叫停止梯度。优化器更新学生和预测器。随后用指数移动平均，即 EMA，让教师参数向学生的新参数移动一点。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>这两条分支在 I-JEPA 中按下式比较。教师参数如何更新与特征如何比较是两个不同问题。</p>
+        <div class="original-math">
+          <h3>第 4 页 · 一个目标区域怎样计分</h3>
+          <a href="figures/read/i-jepa-eqs10.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 163px" loading="lazy" src="figures/read/i-jepa-eqs10.png" alt="第 4 页 · 一个目标区域怎样计分，放大论文原式"></a>
+          <p>y 表示原图，M 是目标区域的个数，Bᵢ 列出第 i 个区域的图块编号。s 是目标编码器读完整图后取出的特征，带帽子的 ŝ 是预测值。D 表示一个区域的差距。先对位置 j 的每个分量求差再平方相加，得到双竖线右下标 2、右上标 2 表示的平方距离。对区域里的位置求和，最后除以 M。两个区域分别有两格和一格，三格贡献 1、4 和 3，原式给出 (1 + 4 + 3) ÷ 2 = 4。分母数的是区域。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">新教师参数 = m × 旧教师参数 + (1 − m) × 新学生参数</p><p>m 表示保留旧值的比例。假设旧教师参数是 2，新学生参数是 6，取 m = 0.9，更新后得到 2.4。取 0.99 时得到 2.04。这里演示单个参数，预测器参数不参加这次平均。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/jepa-ema.svg" target="_blank" rel="noopener"><img src="figures/read/jepa-ema.svg" alt="教学示意图 · JEPA 训练与 EMA，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · JEPA 训练与 EMA</h3><p>沿左侧找能收到梯度的模块。右边在每轮参数更新后跟随学生慢慢变化，预测器没有对应的教师参数。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/jepa-ema/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-ema/1.webp" alt="论文图 4 · 一张照片怎样变成四道题，打开大图" width="968" height="812" decoding="async"></a>
           <figcaption>
             <h3>论文图 4 · 一张照片怎样变成四道题</h3>

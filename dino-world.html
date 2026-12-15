@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-world 与通用视频预测 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>用三个坐标描述时间、行和列。让未来位置的查询向量通过交叉注意力读取历史图块。训练时用因果遮挡限制每个查询可见的时间范围，避免看到未来答案。加入动作时，用额外模块调整查询。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (4) 未来查询能读到哪一帧</h3>
+          <a href="figures/read/dino-world-eqs27.png" target="_blank" rel="noopener"><img width="734" style="--read-width: 438px" loading="lazy" src="figures/read/dino-world-eqs27.png" alt="式 (4) 未来查询能读到哪一帧，放大论文原式"></a>
+          <p>X 和 T 分别给出截至 t 的历史特征与时间信息。括号里的时间和两个空间坐标指定下一帧中要问的位置，j′ 标记其中一格。预测器用参数 θ 产生该格的向量，与真实下一帧的对应向量 x 比较。L 采用平滑绝对差，小误差按平方计，大误差线性增长。视频共有 T 帧时可以并行训练 T − 1 个相邻帧对。</p><a class="figure-source" href="https://arxiv.org/pdf/2507.19468#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">时间间隔 = 目标时刻 − 最后观测时刻</p><p>若过去最后一帧在 1.2 秒，要预测 1.7 秒，时间跨度就是 0.5 秒。相同帧数在不同帧率下对应的跨度不同。训练损失衡量预测特征与实际未来特征的差距。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>上方历史帧经过雪花标记的固定编码器。左下的未来查询带有时间和位置，进入中间的交叉注意力模块。绿色模块只在加入动作条件时使用，右上真实未来提供训练目标。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2507.19468#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dino-world-figs26.png" target="_blank" rel="noopener"><img src="figures/read/dino-world-figs26.png" alt="论文图 2 · 把一次预测接回去会发生什么，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 把一次预测接回去会发生什么</h3><p>从左到右读时间。每组第一行是视频，第二行是从真实帧提取的特征，第三行展示模型从已有观察继续预测的特征。灰色区域标出没有展示预测的上下文。对照后半段相同列里的物体边界，检查连续推演后位置是否仍一致。</p><a class="figure-source" href="https://arxiv.org/pdf/2507.19468#page=8">论文第 8 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

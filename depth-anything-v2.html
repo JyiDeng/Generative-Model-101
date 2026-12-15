@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Depth Anything V2 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -51,6 +51,8 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>教师使用 DINOv2 主干和深度读出网络。训练好后，教师给真实图片制作伪标签，即模型自动给出的估计答案。学生在这些图像上学习。对精细结构，除了深度数值，还要检查相邻像素的变化。</p>
+        <h3>深度标注从哪里来</h3>
+        <p>合成场景能给出逐像素深度，先用这些深度训练大教师。让教师读取真实照片产生伪标签，再以这些标签训练不同大小的学生。学生学习相对远近时需要处理整体缩放与平移，还要对比相邻位置的深度变化。若窗框被预测成平滑斜坡，整幅图的远近仍可能合理，局部边界却已经模糊。</p>
       </section>
       <section class="panel" id="training">
         <h2>训练目标与计算</h2>
@@ -66,6 +68,10 @@
             <p>左边合成图和深度训练大教师。中间未标注照片经过教师，下方得到估计深度。右边把真实图与自动生成的答案配对，训练不同规模的学生。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2406.09414#page=6">原论文第 6 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/depth-anything-v2-figs29.png" target="_blank" rel="noopener"><img src="figures/read/depth-anything-v2-figs29.png" alt="论文图 2 · 大致远近和细小边界怎样分别检查，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 大致远近和细小边界怎样分别检查</h3><p>第一列是输入。先看第一排房间布局，比较两个方法把远墙和近处物体排成什么顺序。再看第二排篮网的细线，观察它和后面的背景能否分开。两排各自检查一种能力，不能仅凭颜色鲜艳程度判断深度准不准。</p><a class="figure-source" href="https://arxiv.org/pdf/2406.09414#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

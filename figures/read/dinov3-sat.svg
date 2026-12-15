@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 560" width="840" height="560" font-family="system-ui, sans-serif" text-anchor="middle"><title>DINOv3 SAT 卫星影像模型</title><rect width="100%" height="100%" fill="white"/>
+<text x="420" y="35" fill="#33285a" font-size="27.0" font-weight="700">DINOv3 SAT 卫星影像模型</text>
+<rect x="30" y="53" width="780" height="86" rx="16" fill="#22243b"/>
+<text x="420" y="105" fill="#fff" font-size="27.0" font-weight="700">卫星影像经 SAT 编码器得到图块网格</text>
+<path d="M218 143v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="172" width="376" height="86" rx="16" fill="#eeeaff"/>
+<text x="218" y="208" fill="#493197" font-size="27.0" font-weight="700">固定特征</text>
+<text x="218" y="240" fill="#493197" font-size="27.0" font-weight="500">接分类层</text>
+<path d="M218 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="291" width="376" height="86" rx="16" fill="#eeeaff"/>
+<text x="218" y="343" fill="#493197" font-size="27.0" font-weight="700">按位置输出类别分数</text>
+<path d="M218 381v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<path d="M622 143v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="434" y="172" width="376" height="86" rx="16" fill="#e2f2fc"/>
+<text x="622" y="208" fill="#174669" font-size="27.0" font-weight="700">固定特征</text>
+<text x="622" y="240" fill="#174669" font-size="27.0" font-weight="500">接回归层</text>
+<path d="M622 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="434" y="291" width="376" height="86" rx="16" fill="#e2f2fc"/>
+<text x="622" y="343" fill="#174669" font-size="27.0" font-weight="700">按位置输出高度值</text>
+<path d="M622 381v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="30" y="410" width="780" height="86" rx="16" fill="#ddf6ec"/>
+<text x="420" y="462" fill="#145344" font-size="27.0" font-weight="700">不同任务分别还原到地图坐标</text>
+<text x="420" y="538" fill="#145344" font-size="27.0" font-weight="700">得到地表类别图或高度图</text>
+</svg>

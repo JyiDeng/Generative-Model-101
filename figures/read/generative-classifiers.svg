@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 512" width="840" height="512" font-family="system-ui, sans-serif" text-anchor="middle"><title>朴素贝叶斯</title><rect width="100%" height="100%" fill="white"/>
+<text x="420" y="35" fill="#33285a" font-size="27.0" font-weight="700">朴素贝叶斯</text>
+<rect x="34" y="54" width="772" height="86" rx="16" fill="#22243b"/>
+<text x="420" y="106" fill="#fff" font-size="27.0" font-weight="700">输入待分类的多个特征</text>
+<path d="M420 144v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="34" y="172" width="772" height="86" rx="16" fill="#eeeaff"/>
+<text x="420" y="224" fill="#493197" font-size="27.0" font-weight="700">分别查各类别下的条件概率</text>
+<path d="M420 262v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="34" y="290" width="772" height="86" rx="16" fill="#e2f2fc"/>
+<text x="420" y="342" fill="#174669" font-size="27.0" font-weight="700">按类别将条件概率与先验相乘</text>
+<path d="M420 380v21m-7 -7 7 7 7 -7" fill="none" stroke="#766f90" stroke-width="4"/>
+<rect x="34" y="408" width="772" height="86" rx="16" fill="#ddf6ec"/>
+<text x="420" y="460" fill="#145344" font-size="27.0" font-weight="700">归一化得到后验，选择最高者</text>
+</svg>

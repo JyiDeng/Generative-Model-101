@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-X 与多种对象提示 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -51,9 +51,18 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>系统把不同类型的提示转换成可与图像交互的表示。对象表示经过不同任务模块，可以得到从粗框到细节的结果。论文还讨论无需用户逐项给出类别名的检测设置。</p>
+        <h3>用同一张照片检查两类提示</h3>
+        <p>照片里有三把椅子。给文字椅子时，希望读出三个对象。若给一把椅子的框作示例，就要检查系统是否也找出了外观相似的其他椅子。把每个框与人工标记逐一配对，再看有没有漏标或重复。预测数量恰好为三仍可能同时漏掉一把并重复一把。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <h3>相关方法的原式</h3><p>这里回看 Grounding DINO 的文字查询选择，作为理解文字提示的参照。DINO-X 还支持视觉提示，下面这条式子只解释前代的文字分支。</p>
+        <div class="original-math">
+          <h3>式 (1) 哪些图像位置进入解码器</h3>
+          <a href="figures/read/grounding-dino-eqs35.png" target="_blank" rel="noopener"><img width="613" style="--read-width: 366px" loading="lazy" src="figures/read/grounding-dino-eqs35.png" alt="式 (1) 哪些图像位置进入解码器，放大论文原式"></a>
+          <p>Xᵢ 的每行对应图像位置，Xₜ 的每行对应一段文字。转置后相乘得到位置和词的匹配表。Max 沿文字方向取最大值，再由 Top 选出得分最高的若干位置编号 I。假设两个位置对两个词分别得到 (0.9, 0.1) 与 (0.6, 0.7)，只留一处就选第一处。</p><a class="figure-source" href="https://arxiv.org/pdf/2303.05499#page=7">论文第 7 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">计数偏差 = abs(预测个数 − 真实个数)</p><p>abs 表示取绝对值。图中有 7 个零件，模型报 6 个，偏差为 1。若漏掉一个又重复框出另一个，计数仍可能正确，所以还要检查每个框。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +75,10 @@
             <p>左侧区分文字、示例和定制提示。中间大模块处理图像与提示，右侧不同颜色的模块分别输出框、掩码、文字和关键点。顺着一条路线读清最终回答的形式。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2411.14347#page=4">原论文第 4 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/dino-x-figs33.png" target="_blank" rel="noopener"><img src="figures/read/dino-x-figs33.png" alt="论文图 4 · 框里的物体怎样变成一句描述，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 4 · 框里的物体怎样变成一句描述</h3><p>下方照片进入固定的 DINO-X，对象向量和任务标记一起交给轻量语言解码器。上方文字按顺序产生。换掉任务标记可以要求读文字或描述对象。若目标一开始就没被检出，语言头就缺少对应的对象向量。</p><a class="figure-source" href="https://arxiv.org/pdf/2411.14347#page=6">论文第 6 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

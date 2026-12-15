@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>音频、视频与人体动作生成 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">比较波形、语音文字、视频帧和动作轨迹各自怎样输出。</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#wavenet">WaveNet</a>
       <a href="#music-transformer">Music Transformer</a>
       <a href="#musenet">MuseNet</a>
@@ -41,6 +42,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/audio-video-generation.svg" target="_blank" rel="noopener"><img src="figures/read/audio-video-generation.svg" alt="教学示意图 · 视频生成，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 视频生成</h3><p>比较相邻两帧里同一只手的位置，可以检查时间上的连贯程度。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="wavenet">
         <h2>WaveNet</h2>
         <p>按时间顺序预测下一个波形采样值。膨胀因果卷积可从较远的已知波形提取信息，并保持对未来采样值的遮挡。给出文字相关的条件时可以合成语音。</p>

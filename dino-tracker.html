@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-Tracker · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>固定 DINOv2，另外训练一个卷积网络来修正特征。用参考点的特征和目标帧所有位置比较。进一步处理匹配分数，在最高分附近估计坐标。直接对照参考帧有助于跨越较长遮挡。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (5) 在一段视频上训练哪些信号</h3>
+          <a href="figures/read/dino-tracker-eqs25.png" target="_blank" rel="noopener"><img width="610" style="--read-width: 393px" loading="lazy" src="figures/read/dino-tracker-eqs25.png" alt="式 (5) 在一段视频上训练哪些信号，放大论文原式"></a>
+          <p>flow 用短时运动估计约束跟踪位置。dino-bb 和 rfn-bb 分别利用原特征和修正特征里的双向最近邻配对，rfn-cc 还要求往返跟踪能回到起点附近。prior 限制修正后特征的长度和方向偏离原特征太多。四个 λ 分别调节后四项的权重。遮挡前后的配对能提供短时运动缺少的联系。</p><a class="figure-source" href="https://arxiv.org/pdf/2403.14548#page=8">论文第 8 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">F = D + Δ</p><p>D 是固定主干的特征，Δ 是额外网络预测的修正，F 用于匹配。若 D 为 (1, 2)，Δ 为 (0.2, −0.5)，得到 (1.2, 1.5)。这是对应分量相加。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>最左边两帧进入共享的特征提取模块。黄色模块预测修正量，参考帧上的点与目标特征网格产生紫色匹配图。沿着右侧的细化模块找到最终点。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2403.14548#page=6">原论文第 6 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/dino-tracker-figs24.png" target="_blank" rel="noopener"><img src="figures/read/dino-tracker-figs24.png" alt="论文图 5 · 动物转身后还能标对同一只脚吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 5 · 动物转身后还能标对同一只脚吗</h3><p>最上面的画面用不同颜色标记查询点。向下看后续帧，在同一时刻对照人工位置和跟踪结果。先找脚部靠在一起的帧，再追到分开以后。点即使仍落在动物身上，也可能已经从左脚换到右脚。</p><a class="figure-source" href="https://arxiv.org/pdf/2403.14548#page=12">论文第 12 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

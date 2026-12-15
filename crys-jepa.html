@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Crys-JEPA 与晶体筛选 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -50,10 +50,16 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>对晶体建立不同视图，在比较预测与目标表示的同时，让形成能不同的结构在特征空间中有所区分。论文把筛选和后续生成调整结合起来。特征距离只是一项近似指标。</p>
+        <h3>两种能量差分别用于什么地方</h3>
+        <p>比较两个结构的已知形成能时，先统一参考。若分别为每原子 −2 和 −1.7 电子伏特，两者相减取绝对值是 0.3。下面的式 (7) 另选同一成分的稳定参照，用来衡量候选偏离稳定状态的程度。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
-        <p class="equation">能量差 = abs(E₁ − E₂)</p><p>E₁ 和 E₂ 是采用相同参考的每原子形成能，abs 表示绝对值。若分别为负 2 和负 1.7 电子伏特，差为每原子 0.3 电子伏特。这里算的是已知标签的差，模型距离还要另外验证。</p>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (7) 晶体偏离稳定参照多少</h3>
+          <a href="figures/read/crys-jepa-eqs57.png" target="_blank" rel="noopener"><img width="702" style="--read-width: 624px" loading="lazy" src="figures/read/crys-jepa-eqs57.png" alt="式 (7) 晶体偏离稳定参照多少，放大论文原式"></a>
+          <p>左边是每个原子的能量差。第一项是候选晶体的每原子能量，第二项是同一组成 f 对应的稳定参照能量。原式按这个方向相减。若两项分别为 −3.0 与 −3.2，得到 0.2。筛选时还要核实结构和实际计算条件。</p><a class="figure-source" href="https://arxiv.org/pdf/2605.14759#page=3">论文第 3 页 ↗</a>
+        </div>
       </section>
       <section class="panel" id="figures">
         <h2>读论文原图</h2>
@@ -65,6 +71,10 @@
             <p>左图用上下文预测目标。右图展示晶体输入怎样经过变换、编码并交给预测器。沿最右端的比较框找出预测和目标分别来自哪里。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2605.14759#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/crys-jepa-figs51.png" target="_blank" rel="noopener"><img src="figures/read/crys-jepa-figs51.png" alt="论文图 1 · 稳定性和新颖性为何要分开统计，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 1 · 稳定性和新颖性为何要分开统计</h3><p>左图横轴为稳定比例，纵轴为新颖比例，每个点对应一种生成方法。右图从常见区域移向较少见的区域时，稳定性曲线下降，新颖性曲线上升。再看同时符合多项要求的蓝色曲线，它的最高点出现在两端之间。</p><a class="figure-source" href="https://arxiv.org/pdf/2605.14759#page=4">论文第 4 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">
@@ -92,7 +102,7 @@
             <p class="feedback" role="status"></p>
           </fieldset>
           <fieldset class="question" data-number="2" data-answer="0" data-explanation="用相同参考后取差的绝对值。">
-            <legend>2. 两项形成能相差多少？</legend>
+            <legend>2. 每原子形成能为 −2 和 −1.7 电子伏特，相差多少电子伏特？</legend>
             <div class="answers">
               <label class="option"><input type="radio" name="q2" value="0"><span>0.3</span></label>
               <label class="option"><input type="radio" name="q2" value="1"><span>3.7</span></label>

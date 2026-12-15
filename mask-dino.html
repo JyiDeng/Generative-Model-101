@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Mask DINO · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -30,7 +30,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -53,7 +53,13 @@
         <p>保留检测器的查询机制，再从较高分辨率特征构建像素表示。把某个对象的查询向量与各位置的向量做点积，形成掩码分数图。不同对象可以共用同一张像素特征图。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (1) 一个对象怎样得到自己的掩码</h3>
+          <a href="figures/read/mask-dino-eqs34.png" target="_blank" rel="noopener"><img width="392" style="--read-width: 348px" loading="lazy" src="figures/read/mask-dino-eqs34.png" alt="式 (1) 一个对象怎样得到自己的掩码，放大论文原式"></a>
+          <p>Cᵦ 来自主干网络，Cₑ 来自编码器。T 和 F 把两路特征调整到可以相加的尺寸。M 将融合结果映射为逐像素向量。用对象查询 q 的内容部分与每个位置的向量做点积，得到掩码分数 m。换一个对象查询，同一个像素就可能得到不同分数。</p><a class="figure-source" href="https://arxiv.org/pdf/2206.02777#page=4">论文第 4 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">s = q₁p₁ + q₂p₂</p><p>用二维向量举例。q 是对象向量，p 是位置向量，s 是点积得分。若 q 为 (2, 1)，p 为 (1, 3)，得分为 5。实际预测还会把分数转换成像素判断。</p>
       </section>
       <section class="panel" id="figures">
@@ -66,6 +72,10 @@
             <p>蓝色区域保留检测流程。红色路线把较细的图像特征接入掩码预测。右侧同时展示检测框和像素结果。看右下图中骑马的人，再对照右上图中分开着色的人和马，观察矩形框内还有哪些背景。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2206.02777#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/mask-dino.svg" target="_blank" rel="noopener"><img src="figures/read/mask-dino.svg" alt="教学示意图 · 一个查询如何区分轮胎与空隙，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 一个查询如何区分轮胎与空隙</h3><p>这是两个位置的手算示例。点积大表示这个位置更符合查询。把轮胎旁的空隙划出去时，外接框的四个坐标可以保持不变。</p></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

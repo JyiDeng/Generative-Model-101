@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Slow SVReg 与状态地图 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>SVReg 检查向量在随机方向上的标准差，惩罚变化太小的方向。Slow SVReg 让指定的一部分分量缓慢变化，其余分量可以记录快速事件。预测器还为各分量学习变化系数。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>逐个分量更新状态</h3>
+          <a href="figures/read/jepa-maps-eqs46.png" target="_blank" rel="noopener"><img width="451" style="--read-width: 347px" loading="lazy" src="figures/read/jepa-maps-eqs46.png" alt="逐个分量更新状态，放大论文原式"></a>
+          <p>zₜ 是当前向量，f 根据历史与动作 aₜ 预测变化。圆圈里的点表示把变化的每个分量乘以各自的系数 c，再加回当前向量。若同样预测增加 2，系数为 0.1 的位置只增加 0.2。系数由学习得到，不能单凭数值指定它表示哪件物体。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.35007#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">新值 = 旧值 + g × 预计变化</p><p>g 是某个分量学到的变化系数。若旧值为 2，预计变化为 4，g 为 0.25，新值为 3。这种写法让模型可以直接沿用一部分原状态。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>左图检查投影的标准差。中图红色部分标出变化受到额外限制的分量。右图上方保留原状态，下方根据动作预测变化，再把两路相加。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2611.35007#page=5">原论文第 5 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/jepa-maps-figs41.png" target="_blank" rel="noopener"><img src="figures/read/jepa-maps-figs41.png" alt="论文图 1 · 能读出机械臂位置，也能读出物块吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 1 · 能读出机械臂位置，也能读出物块吗</h3><p>左边是推块画面，中间把状态向量投到平面，右边分别用简单读出器估计操作者和物块状态。依次对照同一方法的两个分数。点云外形规整时，物块信息仍可能很少。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.35007#page=2">论文第 2 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

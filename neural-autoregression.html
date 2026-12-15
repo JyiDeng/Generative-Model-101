@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>线性自回归、NADE 与 RNADE · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">用前面观测到的值，给下一个分量算一整套概率。</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#linear-ar">线性自回归模型</a>
       <a href="#nade">神经自回归分布估计 NADE</a>
       <a href="#rnade">实值神经自回归密度估计 RNADE</a>
@@ -33,6 +34,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/neural-autoregression.svg" target="_blank" rel="noopener"><img src="figures/read/neural-autoregression.svg" alt="教学示意图 · NADE，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · NADE</h3><p>例如先生成左上角像素。下一次计算可以读取刚得到的像素。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="linear-ar">
         <h2>线性自回归模型</h2>
         <p>先定下分量顺序，把联合概率写成每个分量在已知前面分量时的条件概率之积。实数分量可用线性函数给高斯均值。二值或多值分量可用逻辑回归或 softmax 给各取值算概率。</p>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Point-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,7 +29,7 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
+      <a href="#training">训练目标与公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">怎样检验效果</a>
     </nav>
@@ -52,7 +52,13 @@
         <p>先用最远点采样选取分散的中心，再给每个中心找最近的若干点。小型 PointNet 将一组点编码为向量。随后按中心的空间邻近关系排列点组，方便连续选块。预测器结合目标位置作答。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (2) 点云按什么单位比较</h3>
+          <a href="figures/read/point-jepa-eqs60.png" target="_blank" rel="noopener"><img width="453" style="--read-width: 192px" loading="lazy" src="figures/read/point-jepa-eqs60.png" alt="式 (2) 点云按什么单位比较，放大论文原式"></a>
+          <p>M 是目标区域数。Bᵢ 是第 i 个区域中的局部点组编号集合。带帽的 y 是预测表示，y 是目标表示。每个位置用平滑绝对差 ℒ 比较，小差值按平方增长，大差值线性增长。每组先求和再对 M 个区域取平均。三维坐标的距离只在准备点组时使用。</p><a class="figure-source" href="https://arxiv.org/pdf/2404.16432#page=5">论文第 5 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">d = √(Δx² + Δy² + Δz²)</p><p>d 是两个点的空间距离，Δx、Δy、Δz 分别是三个方向的坐标差。某点相对中心的差为 (3, 4, 0)，距离是 5，另一点的距离为 2，后者优先进入近邻组。距离用于分组，训练用平滑的绝对差损失比较预测特征和目标特征。</p>
       </section>
       <section class="panel" id="figures">
@@ -65,6 +71,10 @@
             <p>左上 FPS 选中心，KNN 找邻点。左下把邻点汇总成一个向量。右上把向量按空间关系排序，再沿两条编码路线看上下文和目标。右下彩色位置标记告诉预测器要补哪几组点。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2404.16432#page=3">原论文第 3 页 ↗</a>
           </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a href="figures/read/point-jepa.svg" target="_blank" rel="noopener"><img src="figures/read/point-jepa.svg" alt="教学示意图 · 按空间邻近关系选点，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 按空间邻近关系选点</h3><p>FPS 是最远点采样，用来让不同中心尽量分散。KNN 是找最近的若干邻居，用来把每个中心附近的点组成一组。这两个步骤的选择方向正好不同。</p></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

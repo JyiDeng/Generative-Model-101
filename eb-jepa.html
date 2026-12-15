@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>EB-JEPA 实验课 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -29,8 +29,8 @@
       <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
-      <a href="#training">训练目标与计算</a>
-      <a href="#figures">读论文原图</a>
+      <a href="#training">训练目标与公式</a>
+      <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
       <a href="#further">关联论文</a>
     </nav>
@@ -53,13 +53,23 @@
         <p>先检查编码器能否区分门口和墙边，再固定画面替换动作。把每条预测分别与真实后果比较。最后让系统从不同起点走到另一间房，记录成功次数。</p>
       </section>
       <section class="panel" id="training">
-        <h2>训练目标与计算</h2>
+        <h2>训练目标与公式</h2>
+        <div class="original-math">
+          <h3>式 (3) 预测视频时逐帧检查什么</h3>
+          <a href="figures/read/eb-jepa-eqs52.png" target="_blank" rel="noopener"><img width="597" style="--read-width: 253px" loading="lazy" src="figures/read/eb-jepa-eqs52.png" alt="式 (3) 预测视频时逐帧检查什么，放大论文原式"></a>
+          <p>t 沿着 T 帧视频移动。g 利用最近 w 步的表示预测下一帧，再与真实的 zₜ₊₁ 算平方距离。R 检查整段特征，λ 决定它在目标中的比重。这个式子衡量训练过程，走到目标的比例要在执行计划后统计。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.03604#page=3">论文第 3 页 ↗</a>
+        </div>
+        <h3>本课算例</h3>
         <p class="equation">成功率 = 成功次数 ÷ 任务次数</p><p>若 20 个起点中有 15 个到达目标，成功率为 75%。这是算例。比较两个模型时，两者使用相同起点和规划预算。</p>
       </section>
       <section class="panel" id="figures">
-        <h2>读论文原图</h2>
+        <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/read/eb-jepa.svg" target="_blank" rel="noopener"><img src="figures/read/eb-jepa.svg" alt="教学示意图 · EB-JEPA 实验课，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · EB-JEPA 实验课</h3><p>这是动作条件实验的一种设置。用新起点做规划时，预测时看不到后续真实帧。要等动作执行后才能测量成功率。</p></figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/eb-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/eb-jepa/1.webp" alt="论文图 1 · 从图片实验读到规划实验，打开大图" width="1616" height="768" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 从图片实验读到规划实验</h3>

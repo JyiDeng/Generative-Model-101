@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>朴素贝叶斯与高斯判别分析 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">给定一条新观测，比较哪个类别更可能产生它。</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#naive-bayes">朴素贝叶斯</a>
       <a href="#categorical-naive-bayes">类别型朴素贝叶斯</a>
       <a href="#multinomial-naive-bayes">多项式朴素贝叶斯</a>
@@ -34,6 +35,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/generative-classifiers.svg" target="_blank" rel="noopener"><img src="figures/read/generative-classifiers.svg" alt="教学示意图 · 朴素贝叶斯，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · 朴素贝叶斯</h3><p>乘法用到了给定类别时各特征相互独立的假设。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="naive-bayes">
         <h2>朴素贝叶斯</h2>
         <p>训练时从带标签的样本估计类别频率和各特征在每类中的概率。预测时给每一类算一个分数，把类别先验乘以该类下各特征的概率或密度。模型假设已知类别以后各特征彼此独立。</p>

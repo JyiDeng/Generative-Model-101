@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>GAN、cGAN、f-GAN、DCGAN、WGAN 与 EBGAN · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="study.css?v=8">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
       <p class="lesson-intro">不知道一张图的概率时，怎样用真假判断来训练生成器？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#figures">流程图</a>
       <a href="#gan">生成对抗网络 GAN</a>
       <a href="#cgan">条件生成对抗网络 cGAN</a>
       <a href="#f-gan">f-GAN</a>
@@ -37,6 +38,13 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="figures">
+        <h2>本课示例</h2>
+        <figure class="paper-figure main-figure">
+          <a href="figures/read/generative-adversarial-networks.svg" target="_blank" rel="noopener"><img src="figures/read/generative-adversarial-networks.svg" alt="教学示意图 · GAN，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · GAN</h3><p>判别器学习区分两种来源。更新生成器时，判别器提供改变像素的方向。</p></figcaption>
+        </figure>
+      </section>
       <section class="panel model-taught" id="gan">
         <h2>生成对抗网络 GAN</h2>
         <p>生成器把随机向量变成样本。判别器同时读取真实样本和生成样本，学习分辨两者。训练交替更新两部分。生成器借助判别器的反馈，调整自己生成的样本。</p>
