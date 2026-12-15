@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>RayDINO 与 XRay-DINO · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+  <script src="curriculum.js?v=6" defer></script>
+  <script src="dino-track.js" defer></script>
+</head>
+<body data-model="raydino">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#dino-24">← 返回 DINO 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 113 课 · DINO 专题 24 / 31</span>
+      <h1>RayDINO 与 XRay-DINO</h1>
+      <p class="paper-title"><a href="https://arxiv.org/abs/2405.01469">2024 年 · RayDINO 与 XRay-DINO 原论文 ↗</a></p>
+      <p class="lesson-intro">同一个视觉编码器能为多少种图像分析任务提供特征？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">怎样检验效果</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>RayDINO 把 DINOv2 的自监督学习方法用于胸部 X 光图像。官方代码中的相关权重入口名为 XRay-DINO。本课讨论论文实验怎样区分通用表示与任务输出。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>判断整张图的类别和标出某个结构的位置，需要从图像读取不同信息。让多种任务共用一个固定编码器，便于观察它保留了哪些信息。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>预训练使用影像的不同视图。</li><li>下游评估按任务分别提供对应标注。</li></ul>
+        <h3>输出与用途</h3><ul><li>固定主干输出整图和局部特征。</li><li>不同的读出模块把特征转成分类分数或空间结果。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>教师和学生从不同视图提取表示。随后固定视觉主干，为每个研究任务训练各自的输出模块。分类需要整图判断，空间分割需要保留位置。论文中的研究评估不能用来替代临床判断。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">共享计算量 = E + A + B</p><p>E 表示提取一次特征的开销，A 和 B 分别是两个任务的读出开销。若三项为 10、2 和 3，共享一次编码共需 15 个单位。各自独立编码则需 25 个单位。这里只演示共享计算。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/raydino/1.webp" target="_blank" rel="noopener"><img src="figures/raydino/1.webp" alt="论文图 1 · 先辨认共享部分和独立部分，打开大图" width="2024" height="1864" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 1 · 先辨认共享部分和独立部分</h3>
+            <p>左边概括任务类型，右上把预训练主干和各个任务的读出连接起来。右下按任务对比表现。不同任务用的指标可能不同，应该在同一个任务内读数。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2405.01469#page=2">原论文第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>怎样检验效果</h2>
+        <p>比较固定编码器时，应让不同模型使用相同标注量与相同形式的读出模块。查看跨来源测试，避免把同一数据集的表现直接推到其他数据上。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="共享表示可以输入多种模块。">
+            <legend>1. 哪个部分可以跨任务共用？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>所有类别名称</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>视觉编码器</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>各任务的全部标注</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="输出与图像区域对应。">
+            <legend>2. 空间分割需要保留什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>位置</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>文件顺序</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>只有一项整图分数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="2" data-explanation="10 加 2 加 3。">
+            <legend>3. 示例中共享一次编码共花多少？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>30</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>25</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>15</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="标注量影响读出效果。">
+            <legend>4. 比较不同编码器时应固定什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>模型的论文标题</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>报告页数</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>任务标注量</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="跨来源表现需要专门评估。">
+            <legend>5. 想知道是否适应其他来源应看什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>独立来源测试</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>主干名称</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>训练集大小本身</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="cell-dino.html?track=dino">← 上一课 Cell-DINO 与 Channel-Adaptive DINO</a>
+      <a class="text-link" href="detr.html?track=dino">下一课 DETR 与集合预测 →</a>
+    </footer>
+  </main>
+</body>
+</html>

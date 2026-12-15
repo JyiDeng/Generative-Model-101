@@ -39,14 +39,14 @@ for (const button of columnButtons) {
 
 function renderGallery() {
   const query = searchable(filter.value);
-  const matches = available.filter(lesson =>
+  const matches = query === 'dino' ? dinoTrack : available.filter(lesson =>
     matchesLesson(lesson, query) || (query !== 'jepa' && (lesson.topics || []).some(([topic]) => searchable(topic).includes(query)))
   );
   const illustrated = matches.filter(lesson => mainFigures[lesson.page]);
   const textLessons = matches.filter(lesson => !mainFigures[lesson.page]);
   figures = illustrated.flatMap(({ name, page }) => mainFigures[page].map(([src, caption], index, images) => ({
     name: page === 'perceiver' ? ['Perceiver', 'Perceiver IO'][index] : name,
-    href: `${page}.html#figures`, src, caption,
+    href: (query === 'dino' ? dinoHref({ page }) : page + '.html') + '#figures', src, caption,
     number: images.length > 1 ? `${index + 1}/${images.length}` : '',
   })));
 

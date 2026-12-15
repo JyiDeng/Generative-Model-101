@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>Cell-DINO 与 Channel-Adaptive DINO · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+  <script src="curriculum.js?v=6" defer></script>
+  <script src="dino-track.js" defer></script>
+</head>
+<body data-model="cell-dino">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#dino-23">← 返回 DINO 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 112 课 · DINO 专题 23 / 31</span>
+      <h1>Cell-DINO 与 Channel-Adaptive DINO</h1>
+      <p class="paper-title"><a href="https://github.com/facebookresearch/dinov2/blob/main/docs/README_CHANNEL_ADAPTIVE_DINO.md">2025 年 · Cell-DINO 与 Channel-Adaptive DINO 官方资料 ↗</a></p>
+      <p class="lesson-intro">同样大小的科学图像，为什么不能总按红绿蓝三个通道读取？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读官方示意图</a>
+      <a href="#uses">怎样检验效果</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>一张普通照片通常有三个颜色通道。已有显微图像数据集可能记录不同数量的成像通道，各通道对应的内容也可能不同。这里讨论读图网络如何处理这种输入差异。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>固定输入层通常要求通道数不变。即使两组图片都有三个通道，相同序号也未必表示同一种信息。只按数组尺寸对齐容易混淆含义。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>Cell-DINO 的公开模型区分单个对象裁剪和完整视野。</li><li>通道自适应版本面向通道组合不同的现有图像。</li></ul>
+        <h3>输出与用途</h3><ul><li>编码器把各通道携带的信息变成视觉表示。</li><li>可以用这些表示比较不同图像的相似程度。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>官方公开的通道集合实现将各通道视为可以分别读取的输入，再组合它们的表示。学习这类模型时，先查每个通道代表什么，再看网络怎样汇总。全视野图还包含周围对象和背景。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">输入数值个数 = 高 × 宽 × 通道数</p><p>假设图像是 100 × 100 像素，三个通道就有 30,000 个数，五个通道有 50,000 个。数值数量增加不能说明信息量按相同比例增长。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读官方示意图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/cell-dino/1.webp" target="_blank" rel="noopener"><img src="figures/cell-dino/1.webp" alt="官方示意图 · 哪些列在不同数据里缺失，打开大图" width="1715" height="818" decoding="async"></a>
+          <figcaption>
+            <h3>官方示意图 · 哪些列在不同数据里缺失</h3>
+            <p>官方示意图左侧每行对应一种数据来源，每列对应一类通道内容。白色空格表示该项缺失。右侧雷达图每根轴对应一项评估，比较同一根轴上的曲线即可。</p>
+            <a class="figure-source" href="https://github.com/facebookresearch/dinov2/blob/main/docs/README_CHANNEL_ADAPTIVE_DINO.md">官方项目说明 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <a class="text-link" href="https://github.com/facebookresearch/dinov2/blob/main/docs/README_CELL_DINO.md">Cell-DINO 项目说明 ↗</a>
+        <h2>怎样检验效果</h2>
+        <p>阅读评估时区分同一来源内的比较和跨来源比较。若两边的裁剪方式和通道含义都变了，单一分数无法解释差异来自哪一项。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="要查各数据来源的定义。">
+            <legend>1. 相同通道序号一定表示相同内容吗？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>未必</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>一定相同</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>只由图片宽度决定</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="2" data-explanation="它位于通道对照表中。">
+            <legend>2. 图中的白色空格表示什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>图像全部过亮</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>该模型得分为零</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>缺少对应通道</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="面积乘通道数。">
+            <legend>3. 100 见方的五通道图有几个数？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>25000</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>50000</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>10000</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="较大范围会包含周围内容。">
+            <legend>4. 整幅视野可能多出什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>周围对象的信息</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>固定的类别预测</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>额外文字答案</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="每根轴代表特定评估。">
+            <legend>5. 比较雷达图时应该怎么看？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>沿同一根轴比较</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>只看曲线颜色</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>把轴数当成准确率</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="fino.html?track=dino">← 上一课 FINO 与元数据引导</a>
+      <a class="text-link" href="raydino.html?track=dino">下一课 RayDINO 与 XRay-DINO →</a>
+    </footer>
+  </main>
+</body>
+</html>

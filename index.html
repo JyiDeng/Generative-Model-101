@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=5">
+  <link rel="stylesheet" href="study.css?v=6">
   <script src="progress.js?v=2" defer></script>
-  <script src="curriculum.js?v=4" defer></script>
-  <script src="course.js?v=4" defer></script>
+  <script src="curriculum.js?v=6" defer></script>
+  <script src="course.js?v=6" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -34,7 +34,7 @@
         </div>
       </div>
       <dl class="hero-stats">
-        <div><dt>全部课程</dt><dd id="total-lessons">95</dd></div>
+        <div><dt>全部课程</dt><dd id="total-lessons">120</dd></div>
         <div><dt>主线课程</dt><dd id="core-lessons">23</dd></div>
         <div><dt>已测完</dt><dd id="finished-lessons">0</dd></div>
       </dl>
@@ -43,18 +43,24 @@
     <section class="roadmap" aria-labelledby="roadmap-title">
       <div class="section-heading">
         <h2 id="roadmap-title">课程目录</h2>
-        <p>初学者可以按顺序学完前五章。想深入了解某个方向，可以直接选读后六章。</p>
+        <p>初学者可以按顺序学完前五章。想深入了解某个方向，可以直接选读后七章。</p>
         <aside class="jepa-track" aria-label="JEPA 专题">
           <div><a class="text-link" href="#chapter-11">JEPA 专题 · 查看 41 课 ↓</a>　<a class="text-link" href="gallery.html?q=JEPA">专题图集 →</a>　<a class="text-link" href="lewm.html">LeWorldModel →</a>
             <p id="jepa-count">从图像特征预测学到机器人规划</p>
           </div>
           <a class="action" id="jepa-next" href="jepa.html">从 JEPA 入门开始 →</a>
         </aside>
+        <aside class="jepa-track dino-track" aria-label="DINO 专题">
+          <div><a class="text-link" href="#chapter-12">DINO 专题 · 查看 31 课 ↓</a>　<a class="text-link" href="gallery.html?q=DINO">专题图集 →</a>
+            <p id="dino-count">从自监督读图到世界模型</p>
+          </div>
+          <a class="action" id="dino-next" href="dino.html?track=dino">从 DINO 开始 →</a>
+        </aside>
         <nav id="chapters" aria-label="按章节跳转"></nav>
       </div>
       <div class="model-search panel" role="search" aria-labelledby="model-search-label">
         <label id="model-search-label" for="model-search">查找模型或课程</label>
-        <input id="model-search" type="search" autocomplete="off" placeholder="例如 LeCun、LeWM、JEPA">
+        <input id="model-search" type="search" autocomplete="off" placeholder="例如 DINO、LeCun、JEPA">
         <p id="model-search-status" role="status"></p>
         <ul id="model-results" hidden></ul>
       </div>

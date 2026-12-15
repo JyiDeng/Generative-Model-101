@@ -173,18 +173,73 @@ const curriculum = [
       {"name": "TS-JEPA", "year": "2024", "focus": "远程设备传来一帧旧画面，怎样估计它现在的状态？", "page": "ts-jepa", "sources": [["原论文", "https://arxiv.org/abs/2406.04853"]], "lecun": false},
     ],
   },
+  {
+    label: "DINO",
+    title: "从视觉特征到世界模型",
+    description: "前 24 课介绍自监督 DINO 和使用它的研究。最后 7 课从 DETR 讲起，介绍同名的检测系列。专题沿用站内 6 节已有课程的进度。",
+    lessons: [
+      {"name": "DINO 主干与图块尺寸", "year": "2021", "focus": "把同一张照片切成 8 像素和 16 像素的小块，小物体会占几个位置？", "page": "dino-backbones", "sources": [["原论文", "https://arxiv.org/abs/2104.14294"], ["官方模型列表", "https://github.com/facebookresearch/dino"]]},
+      {"name": "DINOv2 的数据筛选与训练目标", "year": "2023", "focus": "一百万张相似照片和一百万张不同照片，训练得到的表示会有什么区别？", "page": "dinov2-data", "sources": [["原论文", "https://arxiv.org/abs/2304.07193"]]},
+      {"name": "DINOv2 with Registers", "year": "2023", "focus": "天空里没有物体，为什么某个图块的特征长度却特别大？", "page": "dinov2-registers", "sources": [["原论文", "https://arxiv.org/abs/2309.16588"], ["官方模型列表", "https://github.com/facebookresearch/dinov2"]]},
+      {"name": "dino.txt 与图文对齐", "year": "2024", "focus": "输入一张海滩照和帆船两个字，怎样同时判断图里有没有船、船在哪里？", "page": "dinotxt", "sources": [["原论文", "https://arxiv.org/abs/2412.16334"], ["官方模型列表", "https://github.com/facebookresearch/dinov2"]]},
+      {"name": "DINOv3 多模型蒸馏", "year": "2025", "focus": "训练出一个很大的教师后，怎样让几种小模型一起学习？", "page": "dinov3-distill", "sources": [["原论文", "https://arxiv.org/abs/2508.10104"]]},
+      {"name": "DINOv3 的 ViT 与 ConvNeXt", "year": "2025", "focus": "在笔记本上做图像检索，怎样从官方模型中选一个？", "page": "dinov3-sizes", "sources": [["原论文", "https://arxiv.org/abs/2508.10104"], ["官方模型列表", "https://github.com/facebookresearch/dinov3"]]},
+      {"name": "DINOv3 密集特征与点匹配", "year": "2025", "focus": "点一下水果摊上的一个橙子，模型会找到同一个橙子，还是所有相似的橙子？", "page": "dinov3-dense", "sources": [["原论文", "https://arxiv.org/abs/2508.10104"]]},
+      {"name": "DINO-Tracker", "year": "2024", "focus": "点选车轮上的一个位置，车经过树后，怎样在后续画面找回这个点？", "page": "dino-tracker", "sources": [["原论文", "https://arxiv.org/abs/2403.14548"]]},
+      {"name": "DINO-Foresight", "year": "2024", "focus": "还没看到下一帧，怎样预测路上的车会占据哪些区域？", "page": "dino-foresight", "sources": [["原论文", "https://arxiv.org/abs/2412.11673"]]},
+      {"name": "DINO-world 与通用视频预测", "year": "2025", "focus": "两段视频帧率不同，预测下一帧之前怎样告诉模型实际过去了多久？", "page": "dino-world", "sources": [["原论文", "https://arxiv.org/abs/2507.19468"]]},
+      {"name": "REPA 与 DINOv2 特征对齐", "year": "2024", "focus": "生成模型看到带噪图片时，怎样借助清晰原图的视觉特征学习物体结构？", "page": "repa", "sources": [["原论文", "https://arxiv.org/abs/2410.06940"]]},
+      {"name": "RAE 与 DINOv2 表征自编码器", "year": "2025", "focus": "DINOv2 的特征能否直接成为生成模型要生成的对象？", "page": "rae", "sources": [["原论文", "https://arxiv.org/abs/2510.11690"]]},
+      {"name": "Depth Anything V2", "year": "2024", "focus": "合成图片的深度标签很精确，为什么还要给真实照片生成标签？", "page": "depth-anything-v2", "sources": [["原论文", "https://arxiv.org/abs/2406.09414"]]},
+      {"name": "DINOv3 SAT 卫星影像模型", "year": "2025", "focus": "从上空拍摄的道路和树冠，需要怎样的视觉特征？", "page": "dinov3-sat", "sources": [["原论文", "https://arxiv.org/abs/2508.10104"], ["官方模型列表", "https://github.com/facebookresearch/dinov3"]]},
+      {"name": "CHMv2 树冠高度估计", "year": "2026", "focus": "从正上方拍下的树冠，怎样估计它离地面有多高？", "page": "chmv2", "sources": [["原论文", "https://arxiv.org/abs/2603.06382"]]},
+      {"name": "FINO 与元数据引导", "year": "2026", "focus": "照片附带的拍摄记录，哪些信息值得模型保留？", "page": "fino", "sources": [["原论文", "https://arxiv.org/abs/2606.05107"]]},
+      {"name": "Cell-DINO 与 Channel-Adaptive DINO", "year": "2025", "focus": "同样大小的科学图像，为什么不能总按红绿蓝三个通道读取？", "page": "cell-dino", "sources": [["Cell-DINO 官方资料", "https://github.com/facebookresearch/dinov2/blob/main/docs/README_CELL_DINO.md"], ["通道自适应官方资料", "https://github.com/facebookresearch/dinov2/blob/main/docs/README_CHANNEL_ADAPTIVE_DINO.md"]]},
+      {"name": "RayDINO 与 XRay-DINO", "year": "2024", "focus": "同一个视觉编码器能为多少种图像分析任务提供特征？", "page": "raydino", "sources": [["原论文", "https://arxiv.org/abs/2405.01469"], ["官方模型列表", "https://github.com/facebookresearch/dinov2"]]},
+      {"name": "DETR 与集合预测", "year": "2020", "focus": "同一张图里有两只猫，模型怎样学会给每只猫一个框？", "page": "detr", "sources": [["原论文", "https://arxiv.org/abs/2005.12872"]]},
+      {"name": "DINO 检测器与去噪训练", "year": "2022", "focus": "给一个稍微偏离杯子的框，网络怎样练习把它移回正确位置？", "page": "dino-detector", "sources": [["原论文", "https://arxiv.org/abs/2203.03605"]]},
+      {"name": "Mask DINO", "year": "2022", "focus": "框住自行车后，怎样把车轮内部的背景排除出去？", "page": "mask-dino", "sources": [["原论文", "https://arxiv.org/abs/2206.02777"]]},
+      {"name": "Grounding DINO", "year": "2023", "focus": "输入红色杯子，怎样从三只杯子里找到指定的一只？", "page": "grounding-dino", "sources": [["原论文", "https://arxiv.org/abs/2303.05499"]]},
+      {"name": "Grounding DINO 1.5 Pro 与 Edge", "year": "2024", "focus": "同一张图片要按文字找物品，怎样减少图文交互的计算量？", "page": "grounding-dino-15", "sources": [["原论文", "https://arxiv.org/abs/2405.10300"]]},
+      {"name": "Grounded SAM", "year": "2024", "focus": "只输入一句话，怎么把指定物体的轮廓抠出来？", "page": "grounded-sam", "sources": [["原论文", "https://arxiv.org/abs/2401.14159"]]},
+      {"name": "DINO-X 与多种对象提示", "year": "2024", "focus": "一个零件叫不出名字，能不能圈一个样品，让模型寻找同类零件？", "page": "dino-x", "sources": [["原论文", "https://arxiv.org/abs/2411.14347"]]},
+    ],
+  },
 ];
 
 const lessons = curriculum.flatMap(section => section.lessons);
 lessons.forEach((lesson, i) => { lesson.day = i + 1; });
 const available = lessons.filter(lesson => lesson.page);
 
+// 专题沿用其他章节中的课程，保持原课号和本地进度不变。
+const dinoUnits = [
+  ['从自蒸馏到 DINOv2', 'dino dino-backbones ibot dinov2 dinov2-data dinov2-registers dinotxt'],
+  ['DINOv3 与模型选择', 'dinov3 dinov3-distill dinov3-sizes dinov3-dense'],
+  ['点跟踪与预测', 'dino-tracker dino-foresight dino-wm dino-world'],
+  ['图像生成与深度', 'repa rae depth-anything depth-anything-v2'],
+  ['专用模型与领域适配', 'dinov3-sat chmv2 fino cell-dino raydino'],
+  ['同名的检测系列', 'detr dino-detector mask-dino grounding-dino grounding-dino-15 grounded-sam dino-x'],
+];
+const dinoTrack = dinoUnits.flatMap(([unit, pages]) =>
+  pages.split(' ').map((page, i) => {
+    const lesson = lessons.find(item => item.page === page);
+    lesson.dino = true;
+    return { ...lesson, unit: i === 0 ? unit : undefined };
+  })
+);
+
+function dinoHref(lesson) {
+  return lesson.page + '.html?track=dino';
+}
+
 function searchable(text) {
   return text.normalize('NFKC').toLowerCase().replace(/[\s·\p{Pd}]+/gu, '');
 }
 
-function matchesLesson({ name, lecun }, query) {
+function matchesLesson({ name, lecun, dino }, query) {
+  if (query === 'dino') return dino === true;
   if (query === 'jepa') return lecun !== undefined;
   if (query === 'lecun' || query === 'yannlecun') return lecun === true;
-  return searchable(name).includes(query);
+  return searchable(name).includes(query) ||
+    (dino && searchable(name).replace(/[.]/g, '').includes(query.replace(/[.]/g, '')) && query !== '.');
 }

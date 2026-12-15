@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>DINO-Foresight · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+  <script src="curriculum.js?v=6" defer></script>
+  <script src="dino-track.js" defer></script>
+</head>
+<body data-model="dino-foresight">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#dino-13">← 返回 DINO 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 104 课 · DINO 专题 13 / 31</span>
+      <h1>DINO-Foresight</h1>
+      <p class="paper-title"><a href="https://arxiv.org/abs/2412.11673">2024 年 · DINO-Foresight 原论文 ↗</a></p>
+      <p class="lesson-intro">还没看到下一帧，怎样预测路上的车会占据哪些区域？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">怎样检验效果</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>DINO-Foresight 从已有画面预测未来的视觉特征。把结果交给不同读出网络，就能分别估计未来的语义分割、深度或表面朝向。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>同一段运动会改变许多任务的答案。若可以预测各任务共用的视觉特征，就能检查一个预测器是否同时保留了物体信息和几何关系。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>以 DINOv2 为例，编码器将上下文帧转成过去的图块特征。</li><li>训练时另行编码实际未来帧作为目标。</li></ul>
+        <h3>输出与用途</h3><ul><li>预测器填入未来时刻的特征网格。</li><li>任务读出模块将网格变成所需的空间结果。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>固定视觉基础模型，把多帧网格按时间排列。将待预测部分遮挡，Transformer 利用已有帧补出目标特征。训练用平滑的绝对差损失比较预测和真实未来表示。实际预测时只能用历史观测。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">每帧特征数 = 网格高度 × 网格宽度 × 每格维度</p><p>假设网格为 3 × 4，每格 8 个数，一帧就要预测 96 个数。每个位置有自己的特征，读出模块可以保留车所在的区域。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/dino-foresight/1.webp" target="_blank" rel="noopener"><img src="figures/dino-foresight/1.webp" alt="论文图 1 · 下方的未来帧何时可以看，打开大图" width="1616" height="652" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 1 · 下方的未来帧何时可以看</h3>
+            <p>左上是已有画面，中间模块填入未来位置。左下真实未来帧只在训练时提供答案。右侧三条路线说明同一组预测能供不同任务使用。表面法线是垂直于物体表面的方向。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2412.11673#page=2">原论文第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>怎样检验效果</h2>
+        <p>先给读出模块真实未来特征，再换成预测特征。两次分割分数的差距能提示未来预测损失了多少对分割有用的信息。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="真实未来只能用于训练或评估。">
+            <legend>1. 实际预测能给模型看什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>过去画面</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>未来分割标注</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>真实未来帧</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="预测目标是视觉编码器输出。">
+            <legend>2. 训练直接比较什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>未来特征</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>类别数量</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>文件名</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="十二个位置各有八个数。">
+            <legend>3. 示例每帧有几个数？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>96</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>12</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>32</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="深度模块学习从特征读出几何量。">
+            <legend>4. 拿到未来特征后怎样得到深度？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>连接深度读出模块</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>直接数帧</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>把所有值加起来</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="固定读出模块便于比较输入特征质量。">
+            <legend>5. 用真实未来特征做对照应固定什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>任务读出模块</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>预测帧颜色</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>未来天气</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="dino-tracker.html?track=dino">← 上一课 DINO-Tracker</a>
+      <a class="text-link" href="dino-wm.html?track=dino">下一课 DINO-WM →</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -174,7 +174,15 @@ h1, h2, h3 { line-height: 1.18; }
 .jepa-track .text-link { font-size: 17px; }
 .jepa-track .action { font-size: 14px; }
 .unit { color: var(--purple); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
-#chapters a:last-child { grid-column: 1 / -1; }
+.dino-track { margin-top: 10px; background: #edf6ed; border-color: #bad8c0; }
+.dino-track .text-link { color: #195e45; }
+@media (min-width: 781px) {
+  #chapters a:nth-last-child(2) { grid-column: span 2; }
+  #chapters a:last-child { grid-column: span 3; }
+}
+@media (max-width: 720px) {
+  .plan-list li { grid-template-columns: 59px minmax(0, 1fr) auto; }
+}
 
 .track-units { display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 16px; }
 .plan-detail .credit { display: inline-block; margin: 0 4px; color: var(--purple); font-size: 12px; }
