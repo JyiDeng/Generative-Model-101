@@ -64,7 +64,10 @@
         <h3>先分清三个网络在看什么</h3>
         <p>假设照片里有两只斑马。取一个图块的输出，就是一行记录这块及周围内容的数字。整图向量 CLS 来自额外加入的一个位置，经过注意力计算后汇集全图信息。即使 CLS 仍能认出斑马，草地和斑马边界的图块也可能越来越像。此时分类还能答对，分割却可能把草地涂进去。</p>
         <p>学生负责学习。普通教师用学生历次参数的加权平均提供整图和遮挡任务的目标。另存的 Gram 教师专门提供图块之间的关系。对照图 5 时要分清图块与 CLS 的相似度和两个图块的相似度，式 (2) 用后者。</p>
-        <h3>手算两块的 Gram 表</h3>
+        <h3>一张自行车照片，三代模型分别学什么？</h3>
+<p><a class="text-link" href="dino.html#training">DINO</a> 用不同裁剪的 CLS 输出做比较。学生只看到前轮，也要尽量给出教师看到整车时的判断。<a class="text-link" href="dinov2.html#training">DINOv2</a> 又用 iBOT 检查前轮被遮后能否预测该位置的输出，用 KoLeo 减少不同照片的整图特征过于集中的情况。</p>
+<p><strong>为什么还要加 Gram？</strong>即使第 9 格的前轮预测正确，iBOT 比较的也是投影头输出的概率。它没有逐对检查主干输出中前轮和后轮有多像、前轮和天空相差多少。普通教师还会跟着学生一起变化，局部特征也可能逐渐变差。DINOv3 另外保存一份较早的教师，用它提供图块之间的相似关系。分类和分割用来检查效果，预训练不需要人工画出车轮的轮廓。</p>
+          <h3>手算两块的 Gram 表</h3>
         <p>教师给两个位置的向量是 (1, 0) 与 (0, 1)，两者点积为 0。学生给 (1, 0) 与 (0.6, 0.8)，点积为 0.6。两张表的对角线都是 1，因为单位向量与自身点积为 1。表的右上角和左下角各差 0.6，式 (2) 得到 0.72。</p>
         <p>若把两条教师向量同时旋转 90 度，得到 (0, 1) 与 (−1, 0)。各分量变了，两两点积没变，损失为 0。选一个参考块，把它在关系表里那一行排回网格，就能画出图 10 那样的相似度图。</p>
       </section>
@@ -88,15 +91,23 @@
           <p>Pre 表示预训练。DINO 让学生和教师对同一张照片的不同裁剪给出接近的整图原型分布。iBOT 让学生预测被遮位置在教师眼中的原型分布。两项都用交叉熵，也就是用教师概率为学生的负对数概率加权。DKoleo 是分布式近邻约束，作者把 16 个整图向量分成一组，惩罚不同样本的最近邻距离过小，系数为 0.1。前一课列出了这三项各自的算法。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">论文第 10 页 ↗</a>
         </div>
         <div class="original-math">
+          <h3>一张照片可以画多少张相似度图？</h3>
+<p>假设每张照片分成 256 块，每块有 1024 个数。把每行调到长度 1，得到 256 行、1024 列的 X。用 X 乘以它的转置，得到 256 行、256 列的 Gram 矩阵，共 65,536 个数。第 37 行记录第 37 块和所有位置的余弦相似度。把这一行排回 16 × 16 的网格，就得到一张热图。换一行就换了参考位置，一共能画 256 张。</p>
+<p>例如第 37 块是前轮，假设它与自身的相似度是 1，与后轮是 0.92，与天空只有 0.03。两个车轮都会比较亮。若改选天空，亮区就可能移到上方。<a class="text-link" href="#fig5">图 5</a> 另用整图 CLS 作参考，<a class="text-link" href="#fig6">图 6</a> 和<a class="text-link" href="#fig10">图 10</a> 则从图块中选一个参考点。</p>
           <h3>式 (2) 怎样从图块算出一张关系表</h3>
           <a href="figures/read/dinov3-eqs8.png" target="_blank" rel="noopener"><img width="651" style="--read-width: 437px" loading="lazy" src="figures/read/dinov3-eqs8.png" alt="式 (2) 怎样从图块算出一张关系表，放大论文原式"></a>
-          <p>把一张大裁剪切成 P 块，每个位置有 d 个数。学生矩阵 Xₛ 与 Gram 教师矩阵 Xɢ 都有 P 行、d 列，每行都除以自己的长度。右上角 T 表示交换行列。一个矩阵乘自己的转置，结果是 P 行 P 列，第 i 行第 j 列是两个位置向量的点积。下标 F 和平方表示把两张表对应格子的差逐个平方再求和。只对大裁剪算这项。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
+          <p>把一张大裁剪切成 P 块，每个位置有 d 个数。学生矩阵 Xₛ 与 Gram 教师矩阵 Xɢ 都有 P 行、d 列，每行都除以自己的长度。右上角 T 表示交换行列。一个矩阵乘自己的转置，结果是 P 行 P 列，第 i 行第 j 列是两个位置向量的点积。下标 F 和平方表示把两张表对应格子的差逐个平方再求和。只对大裁剪算这项。把两张表分别展开成长向量，这个结果就等于它们之间欧氏距离的平方。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 哪些教师在何时起作用</h3>
           <a href="figures/read/dinov3-eqs9.png" target="_blank" rel="noopener"><img width="709" style="--read-width: 408px" loading="lazy" src="figures/read/dinov3-eqs9.png" alt="式 (3) 哪些教师在何时起作用，放大论文原式"></a>
           <p>Ref 表示后期细化。原有教师持续对学生参数做指数移动平均，给整图与图块任务提供答案。另存一份较早的教师作为 Gram 教师。作者在训练一百万步后引入关系表，附录给出的设置是每一万步用当时的移动平均教师刷新一次，最多三次。w<sub>D</sub> 和 w<sub>DK</sub> 调整整图项和近邻项的比重，iBOT 前的系数为 1，w<sub>Gram</sub> 取 2。部署时直接读取训练好的编码器，无需再提供教师。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
         </div>
+      <h3 id="href-loss">L<sub>HRef</sub> 和 L<sub>Ref</sub> 差在哪里？</h3>
+<p>Pre 是最初的三项预训练目标。Ref 在大约 100 万步后加入 Gram，合计四项。HRef 沿用四项，只改变计算 Gram 教师目标的方式。图 8 把 Ref 和 HRef 当作两种细化方案比较。</p>
+<p>假设图块边长是 16 像素。普通 Ref 中师生都读 256 × 256 的裁剪，各得到 16 × 16 个图块。HRef 让教师看同一区域的 512 × 512 版本，得到 32 × 32 个图块。教师先提取特征，再用双三次插值把特征网格缩到 16 × 16。这一步用周围位置的特征估算新网格每个位置的值。</p>
+<p>把缩小后的 256 个向量分别归一化，再用它们替换式 (2) 的 Xɢ。两边最后都得到 256 × 256 的关系表，可以逐格相减。学生仍读 256 像素的输入，教师却能利用更细的图像信息。<a class="text-link" href="#fig9">图 9 给出了这一步带来的分数变化。</a></p>
+<a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=13">论文第 4.3 节 ↗</a>
       </section>
       <section class="panel" id="figures">
         <h2>架构与论文图解</h2>
@@ -112,39 +123,40 @@
           <a href="figures/read/dinov3.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3.svg" alt="教学示意图 · DINOv3，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>教学示意图 · DINOv3</h3><p>这是细化阶段新增的分支。普通教师仍为原来的整图和遮挡任务提供答案。部署时只用训练好的视觉编码器，从新图直接取整图向量和图块网格。</p></figcaption>
         </figure>
-        <figure class="paper-figure reading-figure">
+        <figure id="fig5" class="paper-figure reading-figure">
           <a href="figures/dinov3/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3/1.webp" alt="原论文图 5 · 分类和分割可以分开变化，打开大图" width="1322" height="603" decoding="async"></a>
           <figcaption>
-            <h3>原论文图 5 · 分类和分割可以分开变化</h3>
-            <ul>
-              <li>左边 Image 是原图，200k 和 1M 指训练到 20 万和 100 万步。色图表示各图块与 CLS 整图位置的余弦相似度，颜色亮处更相似。后期若许多位置一同变亮，局部与整图数字的区分变弱。</li>
-              <li>右上 ViT-g 和右下 ViT-7B 是两个模型大小。横轴是更新次数，纵向的红线 IN1k 看分类，蓝线 VOC 看图像分割。图中后期分类略升或趋平，分割却降低。两条线分别读各自任务随训练的变化。</li>
-            </ul>
-            <a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">原论文 PDF 第 10 页 ↗</a>
+            <h3>原论文图 5 · 分类和分割可以分开变化</h3><p><strong>同一个模型训练得更久，分类提高了，分割却在约 20 万步后下降。</strong>右上是 ViT-g，右下是更大的 ViT-7B。横轴是训练步数。红线 IN1k 用 CLS 训练线性分类器，统计 ImageNet 首选类别正确的比例。蓝线 VOC 用每块的特征预测类别，计算预测区域与标注区域的交集占并集的比例，再按类别平均，记为 mIoU。两条线都越高越好，分别沿时间读。</p>
+<p>右下图中，分类从约 87% 提高到约 88%，分割却从峰值约 85.5 降到约 82。为什么会分开？分类只需判断画面里有羊。分割还要知道羊背在哪里结束，草地从哪里开始。</p>
+<p>左边每一格都在比较该位置的图块向量与同一张图的 CLS。把两个向量各自除以长度再做点积，得到余弦相似度。紫蓝较低，绿黄较高。对照 200k 和 1M，后期连花朵周围的背景也出现很多亮点。若不同位置都混入更多整图信息，局部差异就可能更难读出。图 5 显示两种现象同时出现，单凭这张图还不能确定因果关系。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">原论文 PDF 第 10 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure reading-figure">
+        <figure class="paper-figure reading-figure" id="fig6">
+<a href="figures/dinov3/fig6.png" target="_blank" rel="noopener"><img src="figures/dinov3/fig6.png" alt="论文图 6 · 羊和花瓣的参考图块在训练各阶段的相似度图" loading="lazy"></a>
+<figcaption><h3>论文图 6 · 换成红点所在的图块，哪些位置和它相似？</h3>
+<p>图 5 用整张图的 CLS 作参考。这里固定红点所在的一块，逐格和它比较。横向从 20 万步到 100 万步，照片和红点位置都没换，换的是训练到不同阶段的模型。</p>
+<p>看下排花朵。20 万步时，亮区沿花瓣分布。到 60 万步以后，背景里也出现许多亮点。上排羊周围的草地也出现类似变化。模型越来越容易把无关位置判断为相似，这解释了作者为什么要保留早期教师的关系表。这里观察的是向量方向，和 Registers 论文讨论的向量长度异常是两个问题。</p>
+<a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=11">论文第 11 页 ↗</a></figcaption></figure>
+        <figure id="fig7" class="paper-figure">
+          <a href="figures/read/dinov3-figs4.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs4.png" alt="论文图 7 · 加入关系约束后哪一项先变，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 7 · 加入关系约束后哪一项先变</h3><p><strong>原有损失里，iBOT 下降最明显。整图 DINO 损失变化很小。</strong>蓝线是初始训练，绿色是约 100 万步开始的 Ref。左图 iBOT 早期降到约 2，随后逐渐升到约 3，加入 Gram 后又回到约 2 至 2.5。中图只统计大裁剪的 DINO 损失，仍在 6 附近。</p>
+<p>右图从引入 Gram 的那一步才开始画，纵轴数值还要乘 0.01。曲线很快下降，说明学生的图块关系在接近教师。作者推测，较稳定的局部关系也让学生更容易预测被遮图块。右图横轴放大了后期的一小段，无法据此断言 Gram 和 iBOT 谁先下降了几步。要确认分割是否改善，接着看图 8。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a></figcaption>
+        </figure>
+        <figure id="fig8" class="paper-figure">
+          <a href="figures/read/dinov3-figs5.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs5.png" alt="论文图 8 · 训练损失下降后，分割真的改善了吗，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 8 · 训练损失下降后，分割真的改善了吗</h3><p><strong>分割恢复了。作者在细化开始后的前 1 万步内就观察到明显改善。</strong>横轴是训练步数。蓝色表示原始训练，绿色表示普通 Ref，橙色表示高分辨率 HRef。后两种方案都与蓝线末端比较。</p>
+<p>左图 VOC 的 mIoU 从约 82 回到约 85.5，橙线进一步达到约 86.7，超过蓝线早期的峰值。中图 ADE20K 也是分割任务。图 9 的表格给出准确分数，原模型 50.3，普通细化 53.6，高分辨率细化 55.7。相对原模型分别提高 3.3 和 5.4 分。</p>
+<p>右图 ObjectNet 测试物体朝向、背景等发生变化时的分类准确率。细化前后都在 78% 附近。三幅图合起来说明，最明显的收益在分割上，分类能力大致保留。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=13">论文第 13 页 ↗</a></figcaption>
+        </figure>
+        <figure id="fig9" class="paper-figure">
+          <a href="figures/read/dinov3-figs17.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs17.png" alt="论文图 9 · 分辨率更高的教师怎样给出同样大小的表，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 9 · 分辨率更高的教师怎样给出同样大小的表</h3><p><strong>图 8 说明分割提高了。图 9 单独检查教师分辨率和训练步数的影响。</strong>左图先看鸟。256 和 512 是用这两种输入分辨率分别提取的图块相似度图。中间 Downsamp. 来自右边的高分辨率特征。把它缩小后和 256 那列对照，鸟身附近的亮区仍然更连贯。这里保持相同输出网格，改变教师最初看到的细节。</p><div style="overflow-x:auto"><table style="width:100%;text-align:center;font-size:13px"><caption>图 9b · ↑ 越高越好，↓ 越低越好</caption><thead><tr><th>教师步数</th><th>倍率</th><th>IN1k ↑</th><th>ADE ↑</th><th>NYU ↓</th></tr></thead><tbody><tr><td>无</td><td>原模型</td><td>88.2</td><td>50.3</td><td>0.307</td></tr><tr><td>20 万</td><td>×1</td><td>88.0</td><td>53.6</td><td>0.285</td></tr><tr><td>20 万</td><td>×2</td><td>88.0</td><td>55.7</td><td>0.281</td></tr><tr><td>10 万</td><td>×2</td><td>87.9</td><td>55.7</td><td>0.284</td></tr><tr><td>100 万</td><td>×2</td><td>88.1</td><td>54.9</td><td>0.290</td></tr></tbody></table></div><p>固定教师为 20 万步，倍率从 ×1 改成 ×2。ImageNet 分类准确率保持 88.0%，ADE20K 分割提高 2.1 分。NYU 测深度，表中是预测深度和真实深度的均方根误差，从 0.285 降到 0.281，说明误差减小。</p><p>再固定 ×2，比较最后三行。10 万和 20 万步的教师都得到 55.7，100 万步的教师只有 54.9。后期教师擅长分类，但在这组实验中，早期教师提供的局部关系更适合分割。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=14">论文第 14 页 ↗</a></figcaption>
+        </figure>
+      <figure id="fig10" class="paper-figure reading-figure">
           <a href="figures/dinov3/2.webp" target="_blank" rel="noopener"><img src="figures/dinov3/2.webp" alt="原论文图 10 · 加入图块关系约束以后，打开大图" width="1309" height="785" loading="lazy" decoding="async"></a>
           <figcaption>
-            <h3>原论文图 10 · 加入图块关系约束以后</h3>
-            <ul>
-              <li>每列看同一张图。顶行 Original 是原图。中间 wo/ L<sub>HRef</sub> 是未用这一步训练时的相似度，底行 w/ L<sub>HRef</sub> 是加入高分辨率的图块关系目标以后。色图越亮，表示这一处与参考位置的特征越接近。</li>
-              <li>可以看花朵和鸟的两列。加入这项训练以后，亮区更多分布在形状相关的部位，背景里的零散亮点减少。这里展示的是局部特征的相似关系，下一步可以再用任务输出把它读成分割结果。</li>
-            </ul>
-            <a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=14">原论文 PDF 第 14 页 ↗</a>
+            <h3>原论文图 10 · 加入图块关系约束以后</h3><p><strong>图 9 比较教师怎样产生目标，图 10 检查学生学完后能否找准相似区域。</strong>每列用同一张 1024 × 1024 照片。顶行是原图，中行 wo/ L<sub>HRef</sub> 尚未做高分辨率细化，底行 w/ L<sub>HRef</sub> 已经做完。每格颜色表示它与红点所在图块的余弦相似度。越偏黄越相似。</p><p>第一列的红点落在花瓣上。沿这一列向下看，底行能辨认出相邻花瓣，背景的亮点也少了。第二列选中一只鸟，其他鸟身上也出现亮区。第四列海滩上的动物在中行和沙地混在一起，底行更容易辨认。最后一列看羊周围的草地，零散亮点也减少了。这些颜色没有指定类别，实际分割成绩见图 8。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=14">原论文 PDF 第 14 页 ↗</a>
           </figcaption>
-        </figure>
-        <figure class="paper-figure">
-          <a href="figures/read/dinov3-figs4.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs4.png" alt="论文图 7 · 加入关系约束后哪一项先变，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>论文图 7 · 加入关系约束后哪一项先变</h3><p>横轴是训练步数。左图看遮挡图块的 iBOT 损失，中图看整图 DINO 损失，右图单独画 Gram 损失。绿色对应细化阶段。看一百万步附近，左边绿色明显下降，中间的变化较小。右图从一百万步附近起画，纵轴还有十的负二次方倍率。不能按三条曲线在纸面上的高度比较损失大小。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a></figcaption>
-        </figure>
-        <figure class="paper-figure">
-          <a href="figures/read/dinov3-figs5.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs5.png" alt="论文图 8 · 训练损失下降后，分割真的改善了吗，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>论文图 8 · 训练损失下降后，分割真的改善了吗</h3><p>按横轴找到开始细化的区间。蓝色沿用旧目标，绿色和橙色分别对应普通细化与使用更高分辨率教师的细化。左边 VOC 和中间 ADE20K 的纵轴是各类区域交并比的平均值，越高表示预测区域和标注越吻合。右边 ObjectNet 看分类准确率。分割曲线回升的同时，分类的变化幅度较小。三个纵轴起点不同。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=13">论文第 13 页 ↗</a></figcaption>
-        </figure>
-        <figure class="paper-figure">
-          <a href="figures/read/dinov3-figs17.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-figs17.png" alt="论文图 9 · 分辨率更高的教师怎样给出同样大小的表，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>论文图 9 · 分辨率更高的教师怎样给出同样大小的表</h3><p>左侧先找输入图，再对照 256 和 512 的相似度图。中间 Downsample 一列将高分辨率特征缩小，让教师和学生在相同位置比较。右表按教师保存时刻和分辨率逐行对照。IN1k、ADE 看分类与分割，NYU 看深度误差，最后一列越低越好。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=14">论文第 14 页 ↗</a></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">

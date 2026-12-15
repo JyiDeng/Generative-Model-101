@@ -121,11 +121,18 @@
         </div>
         <div class="original-math">
           <h3>第 4 节 · iBOT 怎样比较车轮所在的格子</h3>
+          <p><strong>同一张自行车照片可以出两种题。</strong>第一代 DINO 已经有 CLS 和图块向量。整图任务让教师看大裁剪 A，学生看另一张裁剪 B，再比较两边 CLS 产生的概率。即使模型能认出自行车，这一项也没有逐格检查前轮的边界。</p>
+<p>iBOT 把 A 同时交给两边。假设前轮位于第 9 格，学生的第 9 格换成遮挡标记，教师仍看得到前轮。两边各自把第 9 格的特征转换成概率，用教师概率给学生的负对数概率加权。对其余被遮位置重复计算，再按原式汇总。前轮和后轮可以很相似，这项损失没有要求不同位置彼此远离。</p>
+
           <a href="figures/read/dinov2-eqs5.png" target="_blank" rel="noopener"><img width="306" style="--read-width: 145px" loading="lazy" src="figures/read/dinov2-eqs5.png" alt="第 4 节 · iBOT 怎样比较车轮所在的格子，放大论文原式"></a>
           <p>这次两边看同一裁剪。学生用可学习的遮挡标记代替车轮图块，教师能看到车轮。下标 i 只遍历学生被遮的位置。每个位置的 pₜᵢ 和 pₛᵢ 都是一整排原型概率，先在这一排上做交叉熵，再把被遮位置的结果加起来。若遮了第 3 和第 8 格，两格分别贡献 0.4 和 0.7，图中求和就是 1.1。整图和图块共用读图网络，各自训练独立的投影头。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>第 4 节 · KoLeo 怎样防止样本挤在一起</h3>
+          <p><strong>为什么先找最近的向量，又希望它远一些？</strong>假设自行车与摩托车、小狗、房子和苹果的整图特征距离依次为 0.1、1.2、1.5 和 1.7。自行车这一项只取最小值 0.1。即使苹果再远一点，这项损失也不会变。若摩托车的距离增至 1.3，最近邻就换成了距离 1.2 的小狗。此时继续推远摩托车也无法降低自行车这一项。</p>
+<p>距离为 1 时，−ln 1 = 0。距离为 1.5 时，−ln 1.5 ≈ −0.405。损失可以小于零。两个长度为 1 的向量最多相距 2，只有方向完全相反才达到这个值。三个向量无法两两反向，所以模型要兼顾整批样本，减少局部拥挤。</p>
+<p><strong>和 <a class="text-link" href="simclr.html#training">SimCLR</a> 有什么区别？</strong>SimCLR 指定同一照片的两次增强为正样本，把配对得分和许多其他候选的得分一起比较。KoLeo 自身没有正样本配对。DINOv2 另用整图交叉熵让同一张照片的不同裁剪产生相近的输出。</p>
+
           <a href="figures/read/dinov2-eqs6.png" target="_blank" rel="noopener"><img width="300" style="--read-width: 115px" loading="lazy" src="figures/read/dinov2-eqs6.png" alt="第 4 节 · KoLeo 怎样防止样本挤在一起，放大论文原式"></a>
           <p>把一批整图特征 x 调到长度为 1。对第 i 个向量，找同一批中除它自己以外距离最近的向量。论文记这个距离为 dₙ,ᵢ，其中 n 表示批内向量数。逐个算负对数再平均。最近距离从 0.1 增至 0.5，这个样本贡献的值就从约 2.30 降至 0.69。附录第 29 页给出的做法是在每块显卡的第一张大裁剪对应的 CLS 上计算，权重取 0.1。这个距离跨照片计算，和同一张图里相邻两格的距离要分开。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=6">论文第 6 页 ↗</a>
         </div>
@@ -178,7 +185,9 @@
         </figure>
         <figure class="paper-figure">
           <a href="figures/read/dinov2-figs3.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-figs3.png" alt="论文图 10 · 两张不同的图怎样找到对应部位，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>论文图 10 · 两张不同的图怎样找到对应部位</h3><p>从车辆一组找一条连到轮子的线，另一端落在什么部位？线把两幅图中特征相似的位置连在一起。右下把绘画和真实动物放在一起，能检查外观变化后能否找到相近部位。两张照片可以属于不同物体，这些连线不足以确认同一物体的运动轨迹。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=19">论文第 19 页 ↗</a></figcaption>
+          <figcaption><h3>论文图 10 · 两张不同的图怎样找到对应部位</h3>
+          <p>假设两张自行车照片各有 256 个图块。选第一张的第 37 块前轮，把它的单位向量依次与第二张的 256 个单位向量做点积，得到 256 个余弦相似度。若前轮得 0.95，后轮得 0.89，车架得 0.52，其他位置都更低，那么最高分连向第二张的前轮。这里用假设数值演示一次搜索，论文展示的连线还经过筛选。</p><p>这些线是在训练后用特征找出来的。预训练时无需人工标出两张图的前轮。iBOT 训练用的是同一裁剪中已知的对应位置，图 10 则需要模型跨照片寻找位置。</p>
+<p>从车辆一组找一条连到轮子的线，另一端落在什么部位？线把两幅图中特征相似的位置连在一起。右下把绘画和真实动物放在一起，能检查外观变化后能否找到相近部位。两张照片可以属于不同物体，这些连线不足以确认同一物体的运动轨迹。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=19">论文第 19 页 ↗</a></figcaption>
         </figure>
         <figure id="figure-5" class="paper-figure">
           <a href="figures/read/dinov2-figs16.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-figs16.png" alt="论文图 5 · 对比同规格模型从头训练和蒸馏的结果，打开大图" loading="lazy" decoding="async"></a>

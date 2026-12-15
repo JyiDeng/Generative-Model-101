@@ -86,21 +86,28 @@
         </div>
         <div class="original-math">
           <h3>式 (2) 固定教师，学生学什么</h3>
+          <p>教师看到大半辆自行车，学生只看到前轮。两边先把 CLS 整图向量经过投影头转成分数，再把分数转成概率。假设只输出三项，教师给出 (0.8, 0.1, 0.1)，学生给出 (0.6, 0.3, 0.1)。第一项没有预先指定为自行车。模型在训练中自己学会了怎样使用这些输出位置。</p>
+<p>这一对裁剪的损失为 −0.8 ln 0.6 − 0.1 ln 0.3 − 0.1 ln 0.1 ≈ 0.759。取对数的是学生概率，教师概率决定每项占多大比重。</p>
+
           <a href="figures/read/dino-eqs64.png" target="_blank" rel="noopener"><img width="369" style="--read-width: 229px" loading="lazy" src="figures/read/dino-eqs64.png" alt="式 (2) 固定教师，学生学什么，放大论文原式"></a>
           <p>下标 t 指教师，s 指学生。min 下的 θₛ 指要调整的参数。交叉熵 H 把学生每项概率取自然对数，再乘以对应教师概率，求和后取负。教师给 (0.8, 0.2)，学生给 (0.5, 0.5)，结果约为 0.693。学生改成 (0.8, 0.2) 后结果约为 0.500。即使完全一致，交叉熵也可能大于零。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 哪些裁剪能配成一对</h3>
           <a href="figures/read/dino-eqs1.png" target="_blank" rel="noopener"><img width="433" style="--read-width: 152px" loading="lazy" src="figures/read/dino-eqs1.png" alt="式 (3) 哪些裁剪能配成一对，放大论文原式"></a>
-          <p>V 是同一张照片的全部视图。外层求和依次选两张大裁剪作教师输入 x，内层给学生选另一张 x′，条件 x′ ≠ x 排除同一视图。假设大裁剪 A、B 都能看见狗，小裁剪 C 只剩耳朵。教师看 A 时学生看 B 或 C，教师看 B 时学生看 A 或 C，一共四项。这样，耳朵提供的线索也要帮学生预测整张大裁剪的分布。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
+          <p>V 是同一张照片的全部视图。外层求和依次选两张大裁剪作教师输入 x，内层给学生选另一张 x′，条件 x′ ≠ x 排除同一视图。第一代 DINO 已经使用了大裁剪和小裁剪。假设 A 和 B 都能看到大半辆自行车，C 只剩前轮。教师看 A 时学生看 B 或 C，教师看 B 时学生看 A 或 C，一共四项。如果再增加一张只含车座的小裁剪 D，就多出 A 配 D 和 B 配 D 两项。前轮 C 与车座 D 之间没有直接比较，因为教师只读取大裁剪。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=3">论文第 3 页 ↗</a>
         </div>
         <div class="original-math">
           <h3 id="center-update">式 (4) 教师输出的中心怎样更新</h3>
+          <p><strong>学生学教师的输出，教师的参数随学生更新。</strong>先对交叉熵求梯度，优化器据此调整学生参数。随后用指数移动平均（EMA）更新教师。例如，教师某个参数原来为 10，学生更新后对应参数为 20。教师保留九成旧值，就得到 0.9 × 10 + 0.1 × 20 = 11。多重复几步，教师就综合了过去多次学生的参数。</p><p>下面的式 (4) 也用移动平均。这里更新的是教师输出分数的中心 c。它和上例中的网络参数是两个不同的量。</p>
+
           <a href="figures/read/dino-eqs2.png" target="_blank" rel="noopener"><img width="421" style="--read-width: 158px" loading="lazy" src="figures/read/dino-eqs2.png" alt="式 (4) 教师输出的中心怎样更新，放大论文原式"></a>
           <p>B 是批内样本数，i 标出第几张图。对教师还没转换成概率的分数逐维求批平均，再按系数 m 保留旧中心 c 的一部分。箭头表示用右侧结果替换左侧。若旧值是 2，批平均是 4，m 为 0.9，新值就是 2.2。中心影响教师输出，教师权重另按 θₜ ← λθₜ + (1 − λ)θₛ 更新。学生通过反向传播学习，教师保留旧参数的比例是 λ。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (5) 两边给出一样的答案就够了吗</h3>
+          <p>训练程序对交叉熵求梯度。图 7 把它拆开观察，教师熵只看教师自己给出的概率有多集中，KL 散度再看学生给出的概率与教师差多少。两者已经包含在交叉熵里，无需另外加两项。图 1 的注意力图展示 CLS 从哪些位置读取信息，也没有作为标签参与训练。</p>
+
           <a href="figures/read/dino-eqs65.png" target="_blank" rel="noopener"><img width="388" style="--read-width: 272px" loading="lazy" src="figures/read/dino-eqs65.png" alt="式 (5) 两边给出一样的答案就够了吗，放大论文原式"></a>
           <p>h 是教师分布自身的熵，表示概率分散的程度。KL 散度 D 衡量教师分布与学生分布的差别。两边总给均匀分布时，KL 为零，熵却很高。两边对每张照片都只选同一个位置时，两项都接近零。要判断模型能否区分图片，还得比较不同图片的输出。可以到<a class="text-link" href="#probability-demo">图 7 的概率实验</a>分别改变两份答案，观察这两个数。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=9">论文第 9 页 ↗</a>
         </div>
