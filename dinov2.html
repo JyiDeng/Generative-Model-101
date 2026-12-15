@@ -101,7 +101,7 @@
         <figure class="paper-figure reading-figure" id="ibot-origin">
           <a href="figures/ibot/1.webp" target="_blank" rel="noopener"><img src="figures/ibot/1.webp" alt="iBOT 论文图 3，学生的斜线格与教师保留的对应格" loading="lazy"></a>
           <figcaption><h3>原图对照 · iBOT 论文图 3</h3>
-            <p>从左侧蓝色和橙色的两张裁剪往右读。上方学生输入里的斜线小格代表遮挡标记，下方教师相同位置仍然有颜色。右侧黑色弧线把同色的图块配在一起，灰色交叉线连接不同裁剪的整图输出。DINOv2 沿用了这两种配对方式，但把整图和图块的投影头分开训练。</p>
+            <p>从左侧蓝色和橙色的两张裁剪往右读。上方学生输入里的斜线小格代表遮挡标记，下方教师相同位置仍然有颜色。</p><p>L<sub>CLS</sub> 比较学生和教师对不同裁剪的整图输出。例如，学生看蓝色裁剪，教师看橙色裁剪。</p><p>L<sub>MIM</sub> 比较同一张裁剪中同一位置的图块输出。学生预测被遮住的图块，教师看到原图块并给出目标。DINOv2 沿用了这两种配对方式，但把整图和图块的投影头分开训练。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=4">iBOT 原论文第 4 页 ↗</a>
           </figcaption>
         </figure>
