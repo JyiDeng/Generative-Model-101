@@ -2,8 +2,6 @@
 
 const grid = document.querySelector('#figures');
 const filter = document.querySelector('#filter');
-const reading = document.querySelector('#reading');
-const readingLink = document.querySelector('#reading-link');
 const columnButtons = document.querySelectorAll('[data-columns]');
 const preference = 'generative-model-101:gallery-columns';
 const viewer = document.querySelector('#viewer');
@@ -39,20 +37,22 @@ for (const button of columnButtons) {
 
 function renderGallery() {
   const query = searchable(filter.value);
-  const matches = query === 'dino' ? dinoTrack : available.filter(lesson =>
-    matchesLesson(lesson, query) || (query !== 'jepa' && (lesson.topics || []).some(([topic]) => searchable(topic).includes(query)))
-  );
-  const illustrated = matches.filter(lesson => mainFigures[lesson.page]);
-  const textLessons = matches.filter(lesson => !mainFigures[lesson.page]);
-  figures = illustrated.flatMap(({ name, page }) => mainFigures[page].map(([src, caption], index, images) => ({
-    name: page === 'perceiver' ? ['Perceiver', 'Perceiver IO'][index] : name,
-    href: (query === 'dino' ? dinoHref({ page }) : page + '.html') + '#figures', src, caption,
-    number: images.length > 1 ? `${index + 1}/${images.length}` : '',
-  })));
+  const lessons = query === 'dino' ? dinoTrack : available;
+  figures = lessons.flatMap(lesson => {
+    const { page } = lesson;
+    const images = mainFigures[page] || [];
+    return images.map(([src, caption, name, source], index) => ({
+      name, src, caption, source,
+      href: (query === 'dino' ? dinoHref({ page }) : page + '.html') + '#figures',
+      number: images.length > 1 && images.every(image => image[2] === name)
+        ? `${index + 1}/${images.length}` : '',
+    })).filter(({ name }) => query === 'dino' || matchesLesson({ ...lesson, name }, query));
+  });
 
-  document.querySelector('#summary').textContent = !matches.length ? '没有找到相关模型或课程。'
-    : figures.length ? `${illustrated.length} 节课 · ${figures.length} 张主图　点图放大，点模型名查看课程。`
-    : '匹配的课程暂无主图。';
+  const count = new Set(figures.map(f => f.name)).size;
+  document.querySelector('#summary').textContent = count
+    ? `${count} 个模型 · ${figures.length} 张图　点图放大，点模型名查看课程。`
+    : '图集中没有匹配的模型。';
   grid.innerHTML = figures.map(({ name, href, src, caption, number }, index) => `
     <div class="model-card">
       <button type="button" class="thumbnail" data-index="${index}" aria-label="放大 ${name} ${caption}">
@@ -60,23 +60,15 @@ function renderGallery() {
       </button>
       <a href="${href}">${name}${number ? `<small>${number}</small>` : ''}</a>
     </div>`).join('');
-
-  reading.hidden = !textLessons.length;
-  readingLink.hidden = !textLessons.length || !figures.length;
-  readingLink.textContent = `另有 ${textLessons.length} 节课暂无主图 ↓`;
-  reading.querySelector('.reading-list').innerHTML = textLessons.map(({ name, page, topics = [] }) => `
-    <div>
-      <a class="text-link" href="${page}.html">${name}</a>
-      ${topics.length ? `<details ${query ? 'open' : ''}>
-        <summary>本课模型与方法</summary>
-        ${topics.map(([topic, fragment]) => `<a href="${page}.html#${fragment}">${topic}</a>`).join('')}
-      </details>` : ''}
-    </div>`).join('');
 }
 
 function showFigure(index) {
   current = (index + figures.length) % figures.length;
-  const { name, href, src, caption } = figures[current];
+  const { name, href, src, caption, source } = figures[current];
+  const credit = viewer.querySelector('#source');
+  credit.hidden = !source;
+  if (source) credit.href = source;
+  else credit.removeAttribute('href');
   const link = viewer.querySelector('#viewer-name');
   link.textContent = name + ' · 查看课程 ↗';
   link.href = href;

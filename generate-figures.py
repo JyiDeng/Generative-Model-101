@@ -13,6 +13,7 @@ class MainFigures(HTMLParser):
         self.in_main = False
         self.images = []
         self.lesson = False
+        self.sources = {}
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -23,12 +24,16 @@ class MainFigures(HTMLParser):
         if self.in_main and tag == 'img':
             self.images.append([attrs['src'], attrs['alt'].removesuffix('，打开大图')])
 
+        if self.in_main and tag == 'a' and 'figure-source' in attrs.get('class', '').split():
+            self.sources[self.images[-1][0]] = attrs['href']
+
     def handle_endtag(self, tag):
         if tag == 'figure':
             self.in_main = False
 
 
 if __name__ == '__main__':
+    selection = json.loads((ROOT / 'gallery-models.json').read_text(encoding='utf-8'))
     lines = ['// 由 generate-figures.py 从课程页面生成。', 'const mainFigures = {']
     for page in sorted(ROOT.glob('*.html')):
         parser = MainFigures()
@@ -38,10 +43,23 @@ if __name__ == '__main__':
         for src, caption in parser.images:
             if not caption or not (ROOT / src).is_file():
                 raise ValueError(f"{page.name} 的主图缺少图片或说明 {src}")
-        if parser.images:
+        chosen = selection.pop(page.stem, {})
+        if chosen:
+            images = []
+            for src, caption in parser.images:
+                name = chosen.pop(Path(src).name, None)
+                if not name:
+                    continue
+                if src.lower().endswith('.svg') or '教学示意' in caption:
+                    raise ValueError(f'图集不能收录课程自绘图 {src}')
+                images.append([src, caption, name, parser.sources.get(src)])
+            if chosen:
+                raise ValueError(f'{page.name} 找不到已选主图 {chosen}')
             lines.append(f"  '{page.stem}': [")
-            for image in parser.images:
+            for image in images:
                 lines.append(f'    {json.dumps(image, ensure_ascii=False)},')
             lines.append('  ],')
+    if selection:
+        raise ValueError(f'未找到课程 {list(selection)}')
     lines.append('};')
     (ROOT / 'main-figures.js').write_text('\n'.join(lines) + '\n', encoding='utf-8')

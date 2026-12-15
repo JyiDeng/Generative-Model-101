@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#18192a">
   <title>模型主图速览 · 生成模型 101</title>
   <link rel="stylesheet" href="study.css?v=8">
-  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="gallery.css?v=9">
   <script src="curriculum.js?v=6" defer></script>
-  <script src="main-figures.js?v=8" defer></script>
-  <script src="gallery.js?v=6" defer></script>
+  <script src="main-figures.js?v=9" defer></script>
+  <script src="gallery.js?v=9" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +21,7 @@
   <main class="gallery-frame">
     <div class="gallery-tools">
       <h1>模型主图速览</h1>
-      <input type="search" id="filter" placeholder="查找模型或课程" aria-label="查找模型或课程" autocomplete="off">
+      <input type="search" id="filter" placeholder="查找模型" aria-label="查找模型" autocomplete="off">
       <div class="columns" role="group" aria-label="每行显示的列数">
         <button type="button" data-columns="4">4 列</button>
         <button type="button" data-columns="5">5 列</button>
@@ -30,13 +30,8 @@
     </div>
     <div class="gallery-info">
       <span id="summary" role="status"></span>
-      <a href="#reading" class="text-link" id="reading-link"></a>
     </div>
     <div class="gallery-grid" id="figures"></div>
-    <section id="reading" hidden>
-      <h2>暂无主图的课程</h2>
-      <div class="reading-list"></div>
-    </section>
     <noscript>请启用 JavaScript 查看模型主图。</noscript>
   </main>
   <dialog id="viewer" aria-labelledby="viewer-name">
@@ -47,7 +42,7 @@
     <a id="original" target="_blank" rel="noopener" title="在新标签页打开原图"><img alt=""></a>
     <div class="viewer-nav">
       <button type="button" id="prev" aria-label="上一张">←</button>
-      <p aria-live="polite"><span id="position"></span> <span id="caption"></span></p>
+      <p aria-live="polite"><span id="position"></span> <span id="caption"></span> <a id="source" class="text-link" target="_blank" rel="noopener" hidden>出处 ↗</a></p>
       <button type="button" id="next" aria-label="下一张">→</button>
     </div>
   </dialog>

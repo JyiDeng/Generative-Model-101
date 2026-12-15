@@ -130,6 +130,13 @@
         <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/dinov2/oxford-35.png" target="_blank" rel="noopener"><img src="figures/dinov2/oxford-35.png" alt="牛津大学讲义第 35 张 · DINOv2 怎样预测被遮住的图块，打开大图" width="1584" height="900" loading="lazy" decoding="async"></a>
+          <figcaption><h3>DINOv2 怎样预测被遮住的图块</h3>
+            <p>假设学生看不到鸟头所在的那一格。左边的照片切成小块，每块变成一组数，图中用一个小方格表示。上路的教师看完整照片，下路的学生拿到的是同一张照片，只是几个位置换成了灰色的遮挡标记。</p><p>沿灰格往右看，学生用周围的图块推测这个位置的特征。小框 h 把特征转成一组分数。教师经过蓝色方框调整分数后给出目标概率，学生也把自己的分数转成概率。右上角的 CE loss 用交叉熵比较同一位置的两组概率。只有被遮住的位置计入这项损失。整图训练另见下图。</p>
+            <a class="figure-source" href="https://www.robots.ox.ac.uk/~vedaldi/assets/teach/2026/aims-big-data-lecture-3-handout.pdf#page=9">Andrea Vedaldi、Andrew Zisserman · 牛津大学 AIMS 讲义第 35 张 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/read/dinov2.svg" target="_blank" rel="noopener"><img src="figures/read/dinov2.svg" alt="教学示意图 · DINOv2，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>教学示意图 · DINOv2 常规预训练</h3>
             <p>这张图根据论文第 4 节和官方实现绘制。原论文图 3 讲训练图片的筛选，图 5 和图 7 展示实验结果。要看原作者怎样画遮挡标记，请看<a class="text-link" href="#ibot-origin">前作 iBOT 的图 3</a>。要看照片实际少了哪一块，请切换<a class="text-link" href="#crops">房屋示例</a>。图 5 的固定教师蒸馏另有设置。</p><p>用模型时，去掉训练用的投影头。要判断照片里有没有自行车，就把整图向量交给分类器。要标出前轮的位置，就保留图块排列，让分割网络逐格读取。</p></figcaption>

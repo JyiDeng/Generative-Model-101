@@ -98,6 +98,13 @@
         <h2>架构与论文图解</h2>
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
+          <a href="figures/dinov3/oxford-36.png" target="_blank" rel="noopener"><img src="figures/dinov3/oxford-36.png" alt="牛津大学讲义第 36 张 · DINOv3 怎样保留图块之间的关系，打开大图" width="1584" height="900" loading="lazy" decoding="async"></a>
+          <figcaption><h3>DINOv3 怎样保留图块之间的关系</h3>
+            <p>在左图选两格，一格是鸟头，一格是翅膀。上路的教师和下路的学生各自读入同一张照片，每个图块对应矩阵 X 的一行。把每行向量的长度调到 1，再算 X 乘以它的转置，就得到右侧的方表。找到鸟头那一行和翅膀那一列，交点的数值表示这两块有多相似。</p><p>最右边的公式把两张表中相同位置的数相减，将差值平方后相加。即使学生和教师给鸟头的向量不同，它们也能学到相近的图块关系。图中央的 moving average 表示用学生历次参数的加权平均来更新普通教师。论文另存一份教师来计算上方的关系表，只在指定步数更新这份副本。</p>
+            <a class="figure-source" href="https://www.robots.ox.ac.uk/~vedaldi/assets/teach/2026/aims-big-data-lecture-3-handout.pdf#page=9">Andrea Vedaldi、Andrew Zisserman · 牛津大学 AIMS 讲义第 36 张 ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure reading-figure">
           <a href="figures/read/dinov3.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3.svg" alt="教学示意图 · DINOv3，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>教学示意图 · DINOv3</h3><p>这是细化阶段新增的分支。普通教师仍为原来的整图和遮挡任务提供答案。部署时只用训练好的视觉编码器，从新图直接取整图向量和图块网格。</p></figcaption>
         </figure>
