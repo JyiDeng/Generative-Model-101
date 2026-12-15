@@ -39,8 +39,8 @@ for (const button of columnButtons) {
 
 function renderGallery() {
   const query = searchable(filter.value);
-  const matches = available.filter(({ name, topics = [] }) =>
-    searchable(name).includes(query) || topics.some(([topic]) => searchable(topic).includes(query))
+  const matches = available.filter(lesson =>
+    matchesLesson(lesson, query) || (query !== 'jepa' && (lesson.topics || []).some(([topic]) => searchable(topic).includes(query)))
   );
   const illustrated = matches.filter(lesson => mainFigures[lesson.page]);
   const textLessons = matches.filter(lesson => !mainFigures[lesson.page]);

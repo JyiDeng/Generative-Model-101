@@ -3,6 +3,12 @@ const mainFigures = {
   'a-jepa': [
     ["figures/a-jepa/1.webp", "论文图 1 · 同一段录音怎样提供答案"],
   ],
+  'ad-e2e-jepa': [
+    ["figures/ad-e2e-jepa/1.webp", "论文图 2 · 训练、轨迹比较与模仿学习"],
+  ],
+  'adajepa': [
+    ["figures/adajepa/1.webp", "论文图 1 · 哪里多了一次学习"],
+  ],
   'ae': [
     ["figures/ae/1.webp", "从分层训练到一张脸的重建"],
   ],
@@ -13,6 +19,9 @@ const mainFigures = {
   'byol': [
     ["figures/byol/2.webp", "从同一张原图得到一份预测和一份答案"],
   ],
+  'causal-jepa': [
+    ["figures/causal-jepa/1.webp", "论文图 2 · 沿一行看一个物体"],
+  ],
   'clip': [
     ["figures/clip/1.webp", "原论文图 1 · 图文怎样配对与分类"],
     ["figures/clip/2.webp", "原论文图 4 · 类别名写成一句话有什么变化"],
@@ -20,6 +29,9 @@ const mainFigures = {
   'cotracker': [
     ["figures/cotracker/1.webp", "原论文图 3 · 窗口之间怎样传递估计"],
     ["figures/cotracker/2.webp", "原论文图 2 · 联合跟踪能否保住背景点"],
+  ],
+  'crys-jepa': [
+    ["figures/crys-jepa/1.webp", "论文图 2 · 从通用预测到晶体视图"],
   ],
   'depth-anything': [
     ["figures/depth-anything/1.webp", "原论文图 2 · 深度标签怎样传给更多照片"],
@@ -45,11 +57,20 @@ const mainFigures = {
     ["figures/dreamerv3/1.webp", "原论文图 3 · 用真实经历学模型，再用模拟练动作"],
     ["figures/dreamerv3/2.webp", "原论文图 4 · 模拟向前走很多步时的画面"],
   ],
+  'eb-jepa': [
+    ["figures/eb-jepa/1.webp", "论文图 1 · 从图片实验读到规划实验"],
+  ],
   'got-jepa': [
     ["figures/got-jepa/1.webp", "论文图 2 · 从受干扰的帧到目标框"],
   ],
   'h-jepa': [
     ["figures/h-jepa/1.webp", "论文图 2 · 跳过一个状态时，动作去了哪里"],
+  ],
+  'hp-jepa': [
+    ["figures/hp-jepa/1.webp", "论文图 2 · 不同尺度在哪里汇合"],
+  ],
+  'hwm': [
+    ["figures/hwm/1.webp", "论文图 2 · 哪条箭头把任务交给下层"],
   ],
   'i-jepa': [
     ["figures/i-jepa/1.webp", "原论文图 3 · 目标特征从哪一路来"],
@@ -59,8 +80,26 @@ const mainFigures = {
     ["figures/ibot/1.webp", "原论文图 3 · 整图和图块各有一个训练目标"],
     ["figures/ibot/2.webp", "原论文图 4 · 模型会把哪些局部图案放在一起"],
   ],
+  'jepa-counterfactual': [
+    ["figures/jepa-counterfactual/1.webp", "论文图 1 · 菱形为什么只有一个"],
+  ],
   'jepa-ema': [
     ["figures/jepa-ema/1.webp", "论文图 4 · 一张照片怎样变成四道题"],
+  ],
+  'jepa-inverse': [
+    ["figures/jepa-inverse/1.webp", "论文图 1 · 上方的长线跨过了什么"],
+  ],
+  'jepa-maps': [
+    ["figures/jepa-maps/1.webp", "论文图 2 · 哪一组数需要慢慢变化"],
+  ],
+  'jepa-path': [
+    ["figures/jepa-path/1.webp", "论文图 1 · 预测和决策怎样配合"],
+  ],
+  'jepa-physics': [
+    ["figures/jepa-physics/1.webp", "论文图 1 · 沿时间找出两段视频分开的时刻"],
+  ],
+  'jepa-theory': [
+    ["figures/jepa-theory/1.webp", "论文图 2 · 从隐藏状态到表示"],
   ],
   'jepa-wm': [
     ["figures/jepa-wm/1.webp", "原论文图 1 · 怎么训练预测器，怎么拿它来找动作"],
@@ -72,8 +111,28 @@ const mainFigures = {
   'la-jepa': [
     ["figures/la-jepa/1.webp", "论文图 2 · 世界模型和动作模型怎样共同训练"],
   ],
+  'latent-planning': [
+    ["figures/latent-planning/1.webp", "论文图 3 · 训练和规划分别比较什么"],
+  ],
+  'lehami': [
+    ["figures/lehami/1.webp", "论文图 1 · 看蓝色轨迹绕了几圈"],
+  ],
   'lejepa': [
     ["figures/lejepa/1.webp", "论文图 2 · 把一批向量投到不同方向"],
+  ],
+  'levjepa': [
+    ["figures/levjepa/1.webp", "论文图 1 · 灰色格子在哪里消失"],
+  ],
+  'lewm': [
+    ["figures/lewm/1.webp", "论文图 1 · 从两帧画面追踪两项损失"],
+    ["figures/lewm/4.webp", "论文图 4 · 怎样找到让物块到位的动作"],
+    ["figures/lewm/6.webp", "论文图 6 · 换一个任务，模型排名会变吗"],
+  ],
+  'llm-jepa': [
+    ["figures/llm-jepa/1.webp", "论文图 2 · 自然语言和代码怎样配对"],
+  ],
+  'lpwm': [
+    ["figures/lpwm/1.webp", "论文图 1 · 从左图的黄色方块读起"],
   ],
   'mae': [
     ["figures/mae/1.webp", "原论文图 1 · 哪一段先看到遮挡标记"],
@@ -85,6 +144,9 @@ const mainFigures = {
   'moco': [
     ["figures/moco/1.webp", "一份查询怎样和一队候选比较"],
   ],
+  'music-jepa': [
+    ["figures/music-jepa/1.webp", "论文图 1 · 从频谱和琴键两头读图"],
+  ],
   'muzero': [
     ["figures/muzero/1.webp", "原论文图 1 · 搜索、行动和训练各做什么"],
     ["figures/muzero/2.webp", "原论文图 2 · 不同游戏的学习过程"],
@@ -92,6 +154,9 @@ const mainFigures = {
   'perceiver': [
     ["figures/perceiver/1.webp", "Perceiver 图 1 · 短数组怎样反复读取长输入"],
     ["figures/perceiver/2.webp", "Perceiver IO 图 2 · 写好查询再读出答案"],
+  ],
+  'platonic-jepa': [
+    ["figures/platonic-jepa/1.webp", "论文图 3 · 八条描述之间的连线"],
   ],
   'point-jepa': [
     ["figures/point-jepa/1.webp", "论文图 2 · 点怎样成为可以预测的小块"],
@@ -102,6 +167,9 @@ const mainFigures = {
   ],
   'resnet': [
     ["figures/resnet/2.webp", "一个残差块怎样处理输入"],
+  ],
+  's-jepa': [
+    ["figures/s-jepa/1.webp", "论文图 1 · 沿颜色找到两种答案来源"],
   ],
   'sam': [
     ["figures/sam/1.webp", "原论文图 4 · 图片和提示怎样合成一个掩码"],
@@ -125,6 +193,9 @@ const mainFigures = {
   'slot-attention': [
     ["figures/slot-attention/1.webp", "原论文图 1 · 槽位怎样收集图上的信息"],
     ["figures/slot-attention/2.webp", "原论文图 3 · 查看各个槽位画成什么"],
+  ],
+  'slow-jepa': [
+    ["figures/slow-jepa/1.webp", "论文图 2 · 图中哪些内容随时间移动"],
   ],
   'stable-diffusion': [
     ["figures/stable-diffusion/1.webp", "潜空间扩散论文图 3 · 图像与文字在哪里相遇"],
@@ -154,6 +225,9 @@ const mainFigures = {
   ],
   'vae': [
     ["figures/vae/1.webp", "看到原图再推测编码，和从编码开始生成"],
+  ],
+  'value-jepa': [
+    ["figures/value-jepa/1.webp", "论文图 1 · 红线在哪穿过了墙"],
   ],
   'vgg': [
     ["figures/vgg/table-1.webp", "VGG 论文表 1，A 到 E 各版本的网络结构"],

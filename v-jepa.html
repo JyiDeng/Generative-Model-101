@@ -12,15 +12,16 @@
 <body data-model="v-jepa">
   <header class="topbar">
     <div class="frame topbar-inner">
-      <a class="back" href="index.html#day-60">← 返回 JEPA 目录</a>
+      <a class="back" href="index.html#day-63">← 返回 JEPA 目录</a>
       <span class="topbar-title">生成模型 101</span>
     </div>
   </header>
   <main class="frame">
     <header class="hero lesson-hero">
-      <span class="eyebrow">第 60 课 · JEPA 专题 6 / 17</span>
+      <span class="eyebrow">第 63 课 · JEPA 专题 9 / 41</span>
       <h1>V-JEPA</h1>
       <p class="paper-title">2024 年首次公开 · Revisiting Feature Prediction for Learning Visual Representations from Video</p>
+      <p class="paper-title">本课依据 Yann LeCun 署名的论文或讲义。</p>
       <p class="lesson-intro">遮住一段视频里伸向杯子的手，看其余部分能否猜出被遮区域的特征。V-JEPA 这道题的答案来自另一个读视频的网络。</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
@@ -32,6 +33,7 @@
       <a href="#training">训练目标和公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#uses">后来怎么用</a>
+      <a href="#further">关联论文</a>
     </nav>
     <div class="lesson-body">
       <section class="panel" id="task">
@@ -107,6 +109,11 @@
           <li><strong>2024 年 · V-JEPA 的动作读出</strong>。固定编码器后，训练输出层从视频特征判断动作类别。 <a class="figure-source" href="https://arxiv.org/abs/2404.08471">来源 ↗</a></li>
           <li><strong>2025 年 · V-JEPA 2</strong>。在更多图片和视频上扩大训练，再用部分模型研究如何接入机器人数据。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a></li>
         </ul>
+      </section>
+      <section class="panel" id="further">
+        <h2>关联论文</h2>
+        <h3 id="reading-1"><a class="text-link" href="https://arxiv.org/abs/2412.10925">VJ-VCR ↗</a></h3>
+        <p>这项工作用方差和协方差约束视频表示，并研究未来有多种可能时如何引入隐藏变量。可以对照同一段遮挡视频，比较固定预测和多种可能的后续。</p>
       </section>
       <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
         <div>

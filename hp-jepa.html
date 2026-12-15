@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>HP-JEPA 与多尺度图结构 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="hp-jepa">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-89">← 返回 JEPA 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 89 课 · JEPA 专题 35 / 41</span>
+      <h1>HP-JEPA 与多尺度图结构</h1>
+      <p class="paper-title"><a href="https://arxiv.org/abs/2608.00491">2026 年 · HP-JEPA 与多尺度图结构 原论文 ↗</a></p>
+      <p class="paper-title">本课依据 Yann LeCun 署名的论文或讲义。</p>
+      <p class="lesson-intro">一张关系图既有小组又有大社区，模型怎样同时学习两种联系？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">怎样检验效果</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>把社交网络中的人画成点，把联系画成边。HP-JEPA 在多种划分尺度上分别做特征预测。社交网络是教学例子，原图使用蛋白质关系图。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>只按小组切图可能看不出社区间的联系。只按大社区切图又可能看不到局部的小团体。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>同一张图提供不同尺度的区域。</li><li>每个尺度分别选择上下文区域和目标区域。</li></ul>
+        <h3>输出与用途</h3><ul><li>预测器估计指定区域的目标表示。</li><li>下游模型汇集多种尺度的信息做整图分类。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>每种尺度独立划分原图，再给每个区域提取特征。学生读取上下文，预测器利用目标的结构位置作答。移动平均教师读取目标内容，提供训练答案。补齐长度用的空位不参与计算。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">有效比例 = 实际区域数 ÷ 预留位置数</p><p>为一张图预留 8 个位置，实际只有 6 个区域，有效比例为 75%。剩下两格要屏蔽。训练在有效目标上逐项比较预测和教师特征。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/hp-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/hp-jepa/1.webp" alt="论文图 2 · 不同尺度在哪里汇合，打开大图" width="2052" height="1180" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 2 · 不同尺度在哪里汇合</h3>
+            <p>左侧从同一张图得到多套划分，中间在各自尺度内完成预测，右侧展示怎样将各尺度的表示汇总后用于下游任务。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2608.00491#page=5">原论文第 5 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>怎样检验效果</h2>
+        <p>用相同训练数据分别训练单尺度和多尺度版本，保持读出器相同。按图的大小分开看结果，可以检查改进是否集中在大图。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="1" data-explanation="图描述对象之间的关系。">
+            <legend>1. 节点和边分别表示什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>两类像素</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>对象和联系</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="各尺度观察同一结构。">
+            <legend>2. 不同尺度的划分来自哪里？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>同一张原图</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>互不相关的图</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="六除以八。">
+            <legend>3. 八个位置中六个有效，占多少？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>25%</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>75%</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="空位没有目标内容。">
+            <legend>4. 补齐的空位怎样处理？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>屏蔽</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>作为真实区域</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="位置用于指定预测对象。">
+            <legend>5. 预测器如何知道目标区域？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>结构位置提示</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>类别答案</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="music-jepa.html">← 上一课 Music-JEPA</a>
+      <a class="text-link" href="crys-jepa.html">下一课 Crys-JEPA 与晶体筛选 →</a>
+    </footer>
+  </main>
+</body>
+</html>

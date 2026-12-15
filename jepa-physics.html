@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>V-JEPA 与直觉物理 · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="jepa-physics">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-68">← 返回 JEPA 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 68 课 · JEPA 专题 14 / 41</span>
+      <h1>V-JEPA 与直觉物理</h1>
+      <p class="paper-title"><a href="https://arxiv.org/abs/2502.11831">2025 年 · V-JEPA 与直觉物理 原论文 ↗</a></p>
+      <p class="paper-title">本课依据 Yann LeCun 署名的论文或讲义。</p>
+      <p class="lesson-intro">物体经过挡板后突然消失，模型会给这段视频多大的预测差距？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">怎样检验效果</a>
+      <a href="#further">关联论文</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>让球滚入挡板后面。第一段视频中球从另一端出现，第二段里球凭空消失。研究者用同一模型为两段视频计算预测与实际观察之间的差距。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>动作分类只能说明模型能辨认动作。用开头相近、结果不同的成对视频，可以检查它是否对某些违反物理常识的事件更意外。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>预测器看到过去的画面。</li><li>另一条路线读取实际后续视频，产生目标特征。</li></ul>
+        <h3>输出与用途</h3><ul><li>比较两组特征得到意外程度分数。</li><li>实验按分数判断哪段视频更出乎预期。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>在相同的预测起点让模型估计后续特征，实际后续只用于评分。分别计算正常事件和异常事件的分数。还要检查遮挡位置和视频剪辑是否泄露了类别。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">相对分数 = 异常视频分数 − 正常视频分数</p><p>用教学差值演示成对比较。假设异常视频得 0.8，正常视频得 0.3，差为 0.5。正值表示这一次模型对异常结果更意外。不同数据集的汇总方式可不同。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/jepa-physics/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-physics/1.webp" alt="论文图 1 · 沿时间找出两段视频分开的时刻，打开大图" width="1920" height="1080" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 1 · 沿时间找出两段视频分开的时刻</h3>
+            <p>左上按数据集比较方法，左下展示从视频得到特征差距的过程。右上两行是成对画面，右下曲线显示相对分数怎样随时间变化。先对照开始出现差别的帧，再找曲线变化。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2502.11831#page=2">原论文第 2 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>怎样检验效果</h2>
+        <p>论文用多个视频数据集评估这类判断。即使模型经常选对，也还不能据此断定它能写出受力方程，或能给出准确的碰撞轨迹。</p>
+      </section>
+      <section class="panel" id="further">
+        <h2>关联论文</h2>
+        <h3 id="reading-1"><a class="text-link" href="https://arxiv.org/abs/2603.13227">时空物理系统的参数估计 ↗</a></h3>
+        <p>这项研究把问题换成从一段运动中估计物理参数。即使两个模型都能预测下一帧，读出同一个模拟参数的精度也可能不同。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="要避免提前看到待测结果。">
+            <legend>1. 哪部分交给预测器？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>过去画面</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>真实未来答案</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="1" data-explanation="评分需要真实后续作参照。">
+            <legend>2. 实际后续用于什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>直接选择候选动作</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>计算目标特征</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="0" data-explanation="这里比较两段视频的差值。">
+            <legend>3. 0.8 减去 0.3 是多少？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>0.5</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>1.1</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="1" data-explanation="模型可能利用剪辑线索做选择。">
+            <legend>4. 剪辑痕迹为何值得检查？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>会改变重力</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>可能泄露类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="轨迹预测需要单独验证。">
+            <legend>5. 选对异常视频能否直接说明会计算轨迹？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>不能</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>能</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="levjepa.html">← 上一课 LeVJEPA</a>
+      <a class="text-link" href="lewm.html">下一课 LeWorldModel（LeWM） →</a>
+    </footer>
+  </main>
+</body>
+</html>

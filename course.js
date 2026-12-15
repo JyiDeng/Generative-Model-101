@@ -28,6 +28,9 @@ function renderCourse() {
     <section class="plan-group" id="chapter-${i+1}">
       <h3>${i<5 ? '主线' : '选读'} · ${section.label}　${section.title}</h3>
       <p class="guide">${section.description}</p>
+      ${section.label === 'JEPA' ? `<nav class="track-units" aria-label="JEPA 单元">
+        ${track.filter(item => item.unit).map(item => `<a class="text-link" href="#day-${item.day}">${item.unit}</a>`).join('')}
+      </nav>` : ''}
       <ol class="plan-list" start="${section.lessons[0].day}">
         ${section.lessons.map(lesson => {
           const done = completed.has(lesson);
@@ -35,7 +38,7 @@ function renderCourse() {
             <span class="plan-day">第 ${lesson.day} 课</span>
             <div class="plan-detail">
               ${lesson.unit ? `<div class="unit">${lesson.unit}</div>` : ''}
-              <strong>${lesson.name}</strong>${lesson.year ? ` <span>${lesson.year}</span>` : ''}
+              <strong>${lesson.name}</strong>${lesson.lecun === undefined ? '' : ` <span class="credit">${lesson.lecun ? 'LeCun 署名研究' : '其他团队'}</span>`}${lesson.year ? ` <span>${lesson.year}</span>` : ''}
               <p>${lesson.focus}</p>
               <div class="plan-papers">
                 ${lesson.sources.map(([label, url]) => `<a class="text-link" href="${url}" aria-label="${label} · ${lesson.name}">${label} ↗</a>`).join('')}
@@ -55,8 +58,8 @@ function renderCourse() {
     </section>`).join('');
 }
 
-const modelIndex = available.flatMap(({ name, page, day, topics = [] }) => [
-  { name, href: `${page}.html`, day },
+const modelIndex = available.flatMap(({ name, page, day, topics = [], lecun }) => [
+  { name, href: `${page}.html`, day, lecun },
   ...topics.map(([topic, fragment]) => ({ name: topic, href: `${page}.html#${fragment}`, day })),
 ]);
 modelIndex.push({ name: '潜空间扩散 Latent Diffusion LDM', href: 'stable-diffusion.html', day: lessons.find(lesson => lesson.page === 'stable-diffusion').day });
@@ -67,7 +70,7 @@ const modelStatus = document.querySelector('#model-search-status');
 
 function renderModelSearch() {
   const query = searchable(modelSearch.value);
-  const found = query ? modelIndex.filter(model => searchable(model.name).includes(query)) : [];
+  const found = query ? modelIndex.filter(model => matchesLesson(model, query)) : [];
   modelResults.innerHTML = found.map(({ name, href, day }) =>
     `<li><a class="text-link" href="${href}">${name}</a> <span>第 ${day} 课</span></li>`
   ).join('');
