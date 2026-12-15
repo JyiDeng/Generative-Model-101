@@ -1,0 +1,26 @@
+#crops, #figure-5, #figure-7 { scroll-margin-top: 12px; }
+.crop-set { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 12px 0; max-width: 760px; }
+.crop-set figure { text-align: center; font-size: 14px; color: var(--muted); }
+.crop-set svg { display: block; width: 100%; margin-bottom: 6px; border-radius: 8px; }
+.mask-demo { max-width: 640px; margin: 14px 0; padding: 14px; border-radius: 14px; background: var(--lilac); }
+.mask-demo .crop-set { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 0; }
+.mask-demo label { font-weight: 650; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; }
+.mask-demo input { accent-color: var(--purple); width: 18px; height: 18px; }
+.mask-demo:has(input:not(:checked)) .mask-block { display: none; }
+#figure-5 figcaption, #figure-7 figcaption { color: var(--ink); }
+#figure-5 h4 { margin: 18px 0 6px; font-size: 16px; }
+.comparison { font-size: 15px; width: 100%; max-width: 740px; font-variant-numeric: tabular-nums; border-spacing: 0; background: white; margin: 12px 0; }
+.comparison th,.comparison td { text-align: right; padding: 7px; border-bottom: 1px solid var(--line); }
+.comparison th:first-child { text-align: left; }
+.comparison .scratch { color: #125999; }
+.comparison .distill { color: #9b4400; }
+.comparison .teacher { color: #ac1b38; }
+.comparison caption { text-align: left; font-weight: 650; padding-bottom: 6px; }
+#figure-5 summary { font-weight: 700; color: var(--purple); cursor: pointer; padding: 8px 0; }
+@media(max-width:560px) {
+  .comparison { font-size: 13px; }
+  .comparison th,.comparison td { padding: 6px 2px; }
+  .crop-set { gap: 6px; }
+  .crop-set figure { font-size: 12px; }
+  .mask-demo { padding: 8px; }
+}

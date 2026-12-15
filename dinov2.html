@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#18192a">
   <title>DINOv2 · 生成模型 101</title>
   <link rel="stylesheet" href="study.css?v=8">
+  <link rel="stylesheet" href="dinov2-guide.css">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=6" defer></script>
@@ -31,8 +32,11 @@
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
+      <a href="#crops">看裁剪与遮挡</a>
       <a href="#training">训练目标和公式</a>
       <a href="#figures">架构与论文图解</a>
+      <a href="#figure-5">图 5 读数</a>
+      <a href="#figure-7">图 7 分割</a>
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
@@ -48,7 +52,7 @@
         <h2>输入与输出</h2>
         <h3>输入</h3>
         <ul>
-          <li><strong>训练时</strong>，给筛选过的图片，做同图多种裁剪，并在学生输入中遮一些位置。</li>
+          <li><strong>训练时</strong>，给筛选过的图片，做同图多种裁剪，并在常规预训练中遮住学生部分大裁剪里的图块。</li>
           <li><strong>使用时</strong>，输入新图。下游任务可以固定读图网络，只训练一个简单的输出部分。</li>
         </ul>
         <h3>输出</h3>
@@ -69,12 +73,42 @@
         <h2>它怎么做</h2>
         <ol>
           <li>用已有的读图网络得到图像相似度，然后针对参考图片在大库找相近候选，同时处理重复。</li>
-          <li>让教师看未遮的图，学生看裁剪或带遮挡的图。整图匹配比较不同裁剪，遮挡损失比较对应图块。</li>
+          <li>常规预训练时，教师和学生都看裁剪后的图。教师能看到两张大裁剪中的全部图块，学生还看小裁剪。学生收到的部分大裁剪会被遮住一些格子。整图匹配比较不同裁剪，遮挡损失比较对应图块。</li>
           <li>训练完成后可以固定整个视觉编码器。给需要的整图或图块特征接一个任务输出。</li>
         </ol>
       </section>
+      <section class="panel" id="crops">
+        <h2>大裁剪保留了多少？遮挡又藏起了哪里？</h2>
+        <p>先看同一张房屋照片。黄框和青框都从原图里取一块，框外的内容直接舍去。黄框保留屋顶、墙面和草地，青框主要留下烟囱附近。这里用论文图 7 的输入照片演示，框与网格由本课添加。</p>
+        <div class="crop-set">
+          <figure><svg role="img" aria-label="原图上的两个取景框" viewBox="58 86 222 167"><image href="figures/read/dinov2-figs2.png" width="1425" height="852"/><rect x="65" y="90" width="160" height="160" fill="none" stroke="#ffda40" stroke-width="3"/><rect x="145" y="90" width="70" height="70" fill="none" stroke="#00eddf" stroke-width="3"/></svg><figcaption>原图上的两个取景框</figcaption></figure>
+          <figure><svg role="img" aria-label="大裁剪 A · 黄框" viewBox="65 90 160 160"><image href="figures/read/dinov2-figs2.png" width="1425" height="852"/></svg><figcaption>大裁剪 A · 黄框</figcaption></figure>
+          <figure><svg role="img" aria-label="小裁剪 C · 青框" viewBox="145 90 70 70"><image href="figures/read/dinov2-figs2.png" width="1425" height="852"/></svg><figcaption>小裁剪 C · 青框</figcaption></figure>
+        </div>
+        <p>为了便于比较，上面把两张裁剪显示成相近大小。大和小描述的是取景范围。以官方 ViT-g/14 配置为例，大裁剪随机选取原图面积的 32% 到 100%，再缩放到 224 × 224。小裁剪取 5% 到 32%，缩放到 98 × 98。每张照片抽两张大裁剪和八张小裁剪。另一张大裁剪 B 可以取景偏右，多保留一些树。实际采样时，各个框可以重叠。</p>
+        <h3>同一张大裁剪 A，教师和学生看到了什么？</h3>
+        <div class="mask-demo">
+          <label><input type="checkbox" checked>遮住学生看到的 30 个图块</label>
+          <div class="crop-set">
+            <figure><svg role="img" aria-label="教师 · 可见全部 256 格" viewBox="65 90 160 160"><image href="figures/read/dinov2-figs2.png" width="1425" height="852"/><path d="M75 90v160 M65 100h160 M85 90v160 M65 110h160 M95 90v160 M65 120h160 M105 90v160 M65 130h160 M115 90v160 M65 140h160 M125 90v160 M65 150h160 M135 90v160 M65 160h160 M145 90v160 M65 170h160 M155 90v160 M65 180h160 M165 90v160 M65 190h160 M175 90v160 M65 200h160 M185 90v160 M65 210h160 M195 90v160 M65 220h160 M205 90v160 M65 230h160 M215 90v160 M65 240h160" stroke="white" stroke-opacity=".48" stroke-width=".6"/><rect x="125" y="100" width="50" height="60" stroke="#ffdb43" stroke-width="2" fill="none"/></svg><figcaption>教师 · 可见全部 256 格</figcaption></figure>
+            <figure><svg role="img" aria-label="学生 · 观察黄框内的变化" viewBox="65 90 160 160"><image href="figures/read/dinov2-figs2.png" width="1425" height="852"/><rect class="mask-block" x="125" y="100" width="50" height="60" fill="#49317e"/><path d="M75 90v160 M65 100h160 M85 90v160 M65 110h160 M95 90v160 M65 120h160 M105 90v160 M65 130h160 M115 90v160 M65 140h160 M125 90v160 M65 150h160 M135 90v160 M65 160h160 M145 90v160 M65 170h160 M155 90v160 M65 180h160 M165 90v160 M65 190h160 M175 90v160 M65 200h160 M185 90v160 M65 210h160 M195 90v160 M65 220h160 M205 90v160 M65 230h160 M215 90v160 M65 240h160" stroke="white" stroke-opacity=".48" stroke-width=".6"/><rect x="125" y="100" width="50" height="60" stroke="#ffdb43" stroke-width="2" fill="none"/></svg><figcaption>学生 · 观察黄框内的变化</figcaption></figure>
+          </div>
+        </div>
+        <p>取消勾选，学生一侧的烟囱和屋顶就会重新出现。两张图始终用同一个取景框。每格对应缩放后的 14 × 14 像素，整张有 16 × 16 格。这里选了 5 列、6 行作示例。紫色只标出哪些位置被遮住，代码在图块转成向量之后，用同一个可学习的占位向量替换这 30 个位置的内容，再加上位置信息。</p>
+        <p><strong>图块任务看同一格。</strong>学生能利用屋顶旁边的线索预测黄框内每一格的分布，教师用看得见的对应格给出答案。这里比较的是两排概率，不要求学生画回烟囱。</p>
+        <p><strong>整图任务换一个取景框。</strong>例如教师看 A，学生看 B 或小裁剪 C。它们各用一个汇总全图信息的 CLS 向量产生分布，再比较两份分布。小裁剪只进入学生这一路，不参加上面的遮挡练习。</p>
+        <figure class="paper-figure reading-figure" id="ibot-origin">
+          <a href="figures/ibot/1.webp" target="_blank" rel="noopener"><img src="figures/ibot/1.webp" alt="iBOT 论文图 3，学生的斜线格与教师保留的对应格" loading="lazy"></a>
+          <figcaption><h3>原图对照 · iBOT 论文图 3</h3>
+            <p>从左侧蓝色和橙色的两张裁剪往右读。上方学生输入里的斜线小格代表遮挡标记，下方教师相同位置仍然有颜色。右侧黑色弧线把同色的图块配在一起，灰色交叉线连接不同裁剪的整图输出。DINOv2 沿用了这两种配对方式，但把整图和图块的投影头分开训练。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=4">iBOT 原论文第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+        <p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">DINOv2 第 4 节 ↗</a>　<a class="figure-source" href="https://github.com/facebookresearch/dinov2/blob/main/dinov2/configs/ssl_default_config.yaml#L112-L121">裁剪范围和数量 ↗</a>　<a class="figure-source" href="https://github.com/facebookresearch/dinov2/blob/main/dinov2/configs/train/vitg14.yaml">ViT-g/14 尺寸设置 ↗</a>　<a class="figure-source" href="https://github.com/facebookresearch/dinov2/blob/main/dinov2/train/ssl_meta_arch.py#L156-L237">师生分别读哪些图 ↗</a>　<a class="figure-source" href="https://github.com/facebookresearch/dinov2/blob/main/dinov2/models/vision_transformer.py#L216-L223">怎样替换图块向量 ↗</a></p>
+      </section>
       <section class="panel" id="training">
         <h2>训练目标与公式</h2>
+        <p>下面三项用于常规自监督预训练。这里的教师由学生参数的移动平均得到。<a class="text-link" href="#figure-5">图 5 第三行</a>研究的是另一种做法，用已训练好的大模型当固定教师，并取消输入遮挡。</p>
         <div class="original-math">
           <h3>第 4 节 · DINO 怎样比较整图</h3>
           <a href="figures/read/dinov2-eqs4.png" target="_blank" rel="noopener"><img width="316" style="--read-width: 160px" loading="lazy" src="figures/read/dinov2-eqs4.png" alt="第 4 节 · DINO 怎样比较整图，放大论文原式"></a>
@@ -96,7 +130,8 @@
         <p class="figure-instruction">点击图片可以放大。</p>
         <figure class="paper-figure main-figure">
           <a href="figures/read/dinov2.svg" target="_blank" rel="noopener"><img src="figures/read/dinov2.svg" alt="教学示意图 · DINOv2，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>教学示意图 · DINOv2</h3><p>用模型时，去掉训练用的投影头。要判断照片里有没有自行车，就把整图向量交给分类器。要标出前轮的位置，就保留图块排列，让分割网络逐格读取。</p></figcaption>
+          <figcaption><h3>教学示意图 · DINOv2 常规预训练</h3>
+            <p>这张图根据论文第 4 节和官方实现绘制。原论文图 3 讲训练图片的筛选，图 5 和图 7 展示实验结果。要看原作者怎样画遮挡标记，请看<a class="text-link" href="#ibot-origin">前作 iBOT 的图 3</a>。要看照片实际少了哪一块，请切换<a class="text-link" href="#crops">房屋示例</a>。图 5 的固定教师蒸馏另有设置。</p><p>用模型时，去掉训练用的投影头。要判断照片里有没有自行车，就把整图向量交给分类器。要标出前轮的位置，就保留图块排列，让分割网络逐格读取。</p></figcaption>
         </figure>
         <figure class="paper-figure reading-figure">
           <a href="figures/dinov2/1.webp" target="_blank" rel="noopener"><img src="figures/dinov2/1.webp" alt="原论文图 3 · 从大图库找合适的训练图，打开大图" width="1322" height="421" decoding="async"></a>
@@ -120,17 +155,49 @@
             <a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=2">原论文 PDF 第 2 页 ↗</a>
           </figcaption>
         </figure>
-        <figure class="paper-figure">
+        <figure id="figure-7" class="paper-figure">
           <a href="figures/read/dinov2-figs2.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-figs2.png" alt="论文图 7 · 同一份局部特征怎样画出两种图，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>论文图 7 · 同一份局部特征怎样画出两种图</h3><p>左右各有一组三列。每组先看 Input，再看 OpenCLIP-G 和 DINOv2-g。顶行 ADE20K 用不同颜色表示不同类别，沿屋顶边缘观察分区是否连贯。下面几行是深度预测，比较桌面和远墙的颜色。两类颜色的含义不同。两项任务都在固定的图块特征上另训了线性读出层，颜色来自读出层。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=17">论文第 17 页 ↗</a></figcaption>
+          <figcaption><h3>论文图 7 · 彩色区域是分割结果，训练时的遮挡在哪里？</h3>
+            <p><strong>图 7 没有展示训练遮挡。</strong>这张图在测试已经学好的特征。左半组是房子，右半组是卧室。每组三列从左到右分别是输入照片、用 OpenCLIP-G 特征得到的预测、用 DINOv2-g 特征得到的预测。黑底小框写的是类别名称。</p>
+            <p>先盯住房子左侧的屋顶。第二列在房屋上划出了多片不同颜色的区域，第三列把大部分墙面和屋顶连成了标为 building 的区域。青色标为 sky，绿色标为 grass。再看卧室，床对应 bed。颜色沿物体轮廓变化，每个像素的类别由接在固定编码器后面的分类层预测。图中没有人工标准答案列，具体准确程度要看分割评估。</p>
+            <p>第一行用 ADE20K 测物体分割。后面三行分别用 NYUd、SUN RGB-D 和 KITTI 测深度。例如第二行左侧，近处地板偏亮，远处书架较暗。这里颜色表示估计的远近，不能沿用第一行的类别含义。</p>
+            <p>想看同一张照片在训练中被遮住会怎样，可以回到<a class="text-link" href="#crops">房屋示例</a>，切换学生输入的紫色方格。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=17">论文第 17 页 ↗</a></figcaption>
         </figure>
         <figure class="paper-figure">
           <a href="figures/read/dinov2-figs3.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-figs3.png" alt="论文图 10 · 两张不同的图怎样找到对应部位，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>论文图 10 · 两张不同的图怎样找到对应部位</h3><p>从车辆一组找一条连到轮子的线，另一端落在什么部位？线把两幅图中特征相似的位置连在一起。右下把绘画和真实动物放在一起，能检查外观变化后能否找到相近部位。两张照片可以属于不同物体，这些连线不足以确认同一物体的运动轨迹。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=19">论文第 19 页 ↗</a></figcaption>
         </figure>
-        <figure class="paper-figure">
-          <a href="figures/read/dinov2-figs16.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-figs16.png" alt="论文图 5 · 学生单独训练和向教师学习有什么区别，打开大图" loading="lazy" decoding="async"></a>
-          <figcaption><h3>论文图 5 · 学生单独训练和向教师学习有什么区别</h3><p>左图每条半径代表一项任务，沿同一条半径比较不同颜色。右表上半列出从头训练的模型，下半列出蒸馏结果。固定 ViT-L/14 这一行规格，再比较各列。分类和分割看分数升高，深度列看误差减小。比较不同大小的两行时，模型容量也变了。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=10">论文第 10 页 ↗</a></figcaption>
+        <figure id="figure-5" class="paper-figure">
+          <a href="figures/read/dinov2-figs16.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-figs16.png" alt="论文图 5 · 对比同规格模型从头训练和蒸馏的结果，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 5 · 同样的 ViT-L/14，向大教师学习有用吗？</h3>
+            <p><strong>有用。蒸馏版在右边八组指标上都优于从头训练的同规格模型。</strong>例如在 ImageNet 上，首选类别的正确率从 84.5% 提高到 86.3%，提高了 1.8 个百分点。检索得分从 71.3 升到 76.3，还超过了大教师的 75.2。八组里只有检索这一组超过教师。</p>
+            <h4>两行都写 ViT-L/14，该选哪行？</h4>
+            <p>两行都要读。Arch. 表示网络规格，L 是 Large，g 是更大的 Giant，/14 表示每块有 14 × 14 个像素。Method 表示训练办法。上下两张表每张都有三行模型，上表和下表各放四组任务。</p>
+            <ul>
+              <li><strong style="color:#ac1b38">第一行 · 红虚线</strong>　ViT-g/14 Scratch。先从头训练出大模型，再把它固定下来给第三行当教师。</li>
+              <li><strong style="color:#125999">第二行 · 蓝实线</strong>　ViT-L/14 Scratch。L 从头做自监督训练，用自身历次参数的移动平均产生教师，没有借用第一行的大模型。</li>
+              <li><strong style="color:#9b4400">第三行 · 橙实线</strong>　ViT-L/14 Distill。L 学习第一行固定教师的输出。论文第 5 节说明这时取消图块遮挡和随机跳过网络层的做法，在两张大裁剪上计算 iBOT 图块损失。</li>
+            </ul>
+            <p>所以，比较训练方法要看第二行和第三行。想问学生离大教师还有多远，再比较第三行和第一行。粗体强调两个 L 中较好的结果。比如 86.3 加粗，第一行 86.5 仍然更高。这组实验同时改变了几项训练设置，不能单独算出取消遮挡贡献了多少。</p>
+            <h4>为什么蓝线在里面，深度数值却更大？</h4>
+            <p>先从圆心向右看 INet-1k。蓝、橙、红依次是 84.5、86.3、86.5，正好对应右上表的同名列。再往右下看 NYUd。沿同样方向从里向外，读数依次为 0.345、0.333、0.298。这次量的是深度误差，越小越好，作者把较小的值画在外侧。</p>
+            <p><strong>同一根轴上越靠外，表现越好。</strong>不同轴各用自己的刻度。例如 Cars 从 81.8 到 90.1，Food 从 92.8 到 94.3，图上看起来都跨了较长一段，实际提升分别为 8.3 和 1.5 个百分点。比较提升大小要读数字。</p>
+            <table class="comparison"><caption>右图两张表合读 · 本表把两个 L 放在一起，教师放最后</caption><thead><tr><th scope="col">指标</th><th scope="col" class="scratch">蓝 · 自训</th><th scope="col" class="distill">橙 · 蒸馏</th><th scope="col" class="teacher">红 · 教师</th><th scope="col">橙减蓝</th></tr></thead><tbody><tr><th scope="row">INet-1k</th><td>84.5</td><td>86.3</td><td>86.5</td><td>+1.8</td></tr><tr><th scope="row">Segm.</th><td>72.2</td><td>73.3</td><td>73.4</td><td>+1.1</td></tr><tr><th scope="row">Depth↓</th><td>1.10</td><td>1.08</td><td>1.00</td><td>−0.02</td></tr><tr><th scope="row">Classif.</th><td>90.2</td><td>91.2</td><td>92.1</td><td>+1.0</td></tr><tr><th scope="row">Finegr.</th><td>75.8</td><td>77.6</td><td>78.3</td><td>+1.8</td></tr><tr><th scope="row">Retriev.</th><td>71.3</td><td>76.3</td><td>75.2</td><td>+5.0</td></tr><tr><th scope="row">ARSketch</th><td>69.5</td><td>74.5</td><td>77.0</td><td>+5.0</td></tr><tr><th scope="row">Video</th><td>67.3</td><td>67.5</td><td>69.3</td><td>+0.2</td></tr></tbody></table>
+            <h4>左图的十二根轴怎样对应右边八列？</h4>
+            <p>左图选出一些数据集逐个展示。右表按任务汇总，有些任务没有在左边画出来。下面按右表原来的列顺序解释。</p>
+            <ul>
+              <li><strong>INet-1k</strong>　ImageNet 一千类图片分类。只看第一名猜对的比例，左右可以直接对数。</li>
+              <li><strong>Segm.</strong>　语义分割，看各类别预测区域和人工区域的交集占并集的比例，再取平均。图 7 第一行展示这种输出。左图没有分割轴。</li>
+              <li><strong>Depth↓</strong>　单张照片估深度。将预测与实测深度的差平方，平均后开方，得到均方根误差。NYUd 是室内，Kitti 是道路。论文表 11 还测了 SUN RGB-D，因此不能只平均雷达图的两根轴。</li>
+              <li><strong>Classif.</strong>　汇总论文表 8 的十二项分类测试。Cars 要区分车型，Food 要区分菜品。它们只是其中两项。</li>
+              <li><strong>Finegr.</strong>　iNat18 和 iNat21 分别在两个年份的自然物种数据上辨认细分类别，Places205 辨认场景。把橙线的 80.4、85.1 和 67.3 相加除以 3，正好得到 77.6。</li>
+              <li><strong>Retriev.</strong>　给一张查询照片，检查同一地点或物品的照片能否排在前面。Oxford-H 和 Paris-H 是牛津、巴黎地标检索的困难版本，H 表示 Hard。两根轴上橙线都比红虚线更靠外。</li>
+              <li><strong>ARSketch</strong>　看模型换到难辨认的自然图像、艺术作品或素描上还能否分类。左图画了 INet-A 和 INet-R，省略了 Sketch。</li>
+              <li><strong>Video</strong>　从视频取帧，检查特征能否用于动作分类。论文表 7 列出三个视频数据集。左图没有视频轴。</li>
+            </ul>
+            <details><summary>展开左图全部 12 根轴的读数</summary><table class="comparison"><caption>左图逐轴读数 · 从正上方顺时针读</caption><thead><tr><th scope="col">指标</th><th scope="col" class="scratch">蓝 · 自训</th><th scope="col" class="distill">橙 · 蒸馏</th><th scope="col" class="teacher">红 · 教师</th></tr></thead><tbody><tr><th scope="row">iNat18</th><td>77.8</td><td>80.4</td><td>81.6</td></tr><tr><th scope="row">Cars</th><td>81.8</td><td>90.1</td><td>91.4</td></tr><tr><th scope="row">Food</th><td>92.8</td><td>94.3</td><td>94.7</td></tr><tr><th scope="row">INet-1k</th><td>84.5</td><td>86.3</td><td>86.5</td></tr><tr><th scope="row">NYUd↓</th><td>0.345</td><td>0.333</td><td>0.298</td></tr><tr><th scope="row">Kitti↓</th><td>2.57</td><td>2.50</td><td>2.35</td></tr><tr><th scope="row">INet-R</th><td>68.1</td><td>74.1</td><td>78.8</td></tr><tr><th scope="row">INet-A</th><td>61.7</td><td>71.3</td><td>75.9</td></tr><tr><th scope="row">Paris-H</th><td>77.6</td><td>84.4</td><td>82.7</td></tr><tr><th scope="row">Oxford-H</th><td>47.7</td><td>52.6</td><td>52.1</td></tr><tr><th scope="row">Places205</th><td>66.0</td><td>67.3</td><td>67.5</td></tr><tr><th scope="row">iNat21</th><td>83.1</td><td>85.1</td><td>85.7</td></tr></tbody></table></details>
+            <p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=7">第 7 页 · 蒸馏设置 ↗</a>　<a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=10">第 10 页 · 图 5 ↗</a>　<a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=13">第 13 至 16 页 · 各数据集评估 ↗</a></p></figcaption>
         </figure>
       </section>
       <section class="panel" id="uses">
