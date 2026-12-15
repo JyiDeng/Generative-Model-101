@@ -1,0 +1,13 @@
+#figure-7 figcaption { color: var(--ink); }
+#figure-7 h4 { margin: 20px 0 6px; font-size: 17px; }
+#figure-7 p + p { margin-top: 10px; }
+#probability-demo { background: white; padding: 16px; border: 1px solid var(--line); border-radius: 14px; margin: 16px 0; max-width: 680px; }
+#probability-demo h4 { margin-top: 0; }
+#probability-demo label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+#probability-demo input { display: block; width: 100%; margin: 0 0 8px; height: 32px; accent-color: var(--purple); }
+#probability-demo .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+#probability-demo button { font-size: 14px; color: var(--purple); background: var(--lilac); border: 1px solid var(--line); padding: 7px 10px; border-radius: 9px; }
+#probability-demo button:hover { border-color: var(--purple); }
+#probability-demo dl { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; gap: 3px; background: #f6f5fa; padding: 10px 0; margin-bottom: 10px; }
+#probability-demo dt { font-size: 13px; }
+#probability-demo dd { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
