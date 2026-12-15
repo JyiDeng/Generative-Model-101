@@ -43,16 +43,22 @@ if __name__ == '__main__':
         for src, caption in parser.images:
             if not caption or not (ROOT / src).is_file():
                 raise ValueError(f"{page.name} 的主图缺少图片或说明 {src}")
-        chosen = selection.pop(page.stem, {})
+        if not parser.lesson:
+            continue
+        chosen = {f"figures/{page.stem}/{file}": name for file, name in selection.pop(page.stem, {}).items()}
+        for src, _ in parser.images:
+            folder = Path(src).parent.name
+            if folder != 'read' and folder != page.stem and folder in selection:
+                chosen.update({f"figures/{folder}/{file}": name for file, name in selection.pop(folder).items()})
         if chosen:
             images = []
             for src, caption in parser.images:
-                name = chosen.pop(Path(src).name, None)
+                name = chosen.pop(src, None) or chosen.pop(f'figures/{page.stem}/{Path(src).name}', None)
                 if not name:
                     continue
                 if src.lower().endswith('.svg') or '教学示意' in caption:
                     raise ValueError(f'图集不能收录课程自绘图 {src}')
-                images.append([src, caption, name, parser.sources.get(src)])
+                images.append([src, caption, name, parser.sources.get(src), Path(src).parent.name if Path(src).parent.name not in (page.stem, "read") else "figures"])
             if chosen:
                 raise ValueError(f'{page.name} 找不到已选主图 {chosen}')
             lines.append(f"  '{page.stem}': [")

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 · 生成模型 101</title>
   <link rel="stylesheet" href="study.css?v=9">
-  <script src="progress.js?v=2" defer></script>
+  <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
-  <script src="curriculum.js?v=6" defer></script>
+  <script src="curriculum.js?v=7" defer></script>
   <script src="dino-track.js" defer></script>
 </head>
 <body data-model="dinov3">
@@ -35,6 +35,10 @@
       <a href="#training">训练目标和公式</a>
       <a href="#figures">架构与论文图解</a>
       <a href="#uses">后来怎么用</a>
+      <a href="#dinov3-distill">DINOv3 多模型蒸馏</a>
+      <a href="#dinov3-sizes">DINOv3 的 ViT 与 ConvNeXt</a>
+      <a href="#dinov3-dense">DINOv3 密集特征与点匹配</a>
+      <a href="#dinov3-sat">DINOv3 SAT 卫星影像模型</a>
     </nav>
     <div class="lesson-body">
       <section class="panel" id="task">
@@ -150,6 +154,70 @@
           <li><strong>2025 年 · DINOv3 的遥感版本</strong>。在航拍图片上训练相同思路的读图网络，用特征找地物或对应位置。 <a class="figure-source" href="https://arxiv.org/abs/2508.10104">来源 ↗</a></li>
         </ul>
       </section>
+      <section class="panel" id="dinov3-distill">
+        <h2>DINOv3 多模型蒸馏</h2>
+        <p>训练大模型后，作者希望把它学到的能力交给多种小模型。图 12 的教师已经固定。读图时沿一批照片的去向追踪，先找教师在哪些设备上计算，再找哪些学生收到了同一份目标。共享教师输出只省去重复的教师计算。每个学生仍要用自己的预测算损失，再更新自己的权重。部署时只需选中的学生。</p>
+        <p class="equation">等待时间 = 最慢一组用时 − 本组用时</p><p>假设三组分别花 5、7 和 9 秒，同步前第一组等待 4 秒。这里只计算学生阶段的一轮等待，实际训练还包括教师计算和通信。</p><figure class="paper-figure main-figure">
+          <a href="figures/dinov3-distill/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-distill/1.webp" alt="论文图 12 · 从上到下读一轮训练，打开大图" width="1904" height="952" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 12 · 从上到下读一轮训练</h3>
+            <p>上方黄色框分发样本，绿色长条表示共享教师推理。下面三个蓝色区域分别训练学生。粉色区域标注等待，最下方横线表示各组需要同步。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=16">原论文第 16 页 ↗</a>
+          </figcaption>
+        </figure>
+<figure class="paper-figure">
+          <a href="figures/read/dinov3-distill-figs23.png" target="_blank" rel="noopener"><img src="figures/read/dinov3-distill-figs23.png" alt="论文图 2 · 小模型保留了哪些能力，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>论文图 2 · 小模型保留了哪些能力</h3><p>三个面板横轴都是计算量的对数。左图 ADE20K 看分割，中图 NAVI 看不同视角下的点对应，右图 ObjectNet 看分类。先在相近横坐标找同一任务里较高的点，再换任务检查顺序是否变化。只用这图无法把差距归因于蒸馏。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=3">论文第 3 页 ↗</a></figcaption>
+        </figure><p>训练后固定输入尺寸，测每个学生的推理耗时与任务表现。共享训练节约的是重复教师计算，单个学生上线后的速度仍取决于它自己的结构。</p>
+      </section>
+      <section class="panel" id="dinov3-sizes">
+        <h2>DINOv3 的 ViT 与 ConvNeXt</h2>
+        <p>ViT-L/16 每次读取边长 16 像素的图块。输入边长由 256 改成 512 后，每边从 16 块变成 32 块，总数从 256 增至 1024。ConvNeXt 用卷积逐层缩小网格。即便两个模型最后输出同样大小的网格，内部计算也可能差很多。要比较响应速度，在同一设备上固定输入尺寸和批量，计时多次并报告中位数。</p><p>先按设备内存筛选可运行的型号，再用相同图片尺寸和检索库比较。若还要跟踪局部点，应额外评估空间特征。ViT 的图块网格和卷积主干不同阶段的输出步长需要分别核对。</p>
+        <p class="equation">图块数比 = (512 ÷ 256)² = 4</p><p>边长为 16 时，256 见方的图有 256 块，512 见方有 1024 块。这里计算的是输入块数。注意力需要比较不同位置，整网运行时间要实测。</p><figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3-sizes.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3-sizes.svg" alt="教学示意图 · DINOv3 的 ViT 与 ConvNeXt，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3 的 ViT 与 ConvNeXt</h3><p>两个分支是可选主干。比较推理速度时固定图像尺寸和设备。卷积网络逐层缩小网格，不能直接用 ViT 的图块数推算它的计算量。</p></figcaption>
+        </figure>
+<figure class="paper-figure reading-figure">
+          <a href="figures/dinov3-sizes/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-sizes/1.webp" alt="论文图 16 · 先选同一分辨率的列，打开大图" width="1904" height="876" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 16 · 先选同一分辨率的列</h3>
+            <p>左表的参数列表示模型大小，后两列是不同输入尺寸下的计算量。CNX 指卷积系列。右边对比 H+ 学生与 7B 教师在不同任务中的得分。先读左表最后两行。M 表示百万个参数，GFLOPs 表示十亿次浮点运算。输入边长为 256 时，H+ 用 450 GFLOPs，7B 用 3550，前者约为后者的八分之一。换到 512 列，两者都要重新读数。</p><p>右图浅蓝是 H+，深蓝是 7B。前三组看图像分类。IN1k 是 ImageNet，学生得 87.9，教师得 88.4。Obj. 是 ObjectNet，两者相差 0.3 分。ReaL 用重新标注的 ImageNet，两者同为 90.3。最后两组看分割，比较预测区域和人工区域的交集占并集的比例，再按类别平均。ADE20K 上学生低 1.1 分，Cityscapes 上低 0.5 分。五组都是越高越好，纵轴从约 53 开始，读柱顶数字比看柱长更准确。在这些测试里，学生用少得多的计算量保留了接近教师的得分。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=30">原论文第 30 页 ↗</a>
+          </figcaption>
+        </figure><p>在自己的设备上先预热，再逐张测一批照片。检索可以统计每张查询图最相似的五个结果里是否包含同一物体。把成绩与延迟放在一起选择。</p>
+      </section>
+      <section class="panel" id="dinov3-dense">
+        <h2>DINOv3 密集特征与点匹配</h2>
+        <p>图 3 把红十字所在图块当作查询。取出它的向量，再逐格与候选位置做比较，把每个分数放回候选所在的格子。两个橙子都很亮说明两处外观相近。若要追踪同一个橙子，可以从候选点反过来搜索原图，检查能否回到红十字。重复纹理仍可能造成误配，边界点还应单独统计位置偏差。</p><p>先将向量除以自身长度，再对每个候选计算对应分量乘积之和，得到余弦相似度。多个位置都很相似时，单凭最高分可能跳到旁边的物体。可尝试反向匹配，看能否回到原点附近。</p>
+        <p class="equation">s = (a · b) ÷ (‖a‖ × ‖b‖)</p><p>a 是查询向量，b 是候选向量。点号表示对应项相乘求和，双竖线表示长度。若 a 为 (1, 0)，b 为 (2, 0)，得分为 1。若 b 为 (0, 1)，则得 0。</p><figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3-dense.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3-dense.svg" alt="教学示意图 · DINOv3 密集特征与点匹配，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3 密集特征与点匹配</h3><p>图块的顺序要与裁剪后的照片对应。若原图被左右翻转，查询点也要做相同变换。两张输入取同一张图，就得到论文中那类图内相似度展示。</p></figcaption>
+        </figure>
+<figure class="paper-figure reading-figure">
+          <a href="figures/dinov3-dense/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-dense/1.webp" alt="论文图 3 · 先找红色十字再看高分区，打开大图" width="1904" height="1492" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 3 · 先找红色十字再看高分区</h3>
+            <p>中间是水果摊原图，周围的热图对应不同查询位置。红色十字给出所选图块。比较相似区域是沿着同一物体延伸，还是跳到了同类水果上。论文图中输入为 4096 像素见方。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=4">原论文第 4 页 ↗</a>
+          </figcaption>
+        </figure><p>把查询点分成物体中心与边界两组，再增加旁边有相似物体的场景。分别测像素偏差与选错实例的次数，区分边界不精确和匹配到另一个物体。</p>
+      </section>
+      <section class="panel" id="dinov3-sat">
+        <h2>DINOv3 SAT 卫星影像模型</h2>
+        <p>卫星影像里，同样宽的图块覆盖多大区域取决于地面分辨率。每像素对应半米时，16 像素覆盖 8 米。先看图 18 中没有标签的特征着色，再看需要标签的预测图。前者可以帮助辨认相似地貌，但颜色本身不带米这个单位。估计高度要用实测高度教模型把向量换成数值。</p><p>先固定主干，保留图块在原图的排列。为每个位置训练一个输出类别的模块。换成连续数值输出，就可以学习估计树冠高度。两种任务需要各自的训练目标。</p>
+        <p class="equation">一个图块覆盖的地面边长 = 图块边长 × 每像素地面长度</p><p>假设影像每像素表示半米，边长 16 像素的块就跨越 8 米。这个计算描述输入采样范围。注意力还会利用周围信息。</p><figure class="paper-figure main-figure">
+          <a href="figures/read/dinov3-sat.svg" target="_blank" rel="noopener"><img src="figures/read/dinov3-sat.svg" alt="教学示意图 · DINOv3 SAT 卫星影像模型，打开大图" loading="lazy" decoding="async"></a>
+          <figcaption><h3>教学示意图 · DINOv3 SAT 卫星影像模型</h3><p>两条分支各需自己的标注。分类头给出每种地表类别的分数，回归头预测连续数值。更换影像分辨率时，先把图块宽度换算到地面尺度。</p></figcaption>
+        </figure>
+<figure class="paper-figure reading-figure">
+          <a href="figures/dinov3-sat/1.webp" target="_blank" rel="noopener"><img src="figures/dinov3-sat/1.webp" alt="论文图 18 · 五张图中哪些需要额外训练，打开大图" width="1904" height="492" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 18 · 五张图中哪些需要额外训练</h3>
+            <p>从左看原图和两张特征可视化。中间的颜色把高维特征压缩成三维以便显示。后两张分别是地表分割和高度预测，颜色已有具体任务含义，不能直接和中间颜色一一对应。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2508.10104#page=35">原论文第 35 页 ↗</a>
+          </figcaption>
+        </figure><p>选择同样规模的通用和遥感主干，使用相同训练地区、标注量和输出模块，在另一个地区比较。每个主干仍按自己的说明处理输入。</p>
+      </section>
       <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
         <div>
           <h2 id="quiz-gate-title">随堂练习</h2>
@@ -159,7 +227,7 @@
       </section>
       <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
         <div class="quiz-heading">
-          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <h2 id="quiz-title" tabindex="-1">25 道随堂题</h2>
           <p id="quiz-score" aria-live="polite"></p>
         </div>
           <fieldset class="question" data-number="1" data-answer="1" data-explanation="一格由两块长度为 1 的特征做点积得到。">
@@ -212,6 +280,191 @@
             </div>
             <p class="feedback" role="status"></p>
           </fieldset>
+          <h3>DINOv3 多模型蒸馏</h3>
+          <fieldset class="question" data-number="6" data-answer="2" data-explanation="同一输入的教师答案可以复用。">
+            <legend>6. 哪些计算能够共享？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q6" value="0"><span>所有学生的参数更新</span></label>
+              <label class="option"><input type="radio" name="q6" value="1"><span>测试标签</span></label>
+              <label class="option"><input type="radio" name="q6" value="2"><span>教师推理</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="7" data-answer="0" data-explanation="不同模型可以有不同大小。">
+            <legend>7. 学生之间的参数怎样处理？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q7" value="0"><span>各自更新</span></label>
+              <label class="option"><input type="radio" name="q7" value="1"><span>必须完全相同</span></label>
+              <label class="option"><input type="radio" name="q7" value="2"><span>全部删除</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="8" data-answer="0" data-explanation="同步时刻由最慢组决定。">
+            <legend>8. 第一组 5 秒，最慢组 9 秒，需要等多久？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q8" value="0"><span>4 秒</span></label>
+              <label class="option"><input type="radio" name="q8" value="1"><span>14 秒</span></label>
+              <label class="option"><input type="radio" name="q8" value="2"><span>5 秒</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="9" data-answer="2" data-explanation="计算负载更均衡时等待更少。">
+            <legend>9. 重分设备想减少什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q9" value="0"><span>图片类别</span></label>
+              <label class="option"><input type="radio" name="q9" value="1"><span>所有学生层数</span></label>
+              <label class="option"><input type="radio" name="q9" value="2"><span>各组等待</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="10" data-answer="1" data-explanation="学生本身可以独立提取特征。">
+            <legend>10. 部署一个学生一定需要教师吗？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q10" value="0"><span>始终需要</span></label>
+              <label class="option"><input type="radio" name="q10" value="1"><span>通常不需要</span></label>
+              <label class="option"><input type="radio" name="q10" value="2"><span>还需要所有其他学生</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <h3>DINOv3 的 ViT 与 ConvNeXt</h3>
+          <fieldset class="question" data-number="11" data-answer="1" data-explanation="它决定基础图块网格。">
+            <legend>11. ViT-L/16 的 16 指什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q11" value="0"><span>输出类别数</span></label>
+              <label class="option"><input type="radio" name="q11" value="1"><span>块边长</span></label>
+              <label class="option"><input type="radio" name="q11" value="2"><span>模型层数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="12" data-answer="1" data-explanation="它按阶段提取空间特征。">
+            <legend>12. ConvNeXt 属于哪类主干？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q12" value="0"><span>文本解码器</span></label>
+              <label class="option"><input type="radio" name="q12" value="1"><span>卷积网络</span></label>
+              <label class="option"><input type="radio" name="q12" value="2"><span>动作预测器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="13" data-answer="1" data-explanation="两个方向都翻倍。">
+            <legend>13. 边长从 256 增至 512，块数变几倍？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q13" value="0"><span>8</span></label>
+              <label class="option"><input type="radio" name="q13" value="1"><span>4</span></label>
+              <label class="option"><input type="radio" name="q13" value="2"><span>2</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="14" data-answer="2" data-explanation="硬件和实现都会改变延迟。">
+            <legend>14. 哪项直接反映本机响应速度？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q14" value="0"><span>参数名字长度</span></label>
+              <label class="option"><input type="radio" name="q14" value="1"><span>论文年份</span></label>
+              <label class="option"><input type="radio" name="q14" value="2"><span>单张实测延迟</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="15" data-answer="2" data-explanation="整图任务与局部任务读取的信息不同。">
+            <legend>15. 检索分数高是否保证定位好？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q15" value="0"><span>一定定位差</span></label>
+              <label class="option"><input type="radio" name="q15" value="1"><span>必然保证</span></label>
+              <label class="option"><input type="radio" name="q15" value="2"><span>仍需局部测试</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <h3>DINOv3 密集特征与点匹配</h3>
+          <fieldset class="question" data-number="16" data-answer="2" data-explanation="除以向量长度后主要比较方向。">
+            <legend>16. 余弦相似度比较什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q16" value="0"><span>图像拍摄时间</span></label>
+              <label class="option"><input type="radio" name="q16" value="1"><span>文件大小</span></label>
+              <label class="option"><input type="radio" name="q16" value="2"><span>向量方向</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="17" data-answer="0" data-explanation="方向完全相同。">
+            <legend>17. (1, 0) 和 (2, 0) 得分是多少？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q17" value="0"><span>1</span></label>
+              <label class="option"><input type="radio" name="q17" value="1"><span>0</span></label>
+              <label class="option"><input type="radio" name="q17" value="2"><span>2</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="18" data-answer="0" data-explanation="相似度不直接提供身份。">
+            <legend>18. 两个橙子都很亮能说明什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q18" value="0"><span>两处特征都接近查询</span></label>
+              <label class="option"><input type="radio" name="q18" value="1"><span>必然是同一物体</span></label>
+              <label class="option"><input type="radio" name="q18" value="2"><span>两处深度相同</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="19" data-answer="2" data-explanation="双向一致性有助于发现部分错配。">
+            <legend>19. 反向匹配检查什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q19" value="0"><span>图片大小是否相同</span></label>
+              <label class="option"><input type="radio" name="q19" value="1"><span>颜色是否变黑</span></label>
+              <label class="option"><input type="radio" name="q19" value="2"><span>能否回到原点附近</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="20" data-answer="0" data-explanation="边界处的图块可能含多个物体。">
+            <legend>20. 边界点应该怎样评估？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q20" value="0"><span>单独看定位偏差</span></label>
+              <label class="option"><input type="radio" name="q20" value="1"><span>全部忽略</span></label>
+              <label class="option"><input type="radio" name="q20" value="2"><span>只看图片类别</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <h3>DINOv3 SAT 卫星影像模型</h3>
+          <fieldset class="question" data-number="21" data-answer="1" data-explanation="模型专门使用卫星影像训练。">
+            <legend>21. SAT 指什么数据？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q21" value="0"><span>动作序列</span></label>
+              <label class="option"><input type="radio" name="q21" value="1"><span>遥感影像</span></label>
+              <label class="option"><input type="radio" name="q21" value="2"><span>文字问答</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="22" data-answer="2" data-explanation="边长乘空间采样间隔。">
+            <legend>22. 16 像素每像素半米，覆盖多长？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q22" value="0"><span>32 米</span></label>
+              <label class="option"><input type="radio" name="q22" value="1"><span>16 米</span></label>
+              <label class="option"><input type="radio" name="q22" value="2"><span>8 米</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="23" data-answer="2" data-explanation="可视化颜色没有固定类别含义。">
+            <legend>23. 特征可视化中的颜色直接表示什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q23" value="0"><span>树高米数</span></label>
+              <label class="option"><input type="radio" name="q23" value="1"><span>法定地类编码</span></label>
+              <label class="option"><input type="radio" name="q23" value="2"><span>压缩后的特征分量</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="24" data-answer="2" data-explanation="连续高度需要单独的监督信号。">
+            <legend>24. 得到高度图还要什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q24" value="0"><span>把蓝色通道乘二</span></label>
+              <label class="option"><input type="radio" name="q24" value="1"><span>删除所有空间位置</span></label>
+              <label class="option"><input type="radio" name="q24" value="2"><span>学习输出高度的模块</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="25" data-answer="1" data-explanation="固定规模更便于比较预训练数据。">
+            <legend>25. 怎样减少模型规模对比较的影响？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q25" value="0"><span>换掉测试地区和数据量</span></label>
+              <label class="option"><input type="radio" name="q25" value="1"><span>两边都用 L/16</span></label>
+              <label class="option"><input type="radio" name="q25" value="2"><span>只给一边更大模型</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+
       </section>
     </div>
     <footer class="lesson-footer">

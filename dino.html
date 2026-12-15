@@ -8,9 +8,9 @@
   <link rel="stylesheet" href="study.css?v=9">
   <link rel="stylesheet" href="dino-probabilities.css">
   <script src="dino-probabilities.js" defer></script>
-  <script src="progress.js?v=2" defer></script>
+  <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
-  <script src="curriculum.js?v=6" defer></script>
+  <script src="curriculum.js?v=7" defer></script>
   <script src="dino-track.js" defer></script>
 </head>
 <body data-model="dino">
@@ -38,6 +38,7 @@
       <a href="#figures">读论文原图</a>
       <a href="#figure-7">图 7 · 熵与 KL</a>
       <a href="#uses">后来怎么用</a>
+      <a href="#dino-backbones">DINO 主干与图块尺寸</a>
     </nav>
     <div class="lesson-body">
       <section class="panel" id="task">
@@ -184,6 +185,11 @@
           <li><strong>2023 年 · DINOv2</strong>。把整张图和图块各自的训练目标放在一起，用于分类、分割和深度等读图任务。 <a class="figure-source" href="https://arxiv.org/abs/2304.07193">来源 ↗</a></li>
         </ul>
       </section>
+      <section class="panel" id="dino-backbones">
+        <h2>DINO 主干与图块尺寸</h2>
+        <p>S 表示小型，B 表示基础型。只比较图块尺寸时要固定模型规模，例如比较 ViT-S/8 和 ViT-S/16。ViT-B/8 和 ViT-B/16 的 B 指同一档主干，斜杠后面是正方形图块的边长。输入 224 × 224 的照片时，每边分别有 28 块和 14 块。图块总数从 196 增至 784。若只看图块两两之间的注意力，分数个数变为 16 倍。较细的网格能标出更小的区域，代价是计算更多。图 1 中每个注意力头对同一批位置各算一组权重，所以同一张照片有多幅热图。亮点表示这个头更关注那里，判断边界是否准确还需和人工掩码比较。</p>
+        <p class="equation">图块数 = (宽 ÷ 边长) × (高 ÷ 边长)</p><p>假设图像宽高都能整除图块边长。224 像素见方的图，边长 16 时有 14 × 14 = 196 块，边长 8 时有 28 × 28 = 784 块。这里没有计入 CLS。</p><p>固定图像、网络规模和训练方式，按物体大小分别测定位表现。更细的网格提供更多位置，能否正确区分鸟和树枝还取决于特征。</p>
+      </section>
       <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
         <div>
           <h2 id="quiz-gate-title">随堂练习</h2>
@@ -193,7 +199,7 @@
       </section>
       <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
         <div class="quiz-heading">
-          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <h2 id="quiz-title" tabindex="-1">10 道随堂题</h2>
           <p id="quiz-score" aria-live="polite"></p>
         </div>
           <fieldset class="question" data-number="1" data-answer="3" data-explanation="教师的大裁剪给学生提供训练目标。">
@@ -246,6 +252,53 @@
             </div>
             <p class="feedback" role="status"></p>
           </fieldset>
+          <h3>DINO 主干与图块尺寸</h3>
+          <fieldset class="question" data-number="6" data-answer="2" data-explanation="斜线后给出图块边长。">
+            <legend>6. ViT-B/8 中的 8 指什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q6" value="0"><span>网络层数</span></label>
+              <label class="option"><input type="radio" name="q6" value="1"><span>类别数</span></label>
+              <label class="option"><input type="radio" name="q6" value="2"><span>图块边长</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="7" data-answer="0" data-explanation="每边 14 个位置。">
+            <legend>7. 224 见方的图片用 16 见方的块能分几块？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q7" value="0"><span>196</span></label>
+              <label class="option"><input type="radio" name="q7" value="1"><span>784</span></label>
+              <label class="option"><input type="radio" name="q7" value="2"><span>224</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="8" data-answer="2" data-explanation="宽高方向的位置数都翻倍。">
+            <legend>8. 把边长缩小一半，图块数怎样变化？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q8" value="0"><span>两倍</span></label>
+              <label class="option"><input type="radio" name="q8" value="1"><span>一半</span></label>
+              <label class="option"><input type="radio" name="q8" value="2"><span>四倍</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="9" data-answer="0" data-explanation="保持网络规模相同。">
+            <legend>9. 只测图块尺寸应比较哪一组？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q9" value="0"><span>S/8 和 S/16</span></label>
+              <label class="option"><input type="radio" name="q9" value="1"><span>ResNet 和 B/8</span></label>
+              <label class="option"><input type="radio" name="q9" value="2"><span>S/8 和 B/16</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="10" data-answer="2" data-explanation="注意力权重没有直接给出分割标签。">
+            <legend>10. 注意力最亮的区域一定等于物体掩码吗？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q10" value="0"><span>一定全是背景</span></label>
+              <label class="option"><input type="radio" name="q10" value="1"><span>一定相同</span></label>
+              <label class="option"><input type="radio" name="q10" value="2"><span>还要对照像素标注</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+
       </section>
     </div>
     <footer class="lesson-footer">

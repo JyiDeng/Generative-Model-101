@@ -41,9 +41,9 @@ function renderGallery() {
   figures = lessons.flatMap(lesson => {
     const { page } = lesson;
     const images = mainFigures[page] || [];
-    return images.map(([src, caption, name, source], index) => ({
+    return images.map(([src, caption, name, source, anchor], index) => ({
       name, src, caption, source,
-      href: (query === 'dino' ? dinoHref({ page }) : page + '.html') + '#figures',
+      href: (query === 'dino' ? dinoHref({ page }) : page + '.html') + '#' + anchor,
       number: images.length > 1 && images.every(image => image[2] === name)
         ? `${index + 1}/${images.length}` : '',
     })).filter(({ name }) => query === 'dino' || matchesLesson({ ...lesson, name }, query));
