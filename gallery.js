@@ -109,5 +109,5 @@ filter.addEventListener('input', () => {
   renderGallery();
   window.scrollTo(0, 0);
 });
-filter.value = history.state?.query ?? '';
+filter.value = history.state?.query ?? new URLSearchParams(location.search).get('q') ?? '';
 renderGallery();

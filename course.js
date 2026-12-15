@@ -9,6 +9,14 @@ function renderCourse() {
     `<a href="#chapter-${i+1}"><span>${String(i+1).padStart(2, '0')}</span>${section.label}</a>`
   ).join('');
   document.querySelector('#finished-lessons').textContent = completed.size;
+  const track = curriculum.find(section => section.label === 'JEPA').lessons;
+  const pending = track.filter(lesson => !completed.has(lesson));
+  const trackLink = document.querySelector('#jepa-next');
+  const next = pending[0] || track[0];
+  trackLink.href = `${next.page}.html`;
+  const finished = track.length - pending.length;
+  document.querySelector('#jepa-count').textContent = `从特征预测到机器人规划 · 已测完 ${finished} / ${track.length} 课`;
+  trackLink.textContent = `${!finished ? '开始' : pending.length ? '继续' : '复习'} · ${next.name} →`;
   const resume = document.querySelector('#next-lesson');
   resume.hidden = !nextLesson;
   if (nextLesson) {
@@ -26,6 +34,7 @@ function renderCourse() {
           return `<li id="day-${lesson.day}">
             <span class="plan-day">第 ${lesson.day} 课</span>
             <div class="plan-detail">
+              ${lesson.unit ? `<div class="unit">${lesson.unit}</div>` : ''}
               <strong>${lesson.name}</strong>${lesson.year ? ` <span>${lesson.year}</span>` : ''}
               <p>${lesson.focus}</p>
               <div class="plan-papers">

@@ -1,5 +1,8 @@
 // 由 generate-figures.py 从课程页面生成。
 const mainFigures = {
+  'a-jepa': [
+    ["figures/a-jepa/1.webp", "论文图 1 · 同一段录音怎样提供答案"],
+  ],
   'ae': [
     ["figures/ae/1.webp", "从分层训练到一张脸的重建"],
   ],
@@ -42,6 +45,12 @@ const mainFigures = {
     ["figures/dreamerv3/1.webp", "原论文图 3 · 用真实经历学模型，再用模拟练动作"],
     ["figures/dreamerv3/2.webp", "原论文图 4 · 模拟向前走很多步时的画面"],
   ],
+  'got-jepa': [
+    ["figures/got-jepa/1.webp", "论文图 2 · 从受干扰的帧到目标框"],
+  ],
+  'h-jepa': [
+    ["figures/h-jepa/1.webp", "论文图 2 · 跳过一个状态时，动作去了哪里"],
+  ],
   'i-jepa': [
     ["figures/i-jepa/1.webp", "原论文图 3 · 目标特征从哪一路来"],
     ["figures/i-jepa/2.webp", "原论文图 4 · 可见区域为何有缺口"],
@@ -50,13 +59,28 @@ const mainFigures = {
     ["figures/ibot/1.webp", "原论文图 3 · 整图和图块各有一个训练目标"],
     ["figures/ibot/2.webp", "原论文图 4 · 模型会把哪些局部图案放在一起"],
   ],
+  'jepa-ema': [
+    ["figures/jepa-ema/1.webp", "论文图 4 · 一张照片怎样变成四道题"],
+  ],
   'jepa-wm': [
     ["figures/jepa-wm/1.webp", "原论文图 1 · 怎么训练预测器，怎么拿它来找动作"],
     ["figures/jepa-wm/2.webp", "原论文图 2 · 同一画面，换动作能否预测到不同结果"],
   ],
+  'jepa': [
+    ["figures/jepa/1.webp", "论文图 2 · 三种架构在何处比较答案"],
+  ],
+  'la-jepa': [
+    ["figures/la-jepa/1.webp", "论文图 2 · 世界模型和动作模型怎样共同训练"],
+  ],
+  'lejepa': [
+    ["figures/lejepa/1.webp", "论文图 2 · 把一批向量投到不同方向"],
+  ],
   'mae': [
     ["figures/mae/1.webp", "原论文图 1 · 哪一段先看到遮挡标记"],
     ["figures/mae/2.webp", "原论文图 2 · 看得见的块和补出来的图"],
+  ],
+  'mc-jepa': [
+    ["figures/mc-jepa/1.webp", "论文图 2 · 运动和内容怎样共用特征"],
   ],
   'moco': [
     ["figures/moco/1.webp", "一份查询怎样和一队候选比较"],
@@ -68,6 +92,9 @@ const mainFigures = {
   'perceiver': [
     ["figures/perceiver/1.webp", "Perceiver 图 1 · 短数组怎样反复读取长输入"],
     ["figures/perceiver/2.webp", "Perceiver IO 图 2 · 写好查询再读出答案"],
+  ],
+  'point-jepa': [
+    ["figures/point-jepa/1.webp", "论文图 2 · 点怎样成为可以预测的小块"],
   ],
   'raft': [
     ["figures/raft/1.webp", "原论文图 1 · 一张位移表怎样反复更新"],
@@ -107,6 +134,12 @@ const mainFigures = {
     ["figures/tapir/1.webp", "原论文图 2 · 先找每帧的位置，再沿时间修正"],
     ["figures/tapir/2.webp", "原论文图 4 · 点被挡住后还能重新找到吗"],
   ],
+  'ts-jepa': [
+    ["figures/ts-jepa/1.webp", "论文图 2 · 预测器为什么还有一个下方入口"],
+  ],
+  'v-jepa-2-1': [
+    ["figures/v-jepa-2-1/1.webp", "论文图 4 · 为什么右侧有两条监督线"],
+  ],
   'v-jepa-2-ac': [
     ["figures/v-jepa-2-ac/1.webp", "原论文图 6 · 从真实帧起步和接着自己的预测"],
     ["figures/v-jepa-2-ac/2.webp", "原论文图 7 · 挑出能接近目标的动作"],
@@ -132,6 +165,9 @@ const mainFigures = {
   'vit': [
     ["figures/vit/1.webp", "原论文图 1 · 从图块到分类结果"],
     ["figures/vit/2.webp", "原论文图 3 和图 4 · 训练图变多以后怎样"],
+  ],
+  'vl-jepa': [
+    ["figures/vl-jepa/1.webp", "论文图 2 · 从一个预测向量到三种用途"],
   ],
   'vq-vae': [
     ["figures/vq-vae/1.webp", "一张狗的照片怎样经过编号表画回来"],

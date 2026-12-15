@@ -169,3 +169,9 @@ h1, h2, h3 { line-height: 1.18; }
   .figure-grid .paper-figure { grid-template-columns: minmax(0, 1fr); }
   .paper-figure figcaption { padding: 12px; }
 }
+
+.jepa-track { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 18px; padding: 18px; border: 1px solid #d9cef4; border-radius: 16px; background: var(--lilac); }
+.jepa-track .text-link { font-size: 17px; }
+.jepa-track .action { font-size: 14px; }
+.unit { color: var(--purple); font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+#chapters a:last-child { grid-column: 1 / -1; }

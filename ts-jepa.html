@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>TS-JEPA · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="ts-jepa">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-71">← 返回 JEPA 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 71 课 · JEPA 专题 17 / 17</span>
+      <h1>TS-JEPA</h1>
+      <p class="paper-title"><a href="https://arxiv.org/abs/2406.04853">2024 年 · TS-JEPA 原论文 ↗</a></p>
+      <p class="lesson-intro">远程设备传来一帧旧画面，怎样估计它现在的状态？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">怎样检验效果</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>远程小车把画面发给控制器，传输期间小车还在行驶。TS-JEPA 把画面压缩成状态向量，再结合预计执行的控制指令，预测稍后的状态。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>相同的起始画面下，前进和转弯会导致不同结果。只保留上一帧的状态会忽略已经发生的运动。预测时需要考虑这段时间内的控制指令。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>上下文编码器读取当前观测，预测器还接收预计的控制指令。</li><li>训练时，目标编码器从真实后续观测得到答案。</li></ul>
+        <h3>输出与用途</h3><ul><li>预测器给出未来一个或多个时刻的状态向量。</li><li>控制模块根据状态向量输出控制指令。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>先把观测压缩到较短的向量。预测器用当前向量和指令估计下一步，再把预测结果用于后续步骤。训练时用余弦相似度比较方向。控制模块另外学习怎样从状态得到指令。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">L = 1 − cos(θ)</p><p>这是单步的方向差异，θ 是预测和目标这两个非零向量之间的夹角，cos 表示余弦，L 越小表示方向越接近。方向相同时得 0，垂直时得 1。多步训练汇总多个时刻的差异，指令的偏差另算。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/ts-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/ts-jepa/1.webp" alt="论文图 2 · 预测器为什么还有一个下方入口，打开大图" width="1024" height="692" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 2 · 预测器为什么还有一个下方入口</h3>
+            <p>左下读入当前帧，中间的圆点表示预计控制指令。上方预测器把两者合在一起。右下的未来帧只用来生成训练答案，停止梯度使本次比较不直接更新目标编码器。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2406.04853#page=4">原论文第 4 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>怎样检验效果</h2>
+        <p>2024 年的 TS-JEPA 论文研究通信受限时的远程控制。在同样的传输延迟下，可以比较直接使用旧状态和使用预测状态时，小车偏离目标轨迹的程度。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="0" data-explanation="动作会改变未来状态。">
+            <legend>1. 传输期间小车转弯，预测器还应知道什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>控制指令</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>图片格式</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>车辆售价</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="2" data-explanation="未来观测经编码得到目标向量。">
+            <legend>2. 谁从后续画面提供训练答案？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>显示器</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>通信模块</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>目标编码器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="直角的余弦为 0。">
+            <legend>3. 预测和目标垂直时，单步方向损失是多少？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>0</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>1</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>2</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="0" data-explanation="自动递推可以估计更远的状态。">
+            <legend>4. 多步预测如何继续？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>使用上一步的预测和后续指令</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>总是读真实未来画面</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>去掉时间顺序</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="1" data-explanation="控制模块另行学习指令映射。">
+            <legend>5. 哪一部分把状态变成控制指令？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>目标编码器</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>控制模块</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>相似度函数</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="got-jepa.html">← 上一课 GOT-JEPA</a>
+      <a class="text-link" href="index.html#chapter-11">返回 JEPA 目录 →</a>
+    </footer>
+  </main>
+</body>
+</html>

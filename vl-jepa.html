@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18192a">
+  <title>VL-JEPA · 生成模型 101</title>
+  <link rel="stylesheet" href="study.css">
+  <script src="progress.js?v=2" defer></script>
+  <script src="quiz.js" defer></script>
+</head>
+<body data-model="vl-jepa">
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <a class="back" href="index.html#day-67">← 返回 JEPA 目录</a>
+      <span class="topbar-title">生成模型 101</span>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">第 67 课 · JEPA 专题 13 / 17</span>
+      <h1>VL-JEPA</h1>
+      <p class="paper-title"><a href="https://arxiv.org/abs/2512.10942">2025 年 · VL-JEPA 原论文 ↗</a></p>
+      <p class="lesson-intro">同一段开门视频有多种说法，模型怎样预测回答的含义？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#task">这是在做什么</a>
+      <a href="#why">为什么要做</a>
+      <a href="#io">输入与输出</a>
+      <a href="#method">方法与步骤</a>
+      <a href="#training">训练目标与计算</a>
+      <a href="#figures">读论文原图</a>
+      <a href="#uses">怎样检验效果</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="task">
+        <h2>这是在做什么</h2>
+        <p>看一段开门视频，问画面中的人在做什么。有人回答他拉开了门，也有人回答他正在开门。VL-JEPA 把回答编码成一组数，让预测器学习视频和问题对应的回答特征。</p>
+      </section>
+      <section class="panel" id="why">
+        <h2>为什么要做</h2>
+        <p>逐字比较会把许多措辞差异也算进去。若只需要从候选答案中选择，可以直接比较特征。需要一句完整的话时，再让文字解码器把预测特征转换成文本。</p>
+      </section>
+      <section class="panel" id="io">
+        <h2>输入与输出</h2>
+        <h3>输入和训练答案</h3><ul><li>视觉编码器读取图片或视频。预测器同时接收问题。</li><li>训练时，文本编码器读取参考答案，得到目标向量。</li></ul>
+        <h3>输出与用途</h3><ul><li>预测器输出一个表示回答含义的向量。</li><li>选择题可以返回最接近的选项。自由回答由解码器生成文字。</li></ul>
+      </section>
+      <section class="panel" id="method">
+        <h2>方法与步骤</h2>
+        <p>先把画面特征和问题送进预测器，汇总输出得到一个向量。论文用双向对比学习，让预测向量与配对答案更匹配，也让答案能从一批预测中找回对应项。连续视频中，可以根据预测含义的变化决定何时生成一段文字。</p>
+      </section>
+      <section class="panel" id="training">
+        <h2>训练目标与计算</h2>
+        <p class="equation">s = (p · t) / (‖p‖ × ‖t‖)</p><p>这是检索时的余弦相似度。p 是预测向量，t 是候选答案向量，点号表示对应项相乘再相加，双竖线表示长度。若 p 为 (1, 0)，两个候选为 (2, 0) 和 (0, 1)，得分 s 分别为 1 和 0。训练时还会同时比较同批的其他配对。</p>
+      </section>
+      <section class="panel" id="figures">
+        <h2>读论文原图</h2>
+        <p class="figure-instruction">点击图片可以放大。</p>
+        <figure class="paper-figure main-figure">
+          <a href="figures/vl-jepa/1.webp" target="_blank" rel="noopener"><img src="figures/vl-jepa/1.webp" alt="论文图 2 · 从一个预测向量到三种用途，打开大图" width="2104" height="520" decoding="async"></a>
+          <figcaption>
+            <h3>论文图 2 · 从一个预测向量到三种用途</h3>
+            <p>左边从下往上读，画面和问题进入预测器，参考答案单独编码。右上通过开关决定是否生成文字。右中将预测与候选标签比较，右下展示怎样用文本检索视觉内容。</p>
+            <a class="figure-source" href="https://arxiv.org/pdf/2512.10942#page=3">原论文第 3 页 ↗</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="panel" id="uses">
+        <h2>怎样检验效果</h2>
+        <p>2025 年的 VL-JEPA 论文评估了视频检索和视觉问答。看同一段视频时可以换问题，例如从人在做什么换成门是什么颜色，检查答案是否随问题改变。</p>
+      </section>
+      <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
+        <div>
+          <h2 id="quiz-gate-title">随堂练习</h2>
+          <p>每题选一项，选完就能看到解释。</p>
+        </div>
+        <button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button>
+      </section>
+      <section class="panel" id="quiz" aria-labelledby="quiz-title" hidden>
+        <div class="quiz-heading">
+          <h2 id="quiz-title" tabindex="-1">五道随堂题</h2>
+          <p id="quiz-score" aria-live="polite"></p>
+        </div>
+          <fieldset class="question" data-number="1" data-answer="2" data-explanation="文本编码器生成匹配目标。">
+            <legend>1. 训练时谁读取参考答案？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q1" value="0"><span>视觉编码器</span></label>
+              <label class="option"><input type="radio" name="q1" value="1"><span>摄像头</span></label>
+              <label class="option"><input type="radio" name="q1" value="2"><span>文本编码器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="2" data-answer="0" data-explanation="每个选项都可编码成一个候选向量。">
+            <legend>2. 要从四个选项中选一个，可以怎样做？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q2" value="0"><span>比较候选与预测的相似度</span></label>
+              <label class="option"><input type="radio" name="q2" value="1"><span>只看选项长度</span></label>
+              <label class="option"><input type="radio" name="q2" value="2"><span>先生成整段视频</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="3" data-answer="1" data-explanation="余弦相似度除去了长度影响。">
+            <legend>3. 与 (1, 0) 同方向的 (2, 0) 得分是多少？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q3" value="0"><span>0</span></label>
+              <label class="option"><input type="radio" name="q3" value="1"><span>1</span></label>
+              <label class="option"><input type="radio" name="q3" value="2"><span>2</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="4" data-answer="2" data-explanation="解码器把向量转成文字。">
+            <legend>4. 要得到完整句子，还需要什么？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q4" value="0"><span>光流估计器</span></label>
+              <label class="option"><input type="radio" name="q4" value="1"><span>图像分割器</span></label>
+              <label class="option"><input type="radio" name="q4" value="2"><span>文本解码器</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="预测器同时使用画面和问题。">
+            <legend>5. 视频画面相同，问题变化时哪项输入要改变？</legend>
+            <div class="answers">
+              <label class="option"><input type="radio" name="q5" value="0"><span>问题文本</span></label>
+              <label class="option"><input type="radio" name="q5" value="1"><span>相机位置</span></label>
+              <label class="option"><input type="radio" name="q5" value="2"><span>视频长度</span></label>
+            </div>
+            <p class="feedback" role="status"></p>
+          </fieldset>
+      </section>
+    </div>
+    <footer class="lesson-footer">
+      <a class="text-link" href="la-jepa.html">← 上一课 La-JEPA 与机器人策略</a>
+      <a class="text-link" href="a-jepa.html">下一课 A-JEPA →</a>
+    </footer>
+  </main>
+</body>
+</html>
