@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#18192a">
   <title>I-JEPA · 生成模型 101</title>
   <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="model-comparison.css">
   <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -23,7 +24,7 @@
       <h1>I-JEPA</h1>
       <p class="paper-title">2023 年首次公开 · Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</p>
       <p class="paper-title">本课依据 Yann LeCun 署名的论文或讲义。</p>
-      <p class="lesson-intro">看图 4 第三行。狗嘴被遮住后，模型能从身体和草地推断出嘴所在位置的特征吗？</p>
+      <p class="lesson-intro">遮住图像的一部分，在其中选一个位置。只知道这个位置和可见区域的特征，预测器（Predictor）能推断出编码器看到完整图像时会在这里输出什么特征吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
       <a href="#task">训练任务</a>
@@ -34,6 +35,7 @@
       <a href="#jepa-ema">EMA 更新</a>
       <a href="#fig6">图 6 · 多种画法</a>
       <a href="#fig5">图 5 · 分类评估</a>
+      <a href="#comparison">I-JEPA 和 V-JEPA 对照</a>
       <a href="#uses">后来怎么用</a>
       <a href="#further">关联论文</a>
     </nav>
@@ -125,6 +127,24 @@
           <a href="figures/read/i-jepa-figs7.png" target="_blank" rel="noopener"><img src="figures/read/i-jepa-figs7.png" alt="论文图 5 · 只给少量标签怎样比较预训练，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>论文图 5 · 只给少量标签怎样比较预训练</h3><p>横轴是预训练耗费的 GPU 小时，纵轴是在 ImageNet 只用 1% 标签做后续训练的分类准确率。先在相近高度比较左右位置。越靠左，达到相近准确率花的预训练计算时间越少。不同点使用的模型和设置有区别，图上横轴没有计入用户设备上处理一张图片所需的时间。</p><a class="figure-source" href="https://arxiv.org/pdf/2301.08243v3#page=7">论文第 7 页 ↗</a></figcaption>
         </figure>
+      </section>
+      <section class="panel" id="comparison">
+        <h2 id="comparison-title">I-JEPA 和 V-JEPA 对照</h2>
+        <p>两者都属于 JEPA。读 V-JEPA 的公式时，可以把 Δ<sub>y</sub> 理解为告诉预测器要预测哪段时间、画面中的哪个位置。</p>
+        <table class="model-comparison" aria-labelledby="comparison-title">
+          <thead><tr><th scope="col">比较项</th><th scope="col"><a href="#training">I-JEPA</a></th><th scope="col"><a href="v-jepa.html">V-JEPA</a></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">全称</th><td>Image JEPA</td><td>Video JEPA</td></tr>
+            <tr><th scope="row">输入数据</th><td>图像</td><td>视频</td></tr>
+            <tr><th scope="row">可见部分 x</th><td>可见图像区域</td><td>可见视频区域</td></tr>
+            <tr><th scope="row">目标部分 y</th><td>被遮挡的图像区域</td><td>被遮挡的视频区域</td></tr>
+            <tr><th scope="row">条件变量 z</th><td>目标的空间位置</td><td>目标的时空位置 Δ<sub>y</sub></td></tr>
+            <tr><th scope="row">位置编码</th><td>行、列 (h, w)</td><td>时间、行、列 (t, h, w)</td></tr>
+            <tr><th scope="row">预测目标</th><td>目标位置的图像特征</td><td>目标位置的视频特征</td></tr>
+            <tr><th scope="row">原论文的特征距离</th><td>L2 距离</td><td>L1 距离</td></tr>
+            <tr><th scope="row">目标编码器</th><td>用指数移动平均（EMA）更新参数</td><td>用指数移动平均（EMA）更新参数</td></tr>
+          </tbody>
+        </table>
       </section>
       <section class="panel" id="uses">
         <h2>后来怎么用</h2>

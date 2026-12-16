@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#18192a">
   <title>DINO · 生成模型 101</title>
   <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="model-comparison.css">
   <link rel="stylesheet" href="dino-probabilities.css">
   <script src="dino-probabilities.js" defer></script>
   <script src="progress.js?v=3" defer></script>
@@ -26,7 +27,7 @@
       <span class="eyebrow">第 36 课 · 视觉表征</span>
       <h1>DINO</h1>
       <p class="paper-title">2021 年首次公开 · Emerging Properties in Self-Supervised Vision Transformers</p>
-      <p class="lesson-intro">从一张照片里裁出一大块和一小块。DINO 训练小块这一侧去猜大块这一侧给的一组分数，照片本身就能出这道题。</p>
+      <p class="lesson-intro">同一张照片，教师看到了整只狗，学生只看到了狗头。没有类别标签，学生能从局部画面预测教师对大图的判断吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
       <a href="#task">这是在做什么</a>
@@ -37,6 +38,7 @@
       <a href="#training">训练目标和公式</a>
       <a href="#figures">读论文原图</a>
       <a href="#figure-7">图 7 · 熵与 KL</a>
+      <a href="#comparison">DINO 三代的训练目标</a>
       <a href="#uses">后来怎么用</a>
       <a href="#dino-backbones">DINO 主干与图块尺寸</a>
     </nav>
@@ -184,6 +186,17 @@
           <a href="figures/read/dino-figs1.png" target="_blank" rel="noopener"><img src="figures/read/dino-figs1.png" alt="论文图 6 · 教师比学生更早学会分类吗，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>论文图 6 · 教师比学生更早学会分类吗</h3><p>横轴是训练轮数，纵轴是用邻近图片投票时，首选类别正确的百分比。橙色教师曲线前期高于蓝色学生曲线，后期两者逐渐接近。右表换了教师的更新办法，直接复制学生得到 0.1，采用移动平均得到 72.8。这组实验固定了其他设置，数值不能直接搬到其他模型。</p><a class="figure-source" href="https://arxiv.org/pdf/2104.14294v2#page=9">论文第 9 页 ↗</a></figcaption>
         </figure>
+      </section>
+      <section class="panel" id="comparison">
+        <h2 id="comparison-title">DINO 三代的训练目标</h2>
+        <table class="model-comparison" aria-labelledby="comparison-title">
+          <thead><tr><th scope="col">模型</th><th scope="col">希望学生学会什么</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#training">DINOv1</a></th><td>同一张照片经过不同裁剪后，学生和教师对各自整幅裁剪图的输出分布应尽可能接近。</td></tr>
+            <tr><th scope="row"><a href="dinov2.html">DINOv2</a></th><td>学生还要预测被遮挡图块的输出分布，使它接近教师在同一位置看到完整内容时的输出分布。</td></tr>
+            <tr><th scope="row"><a href="dinov3.html">DINOv3</a></th><td>在训练后期，学生还要保留参考教师算出的图块之间的相似程度。</td></tr>
+          </tbody>
+        </table>
       </section>
       <section class="panel" id="uses">
         <h2>后来怎么用</h2>

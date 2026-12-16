@@ -1,0 +1,20 @@
+.model-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.6;
+  text-align: left;
+  margin: 1rem 0;
+}
+.model-comparison :is(th, td) {
+  border: 1px solid var(--line);
+  padding: .65rem .8rem;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.model-comparison thead { background: var(--lilac); }
+.model-comparison tbody th { background: var(--paper); }
+.model-comparison a { color: var(--purple); white-space: nowrap; }
+@media (max-width: 520px) {
+  .model-comparison { font-size: .875rem; }
+  .model-comparison :is(th, td) { padding: .45rem .35rem; }
+}
