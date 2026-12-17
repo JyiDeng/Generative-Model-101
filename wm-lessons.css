@@ -1,0 +1,21 @@
+#loss-comparison, #wm-comparison { scroll-margin-top: 72px; min-width: 0; }
+.wm-slider { display: flex; align-items: center; gap: 1rem; margin: .8rem 0; }
+.wm-slider input { flex: 1; min-width: 0; accent-color: var(--purple); }
+.wm-slider output, .wm-pair b { color: var(--purple); font-weight: 700; }
+.wm-pair { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 235px),1fr)); gap: 12px; }
+.wm-pair > div { background: var(--lilac); border-radius: 12px; padding: 14px; }
+.wm-pair > div:first-child { background: var(--good-bg); }
+.wm-pair p:last-child { margin-bottom: 0; }
+.wm-scroll { overflow: auto; max-height: 72vh; border: 1px solid var(--line); border-radius: 12px; }
+.wm-scroll table { border-spacing: 0; width: 100%; min-width: 880px; table-layout: fixed; font-size: 15px; line-height: 1.55; }
+.wm-scroll :is(th,td) { padding: 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.wm-scroll th { background: var(--paper); }
+.wm-scroll th:first-child { width: 120px; position: sticky; left: 0; }
+.wm-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--lilac); }
+.wm-scroll thead th:first-child { z-index: 2; }
+.wm-scroll tr:hover td { background: var(--good-bg); }
+@media (max-width: 600px) {
+  .wm-scroll th:first-child { width: 88px; }
+  .wm-scroll table { min-width: 748px; font-size: 14px; }
+  .wm-scroll :is(th,td) { padding: 9px; }
+}

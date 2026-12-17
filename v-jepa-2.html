@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
+  <link rel="stylesheet" href="wm-lessons.css">
 </head>
 <body data-model="v-jepa-2">
   <header class="topbar">
@@ -35,6 +36,7 @@
       <a href="#figures">读论文原图</a>
       <a href="#uses">后来怎么用</a>
       <a href="#v-jepa-2-ac">V-JEPA 2-AC</a>
+      <a href="#loss-comparison">两种预测损失</a>
     </nav>
     <div class="lesson-body">
       <section class="panel" id="task">
@@ -166,6 +168,32 @@
           <li><strong>2025 年 · 机器人到达目标与取放</strong>。论文展示用目标图做规划，控制机械臂移动到目标位置或取放物体。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a></li>
           <li><strong>2025 年 · JEPA-WM 的对照</strong>。后续论文把 V-JEPA 2-AC 作为对照之一，比较不同预测训练和搜索设置。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a></li>
         </ul>
+      </section>
+      <section id="loss-comparison" class="panel">
+        <h2>Teacher Forcing Loss 和 Rollout Loss 怎样比较？</h2>
+        <p><strong>第一步输出的那组数，第二步可以直接拿来用。</strong>相机拍下第 1 帧，编码器把照片变成一张特征图。预测器读入这张特征图、夹爪状态和第一个动作，输出它估计的第 2 帧特征图。两张特征图的尺寸都是 16 × 16 × 1408，所以同一个预测器可以直接读取自己刚算出的结果。中间无需生成照片，也不用再经过视觉编码器。</p>
+        <p>假设夹爪连续向右推两次。下面只演示一个数怎样从第一步传到第二步。用杯子的位置代替整张特征图，单位为厘米。录像中杯子从 0 移到 2，再移到 4。为方便计算，假设模型在第二步总会给输入的位置加 2。</p>
+        <label for="cup-first">拖动滑块，改变模型对第 2 帧杯子位置的预测</label>
+          <div class="wm-slider"><input id="cup-first" type="range" min="0" max="6" value="3"><output for="cup-first" id="cup-value">3 厘米</output></div>
+          <div class="wm-pair">
+            <div><strong>Teacher Forcing Loss</strong><p>第二步读入实拍第 2 帧的位置 <b>2</b>。</p>
+            <p>预测第 3 帧位置<br><b>2 + 2 = 4</b></p><p>两次预测的绝对差取平均<br><span id="cup-tf">(|3 − 2| + |4 − 4|) / 2 = 0.5</span></p></div>
+            <div><strong>Rollout Loss</strong><p>第二步读入第一步输出的位置 <b id="cup-reuse">3</b>。</p>
+            <p>预测第 3 帧位置<br><b id="cup-next">3 + 2 = 5</b></p><p>只算第 3 帧的绝对差<br><span id="cup-roll">|5 − 4| = 1</span></p></div>
+          </div>
+        <p>试着把滑块从 3 调到 5。左边即使第一步猜偏了，第二步仍从录像里的 2 出发。右边从刚猜出的 5 出发，算出 7。训练时录像里有第 2 帧，右边刻意跳过它，让模型练习还没拍到下一帧时怎样继续预测。</p>
+        <p>论文图 6 从第 0 帧开始编号，右图第一步的紫色输出对应这里的第 2 帧预测。两边都使用同一个预测器，训练时把两项损失相加。<a href="jepa-wm.html#wm-comparison">查看四个世界模型的输入和输出</a></p>
+        <script>
+          document.getElementById('cup-first').addEventListener('input', event => {
+            const x = event.target.valueAsNumber;
+            const delta = Math.abs(x - 2);
+            document.getElementById('cup-value').textContent = x + ' 厘米';
+            document.getElementById('cup-reuse').textContent = x;
+            document.getElementById('cup-tf').textContent = `(|${x} − 2| + |4 − 4|) / 2 = ${delta / 2}`;
+            document.getElementById('cup-next').textContent = `${x} + 2 = ${x + 2}`;
+            document.getElementById('cup-roll').textContent = `|${x + 2} − 4| = ${delta}`;
+          });
+        </script>
       </section>
       <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
         <div>
