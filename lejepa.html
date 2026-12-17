@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeJEPA 与 SIGReg · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -58,17 +58,17 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>第 7 页 · 检查一批特征的分布</h3>
-          <a href="figures/read/lejepa-eqs22.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 206px" loading="lazy" src="figures/read/lejepa-eqs22.png" alt="第 7 页 · 检查一批特征的分布，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">SIGReg<sub>T</sub>(𝒜, {f<sub>θ</sub>(xₙ)}<sub>n=1</sub><sup>N</sup>) = (1/|𝒜|) ∑<sub>a∈𝒜</sub> T({aᵀ f<sub>θ</sub>(xₙ)}<sub>n=1</sub><sup>N</sup>)</div>
           <p>把 N 个输入 xₙ 经网络 f 编码。集合 A 存放随机单位方向，aᵀ 乘每个向量得到一组投影。T 是检验这一组数与目标分布差别的统计量。把每个方向的结果相加，除以方向数，得到 SIGReg。比如一批点全挤在横轴上，纵向投影全为零，就能发现这一方向缺少变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2511.08544#page=7">论文第 7 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (7) 同一张图的各次裁剪怎样比较</h3>
-          <a href="figures/read/lejepa-eqs71.png" target="_blank" rel="noopener"><img width="302" style="--read-width: 122px" loading="lazy" src="figures/read/lejepa-eqs71.png" alt="式 (7) 同一张图的各次裁剪怎样比较，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">(1/V) ∑<sub>v′=1</sub><sup>V</sup> ‖μₙ − z<sub>n,v′</sub>‖₂²</div>
           <p>n 标出一张原图，v′ 遍历它的 V 个视图。先对其中 Vɢ 个大视图的向量求平均得到 μₙ，再比较每个视图的向量 z 与这个均值的平方距离。假设只有两个大视图，编码分别是 1 和 3，平均是 2，两边各偏 1，平均平方距离就是 1。</p><a class="figure-source" href="https://arxiv.org/pdf/2511.08544#page=12">论文第 12 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>第 12 页 · 两个平均分别沿哪个方向算</h3>
-          <a href="figures/read/lejepa-eqs72.png" target="_blank" rel="noopener"><img width="457" style="--read-width: 91px" loading="lazy" src="figures/read/lejepa-eqs72.png" alt="第 12 页 · 两个平均分别沿哪个方向算，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>LeJEPA</sub> = (λ/V) ∑<sub>v=1</sub><sup>V</sup> SIGReg({z<sub>n,v</sub>}<sub>n=1</sub><sup>B</sup>) + ((1−λ)/B) ∑<sub>n=1</sub><sup>B</sup> ℒ<sub>pred</sub><sup>(Vg)</sup>({z<sub>n,v</sub>}<sub>v=1</sub><sup>V</sup>)</div>
           <p>B 是这批原图的张数。第一行固定视图编号，跨 B 张图检查分布，再平均 V 个结果。第二行固定原图，按上式比较它的不同视图，再平均 B 张原图。λ 和 1 − λ 是两部分的权重。所有图片都得到同一向量时，第二项为零，第一项会发现特征缺乏变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2511.08544#page=12">论文第 12 页 ↗</a>
         </div>
       </section>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>GOT-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (5) 两个约束各看什么</h3>
-          <a href="figures/read/got-jepa-eqs61.png" target="_blank" rel="noopener"><img width="421" style="--read-width: 271px" loading="lazy" src="figures/read/got-jepa-eqs61.png" alt="式 (5) 两个约束各看什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>mp</sub> = α ℒ<sub>inv</sub>(ω, ω̂) + β ℒ<sub>cov</sub>(ω<sub>exp</sub>)</div>
           <p>ω 和带帽的 ω 分别表示目标与预测。一致性损失要求两者接近，协方差项检查扩展特征 ωₑₓₚ 的不同分量是否过于相似。α、β 决定两项权重。若所有分量都重复同一串数，表示看起来很长，仍缺少独立的信息。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.14771#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

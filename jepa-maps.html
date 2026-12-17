@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Slow SVReg 与状态地图 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>逐个分量更新状态</h3>
-          <a href="figures/read/jepa-maps-eqs46.png" target="_blank" rel="noopener"><img width="451" style="--read-width: 347px" loading="lazy" src="figures/read/jepa-maps-eqs46.png" alt="逐个分量更新状态，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ẑ<sub>t+1</sub> = z<sub>t</sub> + c ⊙ f(z<sub>≤t</sub>, a<sub>t</sub>)</div>
           <p>zₜ 是当前向量，f 根据历史与动作 aₜ 预测变化。圆圈里的点表示把变化的每个分量乘以各自的系数 c，再加回当前向量。若同样预测增加 2，系数为 0.1 的位置只增加 0.2。系数由学习得到，不能单凭数值指定它表示哪件物体。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.35007#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

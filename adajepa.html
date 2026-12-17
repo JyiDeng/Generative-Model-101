@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>AdaJEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>测试时怎样用刚得到的观察更新模型</h3>
-          <a href="figures/read/adajepa-eqs43.png" target="_blank" rel="noopener"><img width="732" style="--read-width: 337px" loading="lazy" src="figures/read/adajepa-eqs43.png" alt="测试时怎样用刚得到的观察更新模型，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>ada</sub>(ℬ) = (1 / |ℬ|) ∑<sub>(oᵢ,aᵢ,oᵢ₊₁)∈ℬ</sub> ℓ(f<sub>θ</sub>(zᵢ, ℰ<sub>ψ</sub><sup>a</sup>(aᵢ)), sg(zᵢ₊₁))</div>
           <p>B 保存已经执行的动作和前后观察，分母是记录条数。f 从当前表示和经编码的动作预测后果，ℓ 比较预测与真实下一帧的表示。sg 表示更新时不沿答案分支回传。每次只改变指定的一部分参数，再用更新后的模型预测下一次动作。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.32026#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

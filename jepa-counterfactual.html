@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>反事实世界模型 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>同一次外部扰动怎样进入两个情境</h3>
-          <a href="figures/read/jepa-counterfactual-eqs44.png" target="_blank" rel="noopener"><img width="682" style="--read-width: 393px" loading="lazy" src="figures/read/jepa-counterfactual-eqs44.png" alt="同一次外部扰动怎样进入两个情境，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">s<sub>t+1</sub> = F<sub>s</sub>(s<sub>t</sub>, a<sub>t</sub>, ε<sub>t</sub>)</div>
           <p>sₜ 是起始状态，aₜ 是动作，εₜ 代表这次未知的外界影响，Fₛ 描述它们怎样共同决定下一状态。反事实问题要求保留这次扰动，同时换掉动作。若扰动的影响随动作改变，原动作下测到的偏差就不能直接加到另一条轨迹上。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.24778#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

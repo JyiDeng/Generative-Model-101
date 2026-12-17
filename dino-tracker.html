@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-Tracker · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (5) 在一段视频上训练哪些信号</h3>
-          <a href="figures/read/dino-tracker-eqs25.png" target="_blank" rel="noopener"><img width="610" style="--read-width: 393px" loading="lazy" src="figures/read/dino-tracker-eqs25.png" alt="式 (5) 在一段视频上训练哪些信号，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ = ℒ<sub>flow</sub> + λ₁ℒ<sub>dino-bb</sub> + λ₂ℒ<sub>rfm-bb</sub> + λ₃ℒ<sub>rfm-cc</sub> + λ₄ℒ<sub>prior</sub></div>
           <p>flow 用短时运动估计约束跟踪位置。dino-bb 和 rfn-bb 分别利用原特征和修正特征里的双向最近邻配对，rfn-cc 还要求往返跟踪能回到起点附近。prior 限制修正后特征的长度和方向偏离原特征太多。四个 λ 分别调节后四项的权重。遮挡前后的配对能提供短时运动缺少的联系。</p><a class="figure-source" href="https://arxiv.org/pdf/2403.14548#page=8">论文第 8 页 ↗</a>
         </div>
         <h3>本课算例</h3>

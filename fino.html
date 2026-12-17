@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>FINO 与元数据引导 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (4) 元数据怎样加入训练</h3>
-          <a href="figures/read/fino-eqs31.png" target="_blank" rel="noopener"><img width="725" style="--read-width: 403px" loading="lazy" src="figures/read/fino-eqs31.png" alt="式 (4) 元数据怎样加入训练，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ(x) = ℒ<sub>DINO</sub>(x) + ℒ<sub>iBOT</sub>(x) + λ<sub>SIGReg</sub> ℒ<sub>SIGReg</sub>(x) + ∑<sub>t∈ℳ</sub> λ<sub>meta</sub><sup>(t)</sup> ℒ<sub>meta</sub><sup>(t)</sup>(x)</div>
           <p>x 是输入，x′ 表示图中的另一种输入处理。DINO 比较整图，iBOT 比较被遮图块，SIGReg 约束特征分布。最后的求和逐个加入元数据任务，c 是对应标签，λ 调节各项强度。先分清优化哪个模块。预测头学习辨认元数据，反向传播到编码器时，作者对指定任务改变梯度方向。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.05107#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

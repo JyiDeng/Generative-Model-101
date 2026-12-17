@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LpWM 与稀疏表示 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 哪一项会影响零值的数量</h3>
-          <a href="figures/read/lpwm-eqs41.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 558px" loading="lazy" src="figures/read/lpwm-eqs41.png" alt="式 (1) 哪一项会影响零值的数量，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">min<sub>θ,ϕ</sub> ‖ẑ<sub>t+1</sub> − z<sub>t+1</sub>‖₂ + λ<sub>RDMReg</sub> · ℛ(z<sub>t+1</sub>)</div>
           <p>编码器参数 θ 与预测器参数 ϕ 一起训练。带帽子的 z 是动作后的预测，另一项是实际观察的编码。两者按欧氏距离比较。R 将一批编码投到随机方向上，比较投影与经过截断的参考分布。λ 控制分布约束的影响。零值占比是训练后另行统计的量。</p><a class="figure-source" href="https://arxiv.org/pdf/2608.22764#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

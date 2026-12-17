@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>A-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 与式 (2) 怎样抽取遮挡方式</h3>
-          <a href="figures/read/a-jepa-eqs59.png" target="_blank" rel="noopener"><img width="439" style="--read-width: 131px" loading="lazy" src="figures/read/a-jepa-eqs59.png" alt="式 (1) 与式 (2) 怎样抽取遮挡方式，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">p ∼ Bernoulli(f(s))， M = Time-frequency(I, r) 若 p = 1，M = Block(I, r) 若 p = 0</div>
           <p>s 表示训练进度，函数 f 给出此时选择时频遮挡的概率。伯努利抽样得到的 p 只能是 0 或 1。p 为 1 时在输入 I 上遮掉部分频率和时段，为 0 时采用块遮挡，r 控制遮挡比例。哪一类缺口更常见会随训练进度变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2311.15830#page=3">论文第 3 页 ↗</a>
         </div>
         <p>练习中给出的是选择概率，若 f(s) 为 0.7，抽到普通块遮挡的概率是 1 − 0.7 = 0.3。</p>

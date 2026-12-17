@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>TS-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,12 +56,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (11) 预测器一次需要几步指令</h3>
-          <a href="figures/read/ts-jepa-eqs62.png" target="_blank" rel="noopener"><img width="432" style="--read-width: 278px" loading="lazy" src="figures/read/ts-jepa-eqs62.png" alt="式 (11) 预测器一次需要几步指令，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">z<sub>i,k+Kₚ</sub> = 𝒫(z<sub>i,k</sub> | ũ<sub>i,k</sub>, …, ũ<sub>i,k+Kₚ−1</sub>)</div>
           <p>i 标出样本，k 是起点，Kₚ 表示推演长度。预测器 P 接收当前状态特征 z 和从 k 到 k + Kₚ − 1 的指令序列，返回末端状态的表示。相同起点配不同指令就可以得到不同结果。</p><a class="figure-source" href="https://arxiv.org/pdf/2406.04853#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (13) 逐时刻对照方向</h3>
-          <a href="figures/read/ts-jepa-eqs77.png" target="_blank" rel="noopener"><img width="460" style="--read-width: 181px" loading="lazy" src="figures/read/ts-jepa-eqs77.png" alt="式 (13) 逐时刻对照方向，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">arg min<sub>θ,φ</sub> (1/K<sub>s</sub>) ∑<sub>k=1</sub><sup>K<sub>s</sub></sup> ⟨z̃<sub>i,k+1</sub>, z<sub>i,k+1</sub>⟩ / (‖z̃<sub>i,k+1</sub>‖₂ · ‖z<sub>i,k+1</sub>‖₂)</div>
           <p>角括号表示点积，分母是两个向量长度的乘积。Kₛ 是参与平均的时间步数。原文式中印的是余弦相似度的平均并写了 arg min。按这个式子直接最小化会让方向远离。若目标是让方向接近，可以最大化相似度，或最小化下方示例里的 1 减相似度。两种写法的区别在优化方向。</p><a class="figure-source" href="https://arxiv.org/pdf/2406.04853#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

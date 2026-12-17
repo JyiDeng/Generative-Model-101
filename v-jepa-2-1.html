@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA 2.1 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -51,25 +51,28 @@
       <section class="panel" id="method">
         <h2>方法与步骤</h2>
         <p>给每个小块加入位置和输入类型信息。学生只编码可见块，将中间几层的输出合并压缩，再添加代表缺口的标记。预测器同时处理两类位置。训练时分开计算遮挡位置和可见位置的差距。</p>
-        <h3>为什么要读中间层</h3>
-        <p>同一个图块在较浅的层和较深的层会有不同的特征。深层监督让学生在多个指定层接收教师的目标，因而训练信号能直接到达中间层。可以对照图 5，检查添加这一步后分割与分类各有什么变化。</p>
+        <h3>V-JEPA 2.1 的层级指什么</h3>
+        <p>图 4 上方的学生编码器取出三个中间层和最后一层的特征。它把同一位置的四组向量拼起来，再用一个小网络压缩。预测器给出四组预测，分别与教师对应层的特征比较。每层都算可见和遮挡两项损失。这里的层级指网络深度。仅凭这种训练方式，无法断定各层分别表示边缘、部件和物体。</p>
+        <h3>杯沿已经看得见，学生还要预测什么？</h3>
+        <p>假设学生只看见一小段白色弧线，杯身被遮住了。教师能看到整只杯子，它在弧线位置算出的向量可以包含杯身的信息。学生要根据残留的线索，估计教师在这个位置会输出什么向量。只给遮挡块打分时，学生即使能用弧线猜出杯身，也没有直接练习让弧线位置本身保留这些信息。</p>
+        <p>离遮挡区很远时，学生和教师看到的局部内容很相似，学生可能直接复制已有特征。作者让边界附近的可见块占更大比重，希望边界两侧的特征保持连贯。论文表 1 中，加入这项训练后，ADE20K 分割成绩从 22.2 升至 33.9，SSv2 动作识别准确率从 72.8% 降至 62.5%。图 5 显示再加多层监督后，动作识别成绩回升。</p>
       </section>
       <section class="panel" id="training">
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 先对被遮位置计算</h3>
-          <a href="figures/read/v-jepa-2-1-eqs73.png" target="_blank" rel="noopener"><img width="696" style="--read-width: 267px" loading="lazy" src="figures/read/v-jepa-2-1-eqs73.png" alt="式 (1) 先对被遮位置计算，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>predict</sub> = (1/|M|) ∑<sub>i∈M</sub> ‖P<sub>ϕ</sub>(E<sub>θ</sub>(x), Δ<sub>y</sub>)<sub>i</sub> − sg(E<sub>θ̄</sub>(y)<sub>i</sub>)‖₁</div>
           <p>M 是被遮位置集合，竖线夹住集合表示位置数。E 把可见输入 x 编码，P 结合目标位置标记 Δᵧ 给出各格预测。下标 i 选一格，sg 阻止梯度沿完整视频 y 的教师分支回传。每格算绝对差之和，再对 M 中各格取平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (2) 可见的格子也要预测</h3>
-          <a href="figures/read/v-jepa-2-1-eqs23.png" target="_blank" rel="noopener"><img width="680" style="--read-width: 313px" loading="lazy" src="figures/read/v-jepa-2-1-eqs23.png" alt="式 (2) 可见的格子也要预测，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>context</sub> = (1/|C|) ∑<sub>i∈C</sub> λ<sub>i</sub> ‖P<sub>ϕ</sub>(E<sub>θ</sub>(x), Δ<sub>y</sub>)<sub>i</sub> − sg(E<sub>θ̄</sub>(y)<sub>i</sub>)‖₁</div>
           <p>C 是可见位置集合。学生只看到局部，教师能参考完整画面，所以即使两边都看到了球，教师对球的编码也可能包含远处球门的信息。λᵢ 是分给第 i 格的权重。每格乘完权重再求和，分母仍是可见位置数。训练把这项加到被遮位置的损失上。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 近处和远处的权重怎样变</h3>
-          <a href="figures/read/v-jepa-2-1-eqs69.png" target="_blank" rel="noopener"><img width="610" style="--read-width: 328px" loading="lazy" src="figures/read/v-jepa-2-1-eqs69.png" alt="式 (3) 近处和远处的权重怎样变，放大论文原式"></a>
-          <p>dₘᵢₙ 是从可见位置 i 到最近被遮位置的距离，λ 决定总体强度。若距离分别为 1 和 4，权重分别是 λ 和 λ 的一半。靠近缺口的可见格得到更大的权重。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=7">论文第 7 页 ↗</a>
+          <div class="paper-equation" tabindex="0">λ<sub>i</sub> = λ / √(d<sub>min</sub>(i, M))</div>
+          <p>dₘᵢₙ 是从可见位置 i 到最近被遮位置的时空距离，按块计数，λ 决定总体强度。若距离分别为 1 和 4，权重分别是 λ 和 λ 的一半。靠近缺口的可见格得到更大的权重。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.14482#page=7">论文第 7 页 ↗</a>
         </div>
       </section>
       <section class="panel" id="figures">
@@ -140,7 +143,7 @@
             </div>
             <p class="feedback" role="status"></p>
           </fieldset>
-          <fieldset class="question" data-number="5" data-answer="0" data-explanation="分母随距离减小而减小。">
+          <fieldset class="question" data-number="5" data-answer="0" data-explanation="距离越小，权重越大。固定 λ = 1，距离从 4 缩到 1，分母从 2 降到 1，权重就从 1/2 升到 1。">
             <legend>5. 可见块距离缺口越近，其权重怎样变？</legend>
             <div class="answers">
               <label class="option"><input type="radio" name="q5" value="0"><span>越大</span></label>

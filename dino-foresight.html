@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-Foresight · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 预测偏一点和偏很多怎样计分</h3>
-          <a href="figures/read/dino-foresight-eqs26.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 317px" loading="lazy" src="figures/read/dino-foresight-eqs26.png" alt="式 (2) 预测偏一点和偏很多怎样计分，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">L(x,y) = ∑<sub>d=1</sub><sup>D</sup> ℓ(x<sub>d</sub> − y<sub>d</sub>)，当 |u| ＜ β 时 ℓ(u) = u² / (2β)，其余情况 ℓ(u) = |u| − β/2</div>
           <p>x、y 是两组 D 维特征。对第 d 个分量先算绝对差。差小于正数 β 时，平方后乘 0.5 再除以 β。否则只从绝对差中减去半个 β。取 β 为 1，差为 0.2 时贡献 0.02，差为 3 时贡献 2.5。最后按维度相加。大偏差区间用直线增长，能减轻少数位置对训练的影响。</p><a class="figure-source" href="https://arxiv.org/pdf/2412.11673#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DETR 与集合预测 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 给预测框找唯一的配对</h3>
-          <a href="figures/read/detr-eqs32.png" target="_blank" rel="noopener"><img width="658" style="--read-width: 265px" loading="lazy" src="figures/read/detr-eqs32.png" alt="式 (1) 给预测框找唯一的配对，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">σ̂ = arg min<sub>σ∈𝔖ₙ</sub> ∑<sub>i=1</sub><sup>N</sup> ℒ<sub>match</sub>(yᵢ, ŷ<sub>σ(i)</sub>)</div>
           <p>yᵢ 是第 i 个标准答案，带帽子的 y 是预测。把答案补上空目标后共有 N 项。σ 表示一种排列，匹配代价衡量类别与位置是否合适。把每种排列的代价求和，arg min 选出总数最小的那种。同一个预测不能同时分给两辆车。配对确定后再训练各个框。</p><a class="figure-source" href="https://arxiv.org/pdf/2005.12872#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

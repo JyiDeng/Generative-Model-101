@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-WM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -74,12 +74,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 训练时比较两张特征网格</h3>
-          <a href="figures/read/dino-wm-eqs21.png" target="_blank" rel="noopener"><img width="442" style="--read-width: 238px" loading="lazy" src="figures/read/dino-wm-eqs21.png" alt="式 (1) 训练时比较两张特征网格，放大论文原式"></a>
-          <p>o 是观测，a 是动作，t 是当前时刻，H 决定回看多长的历史。enc 把各帧变成图块向量，ϕ 把动作编码成预测器能读的向量。p 据此预测下一帧，右侧用真实下一帧编码提供答案。双竖线外的平方表示把所有位置和分量的差平方后相加。视觉编码器固定，学习的是动作怎样改变这些特征。</p><a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=5">论文第 5 页 ↗</a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>pred</sub> = ‖p<sub>θ</sub>(enc<sub>θ</sub>(o<sub>t−H:t</sub>), ϕ(a<sub>t−H:t</sub>)) − enc<sub>θ</sub>(o<sub>t+1</sub>)‖²</div>
+          <p>o 是观测，a 是动作，t 是当前时刻，H 决定回看多长的历史。enc 把各帧变成图块向量，ϕ 把动作编码成预测器能读的向量。p 据此预测下一帧的图块特征，右侧用真实下一帧编码提供答案。双竖线外的平方表示把所有位置和分量的差平方后相加。视觉编码器固定，学习的是动作怎样改变这些特征。</p><a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>第 5 页 · 规划怎样用预测器</h3>
-          <a href="figures/read/dino-wm-eqs63.png" target="_blank" rel="noopener"><img width="401" style="--read-width: 127px" loading="lazy" src="figures/read/dino-wm-eqs63.png" alt="第 5 页 · 规划怎样用预测器，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">C = ‖ẑ<sub>T</sub> − z<sub>g</sub>‖²， ẑ<sub>t</sub> = p(ẑ<sub>t−1</sub>, a<sub>t−1</sub>)， ẑ₀ = enc(o₀)， z<sub>g</sub> = enc(o<sub>g</sub>)</div>
           <p>把起始图和目标图分别编码成起点和 zɢ。按候选动作 a 反复调用 p，把上一步的预测接回去。T 步后才比较终点和目标，C 是两者的平方距离。两条路线即使经过不同地方也可能同分。若希望限制中途行为，就要另外检查途中状态。</p><a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=5">论文第 5 页 ↗</a>
         </div>
       </section>
@@ -90,10 +90,11 @@
           <a href="figures/dino-wm/1.webp" target="_blank" rel="noopener"><img src="figures/dino-wm/1.webp" alt="原论文图 2 · 候选动作怎样同目标图比较，打开大图" width="1384" height="432" decoding="async"></a>
           <figcaption>
             <h3>原论文图 2 · 候选动作怎样同目标图比较</h3>
-            <ul>
-              <li>左端 o 表示观察图，t 是当前时刻，左侧小标的历史范围表示模型看几帧。DINOv2 从中读出 z，也就是一排图块表示。中间的 P<sub>θ</sub> 是预测器，θ 是它的参数。它读入状态和黄色圈中的动作 a，逐步生成 ẑ。k 表示往前读取的历史步数。每次生成的 ẑ 会传给下一步。</li>
-              <li>右边 o<sub>g</sub> 是目标图，g 标记目标。目标经同一视觉网络读成 z<sub>g</sub>。黄色虚框比较预测到的 ẑ<sub>T</sub> 和它，T 是最后一步。上面 Actions optimized at test-time 表示用这份代价在规划时调整候选动作。</li>
-            </ul>
+            <p><strong>先找到蓝色区域。</strong>WM 是世界模型的简称。蓝色区域里反复出现的 p<sub>θ</sub> 是同一个预测器，每调用一次，就根据动作算出下一步的图块特征。左端的 k 表示回看的历史步数。每排小方格代表一帧的特征网格。图中省略了动作编码器 ϕ，它在动作圆圈和预测器之间。</p>
+            <div class="paper-equation">教学示意 · 训练时的一步<br>当前图 oₜ → DINOv2 → zₜ<br>动作 aₜ → ϕ → 动作向量<br>zₜ 和动作向量 → p<sub>θ</sub> → 预测特征 ẑₜ₊₁<br>实拍下一帧 oₜ₊₁ → DINOv2 → 真实特征 zₜ₊₁</div>
+            <p>训练时把最后两行的结果逐格比较。这里为方便只画一帧历史。原图画的是规划，机器人还没执行候选动作，拿不到 oₜ₊₁。右上角 o<sub>g</sub> 是事先给的目标照片，可以拍在更晚的时刻。</p>
+            <p><strong>把现在记作第 0 步，试推两次。</strong>假设只看一个特征分量，目标是 5。方案甲预测它从 0 变成 4，再变成 2。方案乙预测它从 0 变成 1，再变成 5。第一步甲更近。设 T = 2，右下橙框只比较第二步，甲得 (2 − 5)² = 9，乙得 0，所以选乙。实际计算会把所有图块各分量的平方差加起来。机器人可以先执行乙的第一步，拍照后重新规划。</p>
+            <p>预测器输出特征，规划器交给机器人的是动作。论文为展示预测效果，另用解码器把特征画成图片。<a href="jepa-wm.html#figures">对照 JEPA-WM 图 1，查看训练时的真实下一帧和 DINOv3 实验。</a></p>
             <a class="figure-source" href="https://arxiv.org/pdf/2411.04983v2#page=4">原论文 PDF 第 4 页 ↗</a>
           </figcaption>
         </figure>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -77,7 +77,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 从可见视频预测遮住的部分</h3>
-          <a href="figures/read/v-jepa-eqs11.png" target="_blank" rel="noopener"><img width="430" style="--read-width: 277px" loading="lazy" src="figures/read/v-jepa-eqs11.png" alt="式 (1) 从可见视频预测遮住的部分，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">min<sub>θ,ϕ</sub> ‖P<sub>ϕ</sub>(E<sub>θ</sub>(x), Δ<sub>y</sub>) − sg(E<sub>θ̄</sub>(y))‖₁</div>
           <p>x 表示可见内容，y 是要预测的内容，Δᵧ 给出目标在视频中的位置。E 是编码器，θ 是其参数。预测器 P 用参数 ϕ 把可见特征和位置映射成预测。带横线的 θ 来自编码器参数的移动平均。sg 保留数值，阻止损失沿目标分支回传。下标 1 表示对应分量的绝对差之和。比如预测 (2, 4)，目标 (1, 6)，损失为 1 + 2 = 3。若按 I-JEPA 的平方距离计算，同一对数会得到 5。</p><a class="figure-source" href="https://arxiv.org/pdf/2404.08471v1#page=3">论文第 3 页 ↗</a>
         </div>
       </section>

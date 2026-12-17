@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO-world 与通用视频预测 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (4) 未来查询能读到哪一帧</h3>
-          <a href="figures/read/dino-world-eqs27.png" target="_blank" rel="noopener"><img width="734" style="--read-width: 438px" loading="lazy" src="figures/read/dino-world-eqs27.png" alt="式 (4) 未来查询能读到哪一帧，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">min<sub>θ</sub> ℒ(x<sub>t+1,i′,j′</sub>, Predictor<sub>θ</sub>(X<sub>1:t</sub>, T<sub>1:t</sub>, (τ<sub>t+1</sub>, i′, j′)))，∀ i′, j′，t ∈ {1,…,T−1}</div>
           <p>X 和 T 分别给出截至 t 的历史特征与时间信息。括号里的时间和两个空间坐标指定下一帧中要问的位置，j′ 标记其中一格。预测器用参数 θ 产生该格的向量，与真实下一帧的对应向量 x 比较。L 采用平滑绝对差，小误差按平方计，大误差线性增长。视频共有 T 帧时可以并行训练 T − 1 个相邻帧对。</p><a class="figure-source" href="https://arxiv.org/pdf/2507.19468#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

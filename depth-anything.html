@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Depth Anything · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -74,7 +74,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (9) 怎样保留语义信息</h3>
-          <a href="figures/read/depth-anything-eqs30.png" target="_blank" rel="noopener"><img width="444" style="--read-width: 188px" loading="lazy" src="figures/read/depth-anything-eqs30.png" alt="式 (9) 怎样保留语义信息，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>feat</sub> = 1 − (1 / HW) ∑<sub>i=1</sub><sup>HW</sup> cos(fᵢ, f′ᵢ)</div>
           <p>H 和 W 表示特征网格高宽。fᵢ 和 f′ᵢ 来自深度模型和固定的语义编码器。cos 计算同一位置两个向量的夹角余弦，先对所有位置平均，再用 1 减去平均数。若两格分别为 0.8 和 0.6，结果是 0.3。训练深度时另有深度监督，这一式负责特征对齐。</p><a class="figure-source" href="https://arxiv.org/pdf/2401.10891v2#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

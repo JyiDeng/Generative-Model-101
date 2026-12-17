@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA-WM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -75,12 +75,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 一个批次怎样训练</h3>
-          <a href="figures/read/jepa-wm-eqs74.png" target="_blank" rel="noopener"><img width="712" style="--read-width: 255px" loading="lazy" src="figures/read/jepa-wm-eqs74.png" alt="式 (1) 一个批次怎样训练，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ = (1/B) ∑<sub>b=1</sub><sup>B</sup> L[P<sub>θ</sub>(E<sub>ϕ,θ</sub>(o<sub>t−w:t</sub><sup>b</sup>), A<sub>θ</sub>(a<sub>t−w:t</sub><sup>b</sup>)), E<sub>ϕ,θ</sub>(o<sub>t+1</sub><sup>b</sup>)]</div>
           <p>上标 b 选出 B 段记录中的一段，w 决定可见历史。E 编码观察 o，A 编码动作 a，P 接收两种编码，预测时刻 t + 1 的状态。θ 与 ϕ 标出不同模块的参数。内层 L 比较预测和下一次真实观察的编码，外层把 B 个结果平均。训练阶段能拿到下一次观察，实际规划时只能继续推算。</p><a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (2) 规划可以考虑机器人自身状态</h3>
-          <a href="figures/read/jepa-wm-eqs75.png" target="_blank" rel="noopener"><img width="754" style="--read-width: 450px" loading="lazy" src="figures/read/jepa-wm-eqs75.png" alt="式 (2) 规划可以考虑机器人自身状态，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">L<sub>o</sub><sup>p</sup>(o<sub>t</sub>, a<sub>t:t+H−1</sub>, o<sub>g</sub>) = (L<sub>vis</sub> + αL<sub>prop</sub>)(G<sub>θ,ϕ</sub>(o<sub>t</sub>, a<sub>t:t+H−1</sub>), E<sub>ϕ,θ</sub>(o<sub>g</sub>))</div>
           <p>从当前观察 oₜ 出发，把 H 步候选动作交给 G 推演。用 E 编码目标观察 oɢ。视觉差距记作 Lᵥᵢₛ，自身状态差距记作 Lₚᵣₒₚ。α 取 0 时只看画面。若两条路线的视觉差距都是 1，自身状态差距分别为 2 和 4，取 α = 0.5 后两条路线的分数分别为 2 和 3。</p><a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=5">论文第 5 页 ↗</a>
         </div>
       </section>
@@ -91,10 +91,12 @@
           <a href="figures/jepa-wm/1.webp" target="_blank" rel="noopener"><img src="figures/jepa-wm/1.webp" alt="原论文图 1 · 怎么训练预测器，怎么拿它来找动作，打开大图" width="1320" height="449" decoding="async"></a>
           <figcaption>
             <h3>原论文图 1 · 怎么训练预测器，怎么拿它来找动作</h3>
-            <ul>
-              <li>左侧 Training 中，oₜ 到 oₜ₊₃ 是记录的相邻观察，t 是当前时刻。图中的 E<sub>θ</sub> 是编码部分，负责把观察改写成 zₜ 等特征。P<sub>θ</sub> 读取已有特征和动作，给 ẑₜ₊₁ 等预测。θ 标注可学参数，正文另外用 ϕ 区分固定的视觉编码器参数。橙框里的 L 把每步预测与实际观察的特征对照。</li>
-              <li>右侧 Planning 从 oₜ 出发。F<sub>θ</sub> 表示按候选动作连续运行预测器，H 是计划步数。o<sub>g</sub> 是目标图，z<sub>g</sub> 是读出的特征。L<sub>p</sub> 比较预测终点与目标。橙色动作圈说明规划调的是候选动作。</li>
-            </ul>
+            <p><strong>左半图先看第一对方块。</strong>假设机器人把夹爪往上移。蓝色 E 把录像中的每帧变成一组数。灰色 zₜ 和上移动作一起送入蓝色 P，得到带帽子的 ẑₜ₊₁。橙色 L 把它和录像下一帧算出的 zₜ₊₁ 比较。再往后预测一步时，P 可以读到真实的 zₜ₊₁。训练时这样使用真实历史，论文称为 teacher forcing。</p>
+            <div class="paper-equation">左图训练第二步时可用实拍帧的 zₜ₊₁<br>右图规划第二步时只能用预测的 ẑₜ₊₁</div>
+            <p><strong>右半图沿黑箭头走。</strong>图中 F<sub>θ</sub> 表示连续调用预测器。H 是候选动作的步数。从起点图出发，第一次调用 P 预测夹爪上移后的状态。把预测结果和下一个候选动作交给同一个 P，连续预测 H 步。最右侧的 E 单独处理目标照片。橙色虚线框比较最终预测和目标。换一组动作再算一次，规划器保留代价较低的方案。图中省略了动作编码器和可选的机器人自身状态编码器。</p>
+            <h3>换掉 DINOv2，规划会更准吗？</h3>
+            <p><a href="dino-wm.html#figures">DINO-WM</a> 是这套流程的一个具体做法，固定 DINOv2，逐块预测下一帧特征。它在 2024 年公开，<a href="https://arxiv.org/abs/2508.10104">DINOv3</a> 在 2025 年才发布。JEPA-WM 作者沿用这套流程，替换视觉编码器，也比较了怎样输入动作，以及规划时要不要给夹爪位置等信息单独打分。式 (1) 的 ϕ 在本篇表示固定的视觉编码器参数，动作编码器写作 A<sub>θ</sub>。</p>
+            <p><a href="https://arxiv.org/pdf/2512.24497v4">论文的视觉编码器对比实验</a>中，DINOv3 在 RoboCasa 和 DROID 这类接近真实拍摄的画面上优势明显。在简化的 Wall 环境中，DINOv3 训练更久，规划成功率仍较低。<a href="lewm.html#figures">LeWM</a> 则直接用动作录像从头训练视觉编码器。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2512.24497v4#page=3">原论文 PDF 第 3 页 ↗</a>
           </figcaption>
         </figure>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Causal-JEPA 与对象遮挡 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (5) 只比较哪些物体</h3>
-          <a href="figures/read/causal-jepa-eqs42.png" target="_blank" rel="noopener"><img width="432" style="--read-width: 170px" loading="lazy" src="figures/read/causal-jepa-eqs42.png" alt="式 (5) 只比较哪些物体，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>mask</sub> = 𝔼[∑<sub>τ∈𝒯</sub> ∑<sub>i=1</sub><sup>N</sup> 𝟙[z̃<sub>τ</sub><sup>i</sup> ≠ z<sub>τ</sub><sup>i</sup>] ‖ẑ<sub>τ</sub><sup>i</sup> − z<sub>τ</sub><sup>i</sup>‖₂²]</div>
           <p>τ 遍历时刻集合，i 遍历 N 个物体。横线标出的输入特征与原特征不同，方括号前的指示量才取 1。此时才计入预测值与原特征之间的平方距离。对时刻和物体求和，再对抽到的样本取平均。没有被替换的物体仍可以给预测器提供上下文。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.11389#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>La-JEPA 与机器人策略 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 视觉和动作各有一个速度目标</h3>
-          <a href="figures/read/la-jepa-eqs58.png" target="_blank" rel="noopener"><img width="608" style="--read-width: 540px" loading="lazy" src="figures/read/la-jepa-eqs58.png" alt="式 (2) 视觉和动作各有一个速度目标，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ = 𝔼[MSE(v̂<sub>f</sub>, x̂<sub>fut</sub> − ε<sub>f</sub>) + MSE(v̂<sub>a</sub>, A − ε<sub>a</sub>)]</div>
           <p>y 与 A 分别表示未来视觉特征和动作序列，ε 是各自的随机起点。带帽子的 v 是网络预测的变化方向。MSE 对预测速度与从噪声指向真实数据的向量计算均方差。两个任务分别算完再相加，最后对随机样本取平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2611.08156#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

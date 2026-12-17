@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv3 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -87,7 +87,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 先训练整图与图块</h3>
-          <a href="figures/read/dinov3-eqs7.png" target="_blank" rel="noopener"><img width="676" style="--read-width: 389px" loading="lazy" src="figures/read/dinov3-eqs7.png" alt="式 (1) 先训练整图与图块，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>Pre</sub> = ℒ<sub>DINO</sub> + ℒ<sub>iBOT</sub> + 0.1 × ℒ<sub>DKoleo</sub></div>
           <p>Pre 表示预训练。DINO 让学生和教师对同一张照片的不同裁剪给出接近的整图原型分布。iBOT 让学生预测被遮位置在教师眼中的原型分布。两项都用交叉熵，也就是用教师概率为学生的负对数概率加权。DKoleo 是分布式近邻约束，作者把 16 个整图向量分成一组，惩罚不同样本的最近邻距离过小，系数为 0.1。前一课列出了这三项各自的算法。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=10">论文第 10 页 ↗</a>
         </div>
         <div class="original-math">
@@ -95,12 +95,12 @@
 <p>假设每张照片分成 256 块，每块有 1024 个数。把每行调到长度 1，得到 256 行、1024 列的 X。用 X 乘以它的转置，得到 256 行、256 列的 Gram 矩阵，共 65,536 个数。第 37 行记录第 37 块和所有位置的余弦相似度。把这一行排回 16 × 16 的网格，就得到一张热图。换一行就换了参考位置，一共能画 256 张。</p>
 <p>例如第 37 块是前轮，假设它与自身的相似度是 1，与后轮是 0.92，与天空只有 0.03。两个车轮都会比较亮。若改选天空，亮区就可能移到上方。<a class="text-link" href="#fig5">图 5</a> 另用整图 CLS 作参考，<a class="text-link" href="#fig6">图 6</a> 和<a class="text-link" href="#fig10">图 10</a> 则从图块中选一个参考点。</p>
           <h3>式 (2) 怎样从图块算出一张关系表</h3>
-          <a href="figures/read/dinov3-eqs8.png" target="_blank" rel="noopener"><img width="651" style="--read-width: 437px" loading="lazy" src="figures/read/dinov3-eqs8.png" alt="式 (2) 怎样从图块算出一张关系表，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>Gram</sub> = ‖X<sub>S</sub> · X<sub>S</sub>ᵀ − X<sub>G</sub> · X<sub>G</sub>ᵀ‖<sub>F</sub>²</div>
           <p>把一张大裁剪切成 P 块，每个位置有 d 个数。学生矩阵 Xₛ 与 Gram 教师矩阵 Xɢ 都有 P 行、d 列，每行都除以自己的长度。右上角 T 表示交换行列。一个矩阵乘自己的转置，结果是 P 行 P 列，第 i 行第 j 列是两个位置向量的点积。下标 F 和平方表示把两张表对应格子的差逐个平方再求和。只对大裁剪算这项。把两张表分别展开成长向量，这个结果就等于它们之间欧氏距离的平方。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 哪些教师在何时起作用</h3>
-          <a href="figures/read/dinov3-eqs9.png" target="_blank" rel="noopener"><img width="709" style="--read-width: 408px" loading="lazy" src="figures/read/dinov3-eqs9.png" alt="式 (3) 哪些教师在何时起作用，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>Ref</sub> = w<sub>D</sub> ℒ<sub>DINO</sub> + ℒ<sub>iBOT</sub> + w<sub>DK</sub> ℒ<sub>DKoleo</sub> + w<sub>Gram</sub> ℒ<sub>Gram</sub></div>
           <p>Ref 表示后期细化。原有教师持续对学生参数做指数移动平均，给整图与图块任务提供答案。另存一份较早的教师作为 Gram 教师。作者在训练一百万步后引入关系表，附录给出的设置是每一万步用当时的移动平均教师刷新一次，最多三次。w<sub>D</sub> 和 w<sub>DK</sub> 调整整图项和近邻项的比重，iBOT 前的系数为 1，w<sub>Gram</sub> 取 2。部署时直接读取训练好的编码器，无需再提供教师。</p><a class="figure-source" href="https://arxiv.org/pdf/2508.10104v1#page=12">论文第 12 页 ↗</a>
         </div>
       <h3 id="href-loss">L<sub>HRef</sub> 和 L<sub>Ref</sub> 差在哪里？</h3>

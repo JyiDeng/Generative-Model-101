@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>EB-JEPA 实验课 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (3) 预测视频时逐帧检查什么</h3>
-          <a href="figures/read/eb-jepa-eqs52.png" target="_blank" rel="noopener"><img width="597" style="--read-width: 253px" loading="lazy" src="figures/read/eb-jepa-eqs52.png" alt="式 (3) 预测视频时逐帧检查什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>video</sub> = ∑<sub>t=1</sub><sup>T−1</sup> ‖g<sub>ϕ</sub>(z<sub>t−w:t</sub>) − z<sub>t+1</sub>‖₂² + λℛ(z<sub>1:T</sub>)</div>
           <p>t 沿着 T 帧视频移动。g 利用最近 w 步的表示预测下一帧，再与真实的 zₜ₊₁ 算平方距离。R 检查整段特征，λ 决定它在目标中的比重。这个式子衡量训练过程，走到目标的比例要在执行计划后统计。</p><a class="figure-source" href="https://arxiv.org/pdf/2602.03604#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeJEPA 何时能恢复真实状态 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 理论里假设了什么</h3>
-          <a href="figures/read/jepa-theory-eqs38.png" target="_blank" rel="noopener"><img width="648" style="--read-width: 275px" loading="lazy" src="figures/read/jepa-theory-eqs38.png" alt="式 (2) 理论里假设了什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">min<sub>h</sub> ℒ(h) = 𝔼[‖h(x′) − h(x)‖²]， h(x) ∼ 𝒩(0, I<sub>N</sub>)</div>
           <p>h 把隐藏状态 z 映射成表示，z′ 是与它配对的状态。左侧取两种表示平方距离的期望。右侧要求 h(z) 服从均值为零、协方差为单位矩阵的正态分布。旋转所有向量不会改变距离和这个分布，因而无法仅靠这个目标决定哪条轴叫水平方向。</p><a class="figure-source" href="https://arxiv.org/pdf/2605.26379#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

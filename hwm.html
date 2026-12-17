@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>HWM 与分层动作规划 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>上层怎样选一段动作</h3>
-          <a href="figures/read/hwm-eqs49.png" target="_blank" rel="noopener"><img width="376" style="--read-width: 178px" loading="lazy" src="figures/read/hwm-eqs49.png" alt="上层怎样选一段动作，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℰ₂(ℓ̂<sub>1:H</sub>, z₁, z<sub>g</sub>) = ‖z<sub>g</sub> − F<sup>(2)</sup>(ℓ̂<sub>1:H</sub>, z₁)‖₁</div>
           <p>z₁ 和 zɢ 是起点和目标。F 的上标 2 指上层世界模型。输入 H 个候选动作编码后，比较预测终点与目标各分量的绝对差之和，得到代价 E₂。上层选好一段计划后，下层还要把它变成可以执行的操作。</p><a class="figure-source" href="https://arxiv.org/pdf/2604.03208#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

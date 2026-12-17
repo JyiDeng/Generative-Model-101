@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>REPA 与 DINOv2 特征对齐 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,12 +57,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (8) 生成网络的中间层要学什么</h3>
-          <a href="figures/read/repa-eqs28.png" target="_blank" rel="noopener"><img width="630" style="--read-width: 242px" loading="lazy" src="figures/read/repa-eqs28.png" alt="式 (8) 生成网络的中间层要学什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>REPA</sub>(θ,ϕ) = −𝔼<sub>x,ε,t</sub>[(1/N) ∑<sub>n=1</sub><sup>N</sup> sim(y<sup>[n]</sup>, h<sub>ϕ</sub>(h<sub>t</sub><sup>[n]</sup>))]</div>
           <p>x* 是干净样本，ε 是噪声，t 表示加噪时刻。固定视觉网络从干净图得到目标 y*。生成网络的中间特征 hₜ 经过参数为 ϕ 的映射后，逐位置 n 和目标计算相似度 sim。先平均 N 个位置，再在样本、噪声和时刻上取期望。前面的负号让最小化损失等价于提高相似度。</p><a class="figure-source" href="https://arxiv.org/pdf/2410.06940#page=6">论文第 6 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (9) 两项怎样一起训练</h3>
-          <a href="figures/read/repa-eqs66.png" target="_blank" rel="noopener"><img width="527" style="--read-width: 386px" loading="lazy" src="figures/read/repa-eqs66.png" alt="式 (9) 两项怎样一起训练，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ = ℒ<sub>velocity</sub> + λℒ<sub>REPA</sub></div>
           <p>velocity 项让网络学会从噪声向数据移动的速度。λ 乘上前面的对齐损失，再与速度项相加。λ 设为零就只剩生成任务。比较两次训练时还要固定数据和训练步数。</p><a class="figure-source" href="https://arxiv.org/pdf/2410.06940#page=6">论文第 6 页 ↗</a>
         </div>
         <h3>本课算例</h3>

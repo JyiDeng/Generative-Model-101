@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeHami 与长期预测 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 先得到位置和动量</h3>
-          <a href="figures/read/lehami-eqs48.png" target="_blank" rel="noopener"><img width="725" style="--read-width: 334px" loading="lazy" src="figures/read/lehami-eqs48.png" alt="式 (1) 先得到位置和动量，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">q<sub>t</sub> = Enc<sub>θ</sub>(x<sub>𝒲(t)</sub>)， p<sub>t</sub> = SG(q<sub>t−3</sub>, …, q<sub>t</sub>)， (q̃<sub>t+1</sub>, p̃<sub>t+1</sub>) = Ham flow<sub>ϕ</sub>(q<sub>t</sub>, p<sub>t</sub>, u<sub>t</sub>)</div>
           <p>编码器从画面窗口提取位置 q。SG 在这一式里用一段位置历史估计动量 p。下方的演化函数接收位置、动量和控制量 u，一起算出下一时刻的两个量。只给一张静止的球的照片，通常无法判断球正向哪边运动。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.15267#page=5">论文第 5 页 ↗</a>
         </div>
         <h3>本课算例</h3>

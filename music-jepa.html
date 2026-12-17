@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Music-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (3) 两个预测器各负责什么</h3>
-          <a href="figures/read/music-jepa-eqs56.png" target="_blank" rel="noopener"><img width="432" style="--read-width: 268px" loading="lazy" src="figures/read/music-jepa-eqs56.png" alt="式 (3) 两个预测器各负责什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ(θ) = ‖f(s<sub>t</sub>, a<sub>t+1</sub>) − s<sub>t+1</sub>‖² + λ‖g(a<sub>t</sub>) − a<sub>t+1</sub>‖²</div>
           <p>s 是声音状态，a 是琴键动作的表示。f 用当前声音和下一步动作预测下一段声音，g 用当前动作预测下一动作。两项都比较向量的平方距离，λ 调节动作项。推断演奏动作时可以比较哪组候选动作更能解释听到的声音变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2607.22000#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

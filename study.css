@@ -189,16 +189,21 @@ body[data-model] .back { padding-block: 9px; }
 /* 课程原式和图解 */
 .original-math { margin-block: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
 .lesson-body .original-math h3 { margin-top: 0; }
-.original-math > a:first-of-type { display: flex; align-items: center; margin: 12px 0; min-height: 55px; cursor: zoom-in; }
-.original-math img { max-width: 100%; height: auto; max-height: 162px; object-fit: contain; }
 .original-math p { max-width: 76ch; }
 .paper-figure + .paper-figure { margin-top: 14px; }
 .paper-figure > a { cursor: zoom-in; }
 @media (max-width: 600px) {
   .original-math { margin-inline: -10px; padding: 12px; }
-  .original-math > a:first-of-type { overflow-x: auto; scrollbar-width: thin; }
-  .original-math img { flex: none; max-width: max(100%, min(var(--read-width), 610px)); }
-  .original-math > a:first-of-type { justify-content: safe center; }
-  .original-math:first-of-type h3::after { content: "可左右滑动公式，点图放大"; display: block; color: var(--muted); font: 13px/1.5 system-ui; margin-top: 6px; }
   .paper-figure > a { padding: 5px; }
 }
+
+.paper-equation {
+  margin: 12px 0;
+  padding: 10px 12px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  font: 1.15rem/2 "STIX Two Math", "Cambria Math", "Times New Roman", serif;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.paper-equation :is(sub,sup) { font-size: .73em; line-height: 0; }
+.paper-equation sub + sup { margin-left: .08em; }

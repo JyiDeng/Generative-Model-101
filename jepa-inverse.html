@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA 与逆动力学 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,12 +57,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (4) 先构造端点的编码</h3>
-          <a href="figures/read/jepa-inverse-eqs47.png" target="_blank" rel="noopener"><img width="738" style="--read-width: 656px" loading="lazy" src="figures/read/jepa-inverse-eqs47.png" alt="式 (4) 先构造端点的编码，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">z<sub>t₋+k</sub> = E<sub>θ</sub>(y<sub>t₋+k−1</sub>, y<sub>t₋+k</sub>, y<sub>t₋+k</sub> − y<sub>t₋+k−1</sub>, s<sub>t₋+k</sub>)， k = 0,…,H</div>
           <p>每个时刻将当前观测 y、相邻观测的差和机器人自身状态 s 一起交给编码器 E。θ 是可学习参数，k 从起点走到第 H 步。相同的位置可能对应不同移动方向，相邻帧之差有助于区分它们。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.07540#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (14) 从两个端点恢复一整段动作</h3>
-          <a href="figures/read/jepa-inverse-eqs76.png" target="_blank" rel="noopener"><img width="703" style="--read-width: 241px" loading="lazy" src="figures/read/jepa-inverse-eqs76.png" alt="式 (14) 从两个端点恢复一整段动作，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>EP-IDM</sub>(θ) = 𝔼<sub>τ∼𝒟</sub>[(1/H) ∑<sub>t=0</sub><sup>H−1</sup> ‖[D<sub>θ</sub>(z<sub>tτ</sub>, z<sub>tτ+H</sub>)]<sub>t</sub> − a<sub>tτ+t</sub>‖₂²]</div>
           <p>D 接收起止两端的状态向量 z。方括号下标 t 取预测序列里的第 t 个动作，与实际动作 a 算平方距离。先平均 H 个时刻，再对数据集中的轨迹 τ 取期望。若两条轨迹的两端完全相同，中间动作不同，这个任务就存在多种可能答案。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.07540#page=8">论文第 8 页 ↗</a>
         </div>
         <h3>本课算例</h3>

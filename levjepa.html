@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeVJEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,12 +56,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 两种要求怎样结合</h3>
-          <a href="figures/read/levjepa-eqs40.png" target="_blank" rel="noopener"><img width="387" style="--read-width: 271px" loading="lazy" src="figures/read/levjepa-eqs40.png" alt="式 (1) 两种要求怎样结合，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ = ℒ<sub>inv</sub> + λℒ<sub>SIGReg</sub></div>
           <p>inv 对同一输入的不同视图提出一致性要求。SIGReg 把一批表示投到多个随机方向，检查投影分布与标准正态的差异。λ 调整第二项的影响。若每个视频都得到同一个向量，视图差异很小，投影却缺少变化。</p><a class="figure-source" href="https://arxiv.org/pdf/2608.27395#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (2) 哪个视图提供参照</h3>
-          <a href="figures/read/levjepa-eqs67.png" target="_blank" rel="noopener"><img width="405" style="--read-width: 167px" loading="lazy" src="figures/read/levjepa-eqs67.png" alt="式 (2) 哪个视图提供参照，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>inv</sub> = (1/(V+1)) ∑<sub>v=0</sub><sup>V</sup> ‖z₀ − z<sub>v</sub>‖₂²</div>
           <p>z₀ 表示参照视图的编码，zᵥ 表示第 v 个视图的编码。逐一计算平方距离，从 v = 0 加到 V，再除以 V + 1。第零项与自身比较，贡献为零。取 V = 2，两个额外视图的平方距离是 1 和 2，按原式得到 1。</p><a class="figure-source" href="https://arxiv.org/pdf/2608.27395#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

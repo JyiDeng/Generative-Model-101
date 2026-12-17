@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Grounded SAM · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -58,7 +58,7 @@
         <h3>相关方法的原式</h3><p>下面按来源论文的设置读公式。请把对照方法的训练设置和当前模型分开。</p>
         <div class="original-math">
           <h3>式 (1) 哪些图像位置进入解码器</h3>
-          <a href="figures/read/grounding-dino-eqs35.png" target="_blank" rel="noopener"><img width="613" style="--read-width: 366px" loading="lazy" src="figures/read/grounding-dino-eqs35.png" alt="式 (1) 哪些图像位置进入解码器，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">I<sub>Nq</sub> = Top<sub>Nq</sub>(Max<sup>(−1)</sup>(X<sub>v</sub> X<sub>T</sub>ᵀ))</div>
           <p>Xᵢ 的每行对应图像位置，Xₜ 的每行对应一段文字。转置后相乘得到位置和词的匹配表。Max 沿文字方向取最大值，再由 Top 选出得分最高的若干位置编号 I。假设两个位置对两个词分别得到 (0.9, 0.1) 与 (0.6, 0.7)，只留一处就选第一处。</p><a class="figure-source" href="https://arxiv.org/pdf/2303.05499#page=7">论文第 7 页 ↗</a>
         </div>
         <h3>本课算例</h3>

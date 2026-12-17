@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>AD-E2E-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (12) 多步误差怎样合并</h3>
-          <a href="figures/read/ad-e2e-jepa-eqs51.png" target="_blank" rel="noopener"><img width="685" style="--read-width: 381px" loading="lazy" src="figures/read/ad-e2e-jepa-eqs51.png" alt="式 (12) 多步误差怎样合并，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>multi</sub> = (Z̄<sub>TF</sub> + Z̄<sub>2</sub> + ⋯ + Z̄<sub>F</sub>) / F + λ ℒ<sub>SIGReg</sub><sup>−K:t+F</sup></div>
           <p>F 表示预测步数。第一项是用真实历史起步的损失，后面依次加入由预测继续推演的损失，合计后除以 F。再用 λ 加权 SIGReg，检查指定时间范围内压缩特征的分布。只看第一步可能遗漏连续推演时逐渐增大的偏差。</p><a class="figure-source" href="https://arxiv.org/pdf/2609.34085#page=6">论文第 6 页 ↗</a>
         </div>
         <h3>本课算例</h3>

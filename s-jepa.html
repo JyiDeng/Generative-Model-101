@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>S-JEPA 与语音软标签 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (4) 软标签怎样给预测打分</h3>
-          <a href="figures/read/s-jepa-eqs55.png" target="_blank" rel="noopener"><img width="417" style="--read-width: 168px" loading="lazy" src="figures/read/s-jepa-eqs55.png" alt="式 (4) 软标签怎样给预测打分，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ = (1/|S|) ∑<sub>t∈S</sub> KL(q<sub>t</sub> ∥ p<sub>t</sub>)</div>
           <p>S 收集需要监督的位置。每个时刻 t 都有目标分布 q 和预测分布 p。KL 把每项 q 乘上对应概率比 q 除以 p 的自然对数，再相加。若两份分布一致，每项的对数都为零。最后把所有受监督位置的值平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2606.19398#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

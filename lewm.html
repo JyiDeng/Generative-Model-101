@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LeWorldModel（LeWM） · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -59,27 +59,27 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 真实下一帧提供什么答案</h3>
-          <a href="figures/read/lewm-eqs16.png" target="_blank" rel="noopener"><img width="594" style="--read-width: 399px" loading="lazy" src="figures/read/lewm-eqs16.png" alt="式 (1) 真实下一帧提供什么答案，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>pred</sub> = ‖ẑ<sub>t+1</sub> − z<sub>t+1</sub>‖₂²， ẑ<sub>t+1</sub> = pred<sub>ϕ</sub>(z<sub>t</sub>, a<sub>t</sub>)</div>
           <p>zₜ 是画面在时刻 t 的编码，aₜ 是动作。预测器 pred 的参数为 ϕ，帽子标出预测。右式给出预测，左式把它与真实下一帧编码的各个分量相减，再平方求和。文中用一步写法，预测器实际能读一段历史。若所有画面都编码为零，预测器也输出零，这一项就会为零，模型却无法区分起点和终点。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (2) 一批相同的编码怎样被发现</h3>
-          <a href="figures/read/lewm-eqs17.png" target="_blank" rel="noopener"><img width="630" style="--read-width: 207px" loading="lazy" src="figures/read/lewm-eqs17.png" alt="式 (2) 一批相同的编码怎样被发现，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">SIGReg(Z) = (1/M) ∑<sub>m=1</sub><sup>M</sup> T(h<sup>(m)</sup>)</div>
           <p>Z 按历史长度 N、批大小 B 和每个向量的维数 d 排列。选 M 个长度为 1 的随机方向。第 m 个方向同每个向量做点积，得到一列数 h⁽ᵐ⁾。函数 T 用 Epps-Pulley 统计量检查这列数与标准正态分布的差距。对 M 次检查取平均就是 SIGReg。若每个向量都是零，往哪个方向投影都只有零，和均值为 0、方差为 1 的目标分布差别很大。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 编码器怎样学到有区别的状态</h3>
-          <a href="figures/read/lewm-eqs18.png" target="_blank" rel="noopener"><img width="581" style="--read-width: 347px" loading="lazy" src="figures/read/lewm-eqs18.png" alt="式 (3) 编码器怎样学到有区别的状态，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>LeWM</sub> = ℒ<sub>pred</sub> + λ SIGReg(Z)</div>
           <p>λ 控制分布约束的比重。若把预测项简记为 D，约束项简记为 R，取 D = 0.4、R = 2、λ = 0.1，合计 0.6。两帧共用编码器，预测端和目标端都能改变它的参数。对照 V-JEPA 的 sg，会发现这里没有切断目标端的梯度。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (4) 到达目标的代价</h3>
-          <a href="figures/read/lewm-eqs19.png" target="_blank" rel="noopener"><img width="622" style="--read-width: 528px" loading="lazy" src="figures/read/lewm-eqs19.png" alt="式 (4) 到达目标的代价，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">C(ẑ<sub>H</sub>) = ‖ẑ<sub>H</sub> − z<sub>g</sub>‖₂²， z<sub>g</sub> = enc<sub>θ</sub>(o<sub>g</sub>)</div>
           <p>把目标图 oɢ 送进编码器 enc 得到 zɢ。对一段动作推演 H 步，得到预测终点 ẑʜ。C 是终点到目标的平方距离。若目标为 (2, 1)，甲到 (2, 3)，乙到 (3, 1)，代价分别为 4 和 1。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=6">论文第 6 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (5) 选哪段动作</h3>
-          <a href="figures/read/lewm-eqs20.png" target="_blank" rel="noopener"><img width="597" style="--read-width: 401px" loading="lazy" src="figures/read/lewm-eqs20.png" alt="式 (5) 选哪段动作，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">a<sub>1:H</sub>* = arg min<sub>a<sub>1:H</sub></sub> C(ẑ<sub>H</sub>)</div>
           <p>arg min 返回让代价最小的动作序列，星号标出选中的解。在上例的两个候选中会选乙。实际搜索用交叉熵法反复采样，按较好的候选更新采样分布。执行开头几步就重新拍摄，避免预测偏差一直累积。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=6">论文第 6 页 ↗</a>
         </div>
       </section>
@@ -90,7 +90,9 @@
           <a href="figures/lewm/1.webp" target="_blank" rel="noopener"><img src="figures/lewm/1.webp" alt="论文图 1 · 从两帧画面追踪两项损失，打开大图" width="1620" height="668" decoding="async"></a>
           <figcaption>
             <h3>论文图 1 · 从两帧画面追踪两项损失</h3>
-            <p>左下两帧经过同一个编码器。左上的预测器还接收动作，输出和右下真实下一帧的特征在 MSE 处比较。两侧特征都接到 SIGReg。右半边的彩色箭头选不同方向，把一批向量各自投成一串数，再检查每串数是否接近标准正态分布。</p>
+            <p>把这张图和 <a href="jepa-wm.html#figures">JEPA-WM 图 1 左半边</a>并排读。左下是夹爪上移前的照片，右下是上移后的实拍照片。两个 Encoder 共用参数。左边的向量加上动作送进 Predictor，右边的向量给出训练答案。红色 MSE 比较两组数各分量的平方差，再取平均。</p>
+            <p><a href="dino-wm.html#figures">DINO-WM</a> 固定已训练好的视觉编码器，每个图块保留一个向量。LeWM 从头训练编码器，把整帧汇总到一个向量里。它取最后一层负责汇总全图的 CLS 向量，再做一次投影。训练时两张照片都会影响编码器参数。</p>
+            <p>这就有一个风险。假如所有照片都编码成零，预测器也总输出零，MSE 就是零，机器人却分不清夹爪有没有移动。沿红线看右侧的 SIGReg。它把一批向量投影到多个随机方向，检查每个方向上的数值分布是否接近标准正态分布。全零向量在每个方向上都只得到零，会受到惩罚。规划时仍然可以用预测终点和目标的距离选动作。</p>
             <a class="figure-source" href="https://arxiv.org/pdf/2603.19312#page=1">原论文第 1 页 ↗</a>
           </figcaption>
         </figure>

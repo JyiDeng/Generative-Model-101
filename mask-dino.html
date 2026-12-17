@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Mask DINO · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 一个对象怎样得到自己的掩码</h3>
-          <a href="figures/read/mask-dino-eqs34.png" target="_blank" rel="noopener"><img width="392" style="--read-width: 348px" loading="lazy" src="figures/read/mask-dino-eqs34.png" alt="式 (1) 一个对象怎样得到自己的掩码，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">m = q<sub>c</sub> ⊗ ℳ(𝒯(C<sub>b</sub>) + ℱ(C<sub>e</sub>))</div>
           <p>Cᵦ 来自主干网络，Cₑ 来自编码器。T 和 F 把两路特征调整到可以相加的尺寸。M 将融合结果映射为逐像素向量。用对象查询 q 的内容部分与每个位置的向量做点积，得到掩码分数 m。换一个对象查询，同一个像素就可能得到不同分数。</p><a class="figure-source" href="https://arxiv.org/pdf/2206.02777#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

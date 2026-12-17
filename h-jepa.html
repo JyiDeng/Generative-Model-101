@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>H-JEPA 与分层规划 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (5) 上层的一个位置包含什么</h3>
-          <a href="figures/read/h-jepa-eqs50.png" target="_blank" rel="noopener"><img width="718" style="--read-width: 463px" loading="lazy" src="figures/read/h-jepa-eqs50.png" alt="式 (5) 上层的一个位置包含什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">z̃<sub>i</sub><sup>(ℓ+1)</sup> = E<sup>(ℓ+1)</sup>(ẑ<sub>i sℓ₊₁ : i sℓ₊₁ + wℓ₊₁</sub><sup>(ℓ)</sup>)， i = 1,…,K<sub>ℓ+1</sub></div>
           <p>上标 ℓ 标记层级，E 是上层编码器。先按起始位置和窗口宽度 w 从下层取连续的一段 z，再将这段合为上层的一个向量。i 标出上层位置，K 是这一层的位置总数。两个窗口可能共享下层状态，所以计算跨度时还要看步长。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.06805#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

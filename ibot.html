@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>iBOT · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -76,12 +76,12 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 比较两个视图的整图分布</h3>
-          <a href="figures/read/ibot-eqs37.png" target="_blank" rel="noopener"><img width="558" style="--read-width: 360px" loading="lazy" src="figures/read/ibot-eqs37.png" alt="式 (2) 比较两个视图的整图分布，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>[CLS]</sub> = −P<sub>θ′</sub><sup>[CLS]</sup>(v)ᵀ log P<sub>θ</sub><sup>[CLS]</sup>(u)</div>
           <p>u 和 v 来自同图的两次裁剪。θ′ 是教师参数，θ 是学生参数。P 的上标 CLS 表示先取整图向量，再把它映射成概率。T 表示转置，左侧教师概率和右侧学生对数概率做点积后取负。互换两张裁剪再算一次，两个方向取平均。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=3">论文第 3 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 每个缺口都有自己的教师答案</h3>
-          <a href="figures/read/ibot-eqs3.png" target="_blank" rel="noopener"><img width="579" style="--read-width: 239px" loading="lazy" src="figures/read/ibot-eqs3.png" alt="式 (3) 每个缺口都有自己的教师答案，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>MIM</sub> = −∑<sub>i=1</sub><sup>N</sup> mᵢ · P<sub>θ′</sub><sup>patch</sup>(uᵢ)ᵀ log P<sub>θ</sub><sup>patch</sup>(ûᵢ)</div>
           <p>教师看完整的 u，学生看带遮挡的 û。N 是图块数，i 是位置，mᵢ 在被遮时为 1，其余为 0。P 的 patch 上标表示图块分布。这里对齐同一裁剪的同一格，避免两个裁剪里同一编号分别落在车轮和天空上。若四格只遮第二格和第四格，求和时只剩这两项。对另一裁剪 v 重复并平均，最后与整图目标相加。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.07832v3#page=3">论文第 3 页 ↗</a>
         </div>
       </section>

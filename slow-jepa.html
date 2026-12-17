@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>JEPA 与慢特征 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (3) 与式 (4) 哪些检查仍可能遗漏静止背景</h3>
-          <a href="figures/read/slow-jepa-eqs36.png" target="_blank" rel="noopener"><img width="738" style="--read-width: 159px" loading="lazy" src="figures/read/slow-jepa-eqs36.png" alt="式 (3) 与式 (4) 哪些检查仍可能遗漏静止背景，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>variance</sub> = ∑<sub>t=1</sub><sup>T+1</sup> ∑<sub>j=1</sub><sup>D</sup> max(0, γ − √(Var(S<sub>t,:,j</sub>) + ε)) / ((T+1)D) = 0， ℒ<sub>covariance</sub> = ∑<sub>t=1</sub><sup>T+1</sup> ∑<sub>i=1</sub><sup>D</sup> ∑<sub>j=i+1</sub><sup>D</sup> (S<sub>t</sub> S<sub>t</sub>ᵀ)<sub>i,j</sub> / ((T+1)(N−1)) = 0</div>
           <p>S 保存每个时刻每个样本的特征。T + 1 是观察次数，N 是样本数，D 是维数。第一项对每一维检查批内标准差是否低于 γ，根号里的 ε 用于稳定计算。第二项跨不同维度 i、j 检查它们是否共同变化。一个背景在不同视频间差异很大，在同一视频内却完全静止，仍可能满足这些要求。等号右边的零来自作者构造的例子。</p><a class="figure-source" href="https://arxiv.org/pdf/2211.10831#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

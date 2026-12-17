@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINO 检测器与去噪训练 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 最难匹配的框离目标有多远</h3>
-          <a href="figures/read/dino-detector-eqs33.png" target="_blank" rel="noopener"><img width="651" style="--read-width: 284px" loading="lazy" src="figures/read/dino-detector-eqs33.png" alt="式 (1) 最难匹配的框离目标有多远，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ATD(k) = (1 / k) ∑ topK({‖b₀ − a₀‖₁, …, ‖b<sub>N−1</sub> − a<sub>N−1</sub>‖₁}, k)</div>
           <p>bᵢ 是真实框，aᵢ 是与它匹配的初始框，二者都含中心坐标和宽高。下标 1 表示四个量的绝对差相加。topK 选 N 个距离中最大的 k 个，ATD 取它们的平均。若距离为 1、2 和 6，取 k = 2 就得到 4。这是检查起始框的指标。</p><a class="figure-source" href="https://arxiv.org/pdf/2203.03605#page=9">论文第 9 页 ↗</a>
         </div>
         <h3>本课算例</h3>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>RAE 与 DINOv2 表征自编码器 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 为什么作者关心生成网络的宽度</h3>
-          <a href="figures/read/rae-eqs29.png" target="_blank" rel="noopener"><img width="658" style="--read-width: 241px" loading="lazy" src="figures/read/rae-eqs29.png" alt="式 (2) 为什么作者关心生成网络的宽度，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ(g,θ) = ∫₀¹ 𝔼<sub>x∼p(x), ε∼𝒩(0,Iₙ)</sub>[‖g(x<sub>t</sub>,t) − (ε − x)‖²] dt ≥ ∑<sub>i=d+1</sub><sup>n</sup> λᵢ</div>
           <p>这条式子给出论文假设下速度预测损失的下界。x 来自数据，ε 是标准正态噪声，xₜ 是时刻 t 的混合输入，g 预测速度 ε − x。先取平均平方距离，再从 0 到 1 对时间积分。右边把第 d + 1 到 n 个特征值 λᵢ 相加，表示受限的 d 维空间可能遗漏多少变化。这个推导依赖论文的模型假设，不能直接拿来估算生成图片的质量。</p><a class="figure-source" href="https://arxiv.org/pdf/2510.11690#page=6">论文第 6 页 ↗</a>
         </div>
         <h3>本课算例</h3>

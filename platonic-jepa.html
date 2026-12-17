@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>Platonic JEPA 与跨模态对齐 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 何时两套坐标描述同一个结构</h3>
-          <a href="figures/read/platonic-jepa-eqs54.png" target="_blank" rel="noopener"><img width="428" style="--read-width: 209px" loading="lazy" src="figures/read/platonic-jepa-eqs54.png" alt="式 (2) 何时两套坐标描述同一个结构，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">f<sub>m</sub>* ∘ g<sub>m</sub> = Q<sub>m</sub> h*， Q<sub>m</sub> ∈ O(k)</div>
           <p>gₘ 把隐藏状态变成第 m 种观测，fₘ 是这一模态学到的编码器。圆圈表示先做右边再做左边。h* 是共同表示。Qₘ 属于 k 维正交矩阵集合，允许旋转或镜像，同时保持距离。这个结论依赖原文关于数据生成和视图的假设。</p><a class="figure-source" href="https://arxiv.org/pdf/2610.39302#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

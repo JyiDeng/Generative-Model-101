@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>I-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <link rel="stylesheet" href="model-comparison.css">
   <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
@@ -95,7 +95,7 @@
         <h2>图 3 的虚线怎样变成损失？</h2>
         <div class="original-math">
           <h3>从最右边的一对向量读起</h3>
-          <a href="figures/read/i-jepa-eqs10.png" target="_blank" rel="noopener"><img width="435" style="--read-width: 435px" loading="lazy" src="figures/read/i-jepa-eqs10.png" alt="第 4 页 · 一个目标区域怎样计分，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">(1/M) ∑<sub>i=1</sub><sup>M</sup> D(ŝ<sub>y</sub>(i), s<sub>y</sub>(i)) = (1/M) ∑<sub>i=1</sub><sup>M</sup> ∑<sub>j∈Bᵢ</sub> ‖ŝ<sub>yj</sub> − s<sub>yj</sub>‖₂²</div>
 
 <p><strong>s<sub>yⱼ</sub> 是目标，ŝ<sub>yⱼ</sub> 是预测。</strong>假设 j = 37。没有帽子的向量来自下路，教师把完整照片 y 编码后，取出第 37 格的输出。有帽子的向量来自上路，预测器用可见特征和目标位置标记，给出自己估计的第 37 格特征。两者长度相同，分量可以逐个对照。下标 j 表示原图位置，和向量内部的第几个数无关。</p>
 <p><strong>最内层先算一格。</strong>双竖线右下角的 2 表示欧氏距离，右上角的 2 表示把距离平方。计算时将对应分量相减，把差的平方加起来。例如练习第 8 题中，两项差分别为 1 和 −2，这一格对损失贡献 5。</p>

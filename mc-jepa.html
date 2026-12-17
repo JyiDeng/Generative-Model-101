@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>MC-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -56,7 +56,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (7) 视频和照片分别提供什么</h3>
-          <a href="figures/read/mc-jepa-eqs39.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 469px" loading="lazy" src="figures/read/mc-jepa-eqs39.png" alt="式 (7) 视频和照片分别提供什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">∑<sub>𝒟₁</sub> ℒ<sub>rec</sub> + ℒ<sub>reg</sub> + ℒ<sub>smooth</sub> + ℒ<sub>cycle</sub> + ℒ<sub>vc</sub> + ∑<sub>𝒟₂</sub> ℒ<sub>ssl</sub></div>
           <p>D₁ 是视频数据。重建项检查按运动搬动后能否对齐，正则项限制特征退化，平滑项比较邻近运动，循环项检查往返能否回到原处。vc 项约束特征的方差与协方差。D₂ 是图片数据，自监督项用同图的不同视图学习内容。看一个被遮住的点时，要先判断它有没有可靠的反向对应。</p><a class="figure-source" href="https://arxiv.org/pdf/2307.12698#page=6">论文第 6 页 ↗</a>
         </div>
         <h3>本课算例</h3>

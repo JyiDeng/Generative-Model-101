@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>LLM-JEPA · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (2) 写出代码和预测代码表示如何同时训练</h3>
-          <a href="figures/read/llm-jepa-eqs53.png" target="_blank" rel="noopener"><img width="727" style="--read-width: 266px" loading="lazy" src="figures/read/llm-jepa-eqs53.png" alt="式 (2) 写出代码和预测代码表示如何同时训练，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>LLM-JEPA</sub> = ∑<sub>t=2</sub><sup>L</sup> ℒ<sub>LLM</sub>(Text<sub>1:t−1</sub>, Text<sub>t</sub>) + λ × d(Pred(Enc(Text)), Enc(Code))</div>
           <p>求和项让语言模型用之前的文字预测第 t 个词元，L 是序列长度。右侧把描述 Text 编码后交给 Pred，再与代码 Code 的编码算距离 d，λ 决定这部分的比重。两段程序的表示接近，也要实际运行测试才能判断输出是否符合要求。</p><a class="figure-source" href="https://arxiv.org/pdf/2509.14252#page=3">论文第 3 页 ↗</a>
         </div>
         <h3>本课算例</h3>

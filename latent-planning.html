@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>时间轨迹拉直 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,27 +57,27 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (3) 先求两段变化</h3>
-          <a href="figures/read/latent-planning-eqs68.png" target="_blank" rel="noopener"><img width="408" style="--read-width: 286px" loading="lazy" src="figures/read/latent-planning-eqs68.png" alt="式 (3) 先求两段变化，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">v<sub>t</sub> = z<sub>t+1</sub> − z<sub>t</sub>， v<sub>t+1</sub> = z<sub>t+2</sub> − z<sub>t+1</sub></div>
           <p>z 是状态编码，t 是时刻。相邻两帧的编码相减得到变化向量 v。连续三帧给出两个向量，它们共用中间的状态。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=3">论文第 3 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (4) 比较方向</h3>
-          <a href="figures/read/latent-planning-eqs45.png" target="_blank" rel="noopener"><img width="354" style="--read-width: 184px" loading="lazy" src="figures/read/latent-planning-eqs45.png" alt="式 (4) 比较方向，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">C = (v<sub>t</sub> · v<sub>t+1</sub>) / (‖v<sub>t</sub>‖₂ · ‖v<sub>t+1</sub>‖₂)</div>
           <p>点积除以两个向量的长度乘积得到余弦 C。方向相同时为 1，垂直时为 0。若一段完全静止，分母为零，需要单独处理。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=3">论文第 3 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (5) 下一步还要预测准</h3>
-          <a href="figures/read/latent-planning-eqs78.png" target="_blank" rel="noopener"><img width="361" style="--read-width: 216px" loading="lazy" src="figures/read/latent-planning-eqs78.png" alt="式 (5) 下一步还要预测准，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>pred</sub> = ‖ẑ<sub>t+1</sub> − sg(z<sub>t+1</sub>)‖₂²</div>
           <p>预测编码与真实下一步编码的平方距离给出预测损失，sg 表示阻止梯度经过目标分支。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (6) 怎样度量转弯</h3>
-          <a href="figures/read/latent-planning-eqs79.png" target="_blank" rel="noopener"><img width="336" style="--read-width: 226px" loading="lazy" src="figures/read/latent-planning-eqs79.png" alt="式 (6) 怎样度量转弯，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>curv</sub> = 1 − C</div>
           <p>用 1 减去余弦，直行时结果为 0，直角转弯时为 1。这个量没有要求相邻两步走得一样远。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=4">论文第 4 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (7) 两个目标的取舍</h3>
-          <a href="figures/read/latent-planning-eqs80.png" target="_blank" rel="noopener"><img width="365" style="--read-width: 245px" loading="lazy" src="figures/read/latent-planning-eqs80.png" alt="式 (7) 两个目标的取舍，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>total</sub> = ℒ<sub>pred</sub> + λℒ<sub>curv</sub></div>
           <p>λ 是转弯项的权重。若预测损失降低了 0.2，转弯项增加了 1，取 λ = 0.1 时总损失仍会降低 0.1。</p><a class="figure-source" href="https://arxiv.org/pdf/2603.12231#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

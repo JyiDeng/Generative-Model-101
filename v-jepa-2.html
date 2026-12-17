@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>V-JEPA 2 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -76,7 +76,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 视频预训练怎样得到监督</h3>
-          <a href="figures/read/v-jepa-2-eqs12.png" target="_blank" rel="noopener"><img width="666" style="--read-width: 383px" loading="lazy" src="figures/read/v-jepa-2-eqs12.png" alt="式 (1) 视频预训练怎样得到监督，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">min<sub>θ,ϕ,Δᵧ</sub> ‖P<sub>ϕ</sub>(Δ<sub>y</sub>, E<sub>θ</sub>(x)) − sg(E<sub>θ̄</sub>(y))‖₁</div>
           <p>完整视频 y 经过目标编码器，再选出被遮位置作为答案。x 只含可见内容。E 是编码器，P 是预测器。θ、ϕ 分别是两者在学生一侧的参数，Δᵧ 是标出目标位置的可学习标记。minimize 下列出了这三组可调整的量。带横线的 θ 由移动平均更新，sg 让答案一侧不接收这次反向传播。下标 1 表示绝对差之和。这个阶段无需提供机器人的动作。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=4">论文第 4 页 ↗</a>
         </div>
       </section>
@@ -125,17 +125,17 @@
           <li>把候选动作一路推到设定步数，拿终点与目标图特征比较，优先执行代价小的序列开头。</li>
         </ol><div class="original-math">
           <h3>式 (2) 每一步从真实观测出发</h3>
-          <a href="figures/read/v-jepa-2-ac-eqs13.png" target="_blank" rel="noopener"><img width="811" style="--read-width: 344px" loading="lazy" src="figures/read/v-jepa-2-ac-eqs13.png" alt="式 (2) 每一步从真实观测出发，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>teacher-forcing</sub>(ϕ) = (1/T) ∑<sub>k=1</sub><sup>T</sup> ‖ẑ<sub>k+1</sub> − z<sub>k+1</sub>‖₁ = (1/T) ∑<sub>k=1</sub><sup>T</sup> ‖P<sub>ϕ</sub>((a<sub>t</sub>, s<sub>t</sub>, E(x<sub>t</sub>))<sub>t≤k</sub>) − E(x<sub>k+1</sub>)‖₁</div>
           <p>E 固定，xₜ 是相机画面，sₜ 是机器人自身状态，aₜ 是动作。预测器 P 的参数是 ϕ。在第 k 步，只读截至 k 的真实记录，预测下一帧特征 ẑ，再与真实画面编码 z 比较。下标 1 表示各分量绝对差之和。T 个起点各算一次再平均。第二步读真实的第二帧，即使第一步曾预测偏了也能重新起步。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (3) 让第二步承受第一步的偏差</h3>
-          <a href="figures/read/v-jepa-2-ac-eqs14.png" target="_blank" rel="noopener"><img width="644" style="--read-width: 519px" loading="lazy" src="figures/read/v-jepa-2-ac-eqs14.png" alt="式 (3) 让第二步承受第一步的偏差，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>rollout</sub>(ϕ) = ‖P<sub>ϕ</sub>(a<sub>1:T</sub>, s₁, z₁) − z<sub>T+1</sub>‖₁</div>
           <p>这里给出起始状态 s₁、起始视觉特征 z₁ 和动作序列 a₁ 到 a<sub>T</sub>。模型要一路推到第 T + 1 帧，最终对照该帧的真实特征。论文取 T = 2。假设第一次把杯子预测得偏右，接下来就要从偏右的预测继续推。这个过程接近实际规划时还没拍到后续画面的情形。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (4) 训练和选动作分别改什么</h3>
-          <a href="figures/read/v-jepa-2-ac-eqs15.png" target="_blank" rel="noopener"><img width="648" style="--read-width: 402px" loading="lazy" src="figures/read/v-jepa-2-ac-eqs15.png" alt="式 (4) 训练和选动作分别改什么，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ(ϕ) = ℒ<sub>teacher-forcing</sub>(ϕ) + ℒ<sub>rollout</sub>(ϕ)</div>
           <p>L 把前两项直接相加。训练时调整预测器参数 ϕ。规划时固定模型，让同一初始画面配上不同的动作序列，用预测终点和目标图编码之间的绝对差之和给各序列打分。选出代价较小的动作后重新观察，下一轮从新的真实画面出发。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
         </div><figure class="paper-figure main-figure">
           <a href="figures/v-jepa-2-ac/1.webp" target="_blank" rel="noopener"><img src="figures/v-jepa-2-ac/1.webp" alt="原论文图 6 · 从真实帧起步和接着自己的预测，打开大图" width="1328" height="760" decoding="async"></a>
@@ -270,7 +270,7 @@
             </div>
             <p class="feedback" role="status"></p>
           </fieldset>
-          <fieldset class="question" data-number="10" data-answer="2" data-explanation="它是预测评分，执行效果还要用实际观察确认。">
+          <fieldset class="question" data-number="10" data-answer="2" data-explanation="这里算的是预测终点与目标的特征距离。距离越小，平方代价越低。V-JEPA 2.1 给可见块分配权重时，用的是到遮挡区的时空距离，距离越小，权重越大。">
             <legend>10. 候选终点代价越低意味着什么？</legend>
             <div class="answers">
               <label class="option"><input type="radio" name="q10" value="0"><span>这段视频必须更短</span></label>

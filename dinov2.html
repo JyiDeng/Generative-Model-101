@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>DINOv2 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <link rel="stylesheet" href="dinov2-guide.css">
   <script src="progress.js?v=3" defer></script>
   <script src="quiz.js" defer></script>
@@ -116,7 +116,7 @@
         <p>下面三项用于常规自监督预训练。这里的教师由学生参数的移动平均得到。<a class="text-link" href="#figure-5">图 5 第三行</a>研究的是另一种做法，用已训练好的大模型当固定教师，并取消输入遮挡。</p>
         <div class="original-math">
           <h3>第 4 节 · DINO 怎样比较整图</h3>
-          <a href="figures/read/dinov2-eqs4.png" target="_blank" rel="noopener"><img width="316" style="--read-width: 160px" loading="lazy" src="figures/read/dinov2-eqs4.png" alt="第 4 节 · DINO 怎样比较整图，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>DINO</sub> = −∑ p<sub>t</sub> log p<sub>s</sub></div>
           <p>把自行车照片裁成两张不同的图。教师取一张的 CLS，学生取另一张的 CLS。两边各用一个投影头，也就是把特征变成一排分数的小网络。每个分数对应一个训练中学到的原型。学生用 softmax 把分数取指数后除以总和，得到概率 pₛ。教师用三轮 Sinkhorn-Knopp 交替调整批内的行和列，得到 pₜ，让各原型在一批样本中的使用更均衡。Σ 遍历原型，log 表示自然对数。若教师给 (0.8, 0.2)，学生给 (0.6, 0.4)，这项就是 −0.8 ln 0.6 − 0.2 ln 0.4，约为 0.592。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
@@ -124,7 +124,7 @@
           <p><strong>同一张自行车照片可以出两种题。</strong>第一代 DINO 已经有 CLS 和图块向量。整图任务让教师看大裁剪 A，学生看另一张裁剪 B，再比较两边 CLS 产生的概率。即使模型能认出自行车，这一项也没有逐格检查前轮的边界。</p>
 <p>iBOT 把 A 同时交给两边。假设前轮位于第 9 格，学生的第 9 格换成遮挡标记，教师仍看得到前轮。两边各自把第 9 格的特征转换成概率，用教师概率给学生的负对数概率加权。对其余被遮位置重复计算，再按原式汇总。前轮和后轮可以很相似，这项损失没有要求不同位置彼此远离。</p>
 
-          <a href="figures/read/dinov2-eqs5.png" target="_blank" rel="noopener"><img width="306" style="--read-width: 145px" loading="lazy" src="figures/read/dinov2-eqs5.png" alt="第 4 节 · iBOT 怎样比较车轮所在的格子，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>iBOT</sub> = −∑<sub>i</sub> p<sub>ti</sub> log p<sub>si</sub></div>
           <p>这次两边看同一裁剪。学生用可学习的遮挡标记代替车轮图块，教师能看到车轮。下标 i 只遍历学生被遮的位置。每个位置的 pₜᵢ 和 pₛᵢ 都是一整排原型概率，先在这一排上做交叉熵，再把被遮位置的结果加起来。若遮了第 3 和第 8 格，两格分别贡献 0.4 和 0.7，图中求和就是 1.1。整图和图块共用读图网络，各自训练独立的投影头。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=5">论文第 5 页 ↗</a>
         </div>
         <div class="original-math">
@@ -133,7 +133,7 @@
 <p>距离为 1 时，−ln 1 = 0。距离为 1.5 时，−ln 1.5 ≈ −0.405。损失可以小于零。两个长度为 1 的向量最多相距 2，只有方向完全相反才达到这个值。三个向量无法两两反向，所以模型要兼顾整批样本，减少局部拥挤。</p>
 <p><strong>和 <a class="text-link" href="simclr.html#training">SimCLR</a> 有什么区别？</strong>SimCLR 指定同一照片的两次增强为正样本，把配对得分和许多其他候选的得分一起比较。KoLeo 自身没有正样本配对。DINOv2 另用整图交叉熵让同一张照片的不同裁剪产生相近的输出。</p>
 
-          <a href="figures/read/dinov2-eqs6.png" target="_blank" rel="noopener"><img width="300" style="--read-width: 115px" loading="lazy" src="figures/read/dinov2-eqs6.png" alt="第 4 节 · KoLeo 怎样防止样本挤在一起，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>koleo</sub> = −(1 / n) ∑<sub>i=1</sub><sup>n</sup> log(d<sub>n,i</sub>)</div>
           <p>把一批整图特征 x 调到长度为 1。对第 i 个向量，找同一批中除它自己以外距离最近的向量。论文记这个距离为 dₙ,ᵢ，其中 n 表示批内向量数。逐个算负对数再平均。最近距离从 0.1 增至 0.5，这个样本贡献的值就从约 2.30 降至 0.69。附录第 29 页给出的做法是在每块显卡的第一张大裁剪对应的 CLS 上计算，权重取 0.1。这个距离跨照片计算，和同一张图里相邻两格的距离要分开。</p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=6">论文第 6 页 ↗</a>
         </div>
       </section>
@@ -256,7 +256,7 @@
         <h2>延伸论文 · dino.txt 与图文对齐</h2>
         <p><a class="text-link" href="https://arxiv.org/abs/2412.16334">延伸论文 · DINOv2 Meets Text（2024）</a>。DINOv2 能找出外观相似的船，却没有学过怎样把文字 boat 和这些图块直接比较。作者保留原视觉编码器，另训两个视觉处理层和一个文本编码器。训练只需整张照片的描述，测试时还可以问船在哪里。</p><div class="original-math">
           <h3>式 (2) 文本要和哪一组图像特征比较</h3>
-          <a href="figures/read/dinotxt-eqs24.png" target="_blank" rel="noopener"><img width="410" style="--read-width: 315px" loading="lazy" src="figures/read/dinotxt-eqs24.png" alt="式 (2) 文本要和哪一组图像特征比较，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">g = [c′, σ([f′₁, …, f′<sub>N</sub>])]</div>
           <p>c′ 是适配网络更新后的整图向量，f′ 是 N 个局部向量。σ 把局部向量汇总，分号表示首尾拼接。若整图和汇总后的向量各有 768 个数，拼接结果 g 就有 1536 个数。整图和局部在这一层仍各占一段。</p><a class="figure-source" href="https://arxiv.org/pdf/2412.16334#page=4">论文第 4 页 ↗</a>
         </div>
         <h3>本课算例</h3>

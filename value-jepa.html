@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#18192a">
   <title>价值引导的 JEPA 规划 · 生成模型 101</title>
-  <link rel="stylesheet" href="study.css?v=9">
+  <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
 </head>
@@ -57,7 +57,7 @@
         <h2>训练目标与公式</h2>
         <div class="original-math">
           <h3>式 (1) 如何用相邻状态训练价值函数</h3>
-          <a href="figures/read/value-jepa-eqs81.png" target="_blank" rel="noopener"><img width="738" style="--read-width: 238px" loading="lazy" src="figures/read/value-jepa-eqs81.png" alt="式 (1) 如何用相邻状态训练价值函数，放大论文原式"></a>
+          <div class="paper-equation" tabindex="0">ℒ<sub>VF</sub><sup>θ</sup>((s<sub>t</sub>),(gₙ)) = ∑<sub>n=0</sub><sup>N</sup> ∑<sub>t=0</sub><sup>T−1</sup> L<sub>τ</sub>²(−𝟙<sub>sₜ≠gₙ</sub> + γV<sub>θ̄</sub>(s<sub>t+1</sub>,gₙ) − V<sub>θ</sub>(s<sub>t</sub>,gₙ))</div>
           <p>sₜ 是时刻 t 的状态，gₙ 是第 n 个目标。V 用状态和目标编码之间的欧氏距离取负，表示预期收益。只要尚未到达，指示项就让收益减 1。再加上下一状态的价值乘折扣 γ，减去当前估计，得到偏差 x。横线表示不沿下一状态的价值回传梯度。偏差为非负时乘 τ，负时乘 1 − τ，两种情形都对偏差取平方后加权。最后沿时间和目标求和。例如 τ = 0.8，同样偏离 2，正偏差贡献 3.2，负偏差贡献 0.8。</p><a class="figure-source" href="https://arxiv.org/pdf/2601.00844#page=2">论文第 2 页 ↗</a>
         </div>
         <h3>本课算例</h3>
