@@ -8,6 +8,13 @@
   <link rel="stylesheet" href="study.css?v=10">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
+  <link rel="stylesheet" href="wm-lessons.css">
+  <style>
+    #sigreg-expanded, #collapse-comparison { min-width: 0; scroll-margin-top: 72px; }
+    .sigreg-formula { overflow-x: auto; padding: 16px; background: var(--lilac); border-radius: 12px; }
+    .sigreg-formula math { min-width: max-content; font-size: 1.25rem; }
+    .sigreg-formula mtext { font: 12px system-ui; }
+  </style>
 </head>
 <body data-model="lejepa">
   <header class="topbar">
@@ -33,6 +40,8 @@
       <a href="#training">训练目标与公式</a>
       <a href="#figures">架构与论文图解</a>
       <a href="#uses">怎样检验效果</a>
+      <a href="#sigreg-expanded">SIGReg 展开式</a>
+      <a href="#collapse-comparison">防坍缩方法对照</a>
     </nav>
     <div class="lesson-body">
       <section class="panel" id="task">
@@ -95,6 +104,51 @@
       <section class="panel" id="uses">
         <h2>怎样检验效果</h2>
         <p>2025 年的 LeJEPA 论文用冻结特征做分类评估。后面的 H-JEPA 将 SIGReg 用在不同时间尺度的状态上，训练时也要防止所有状态变得相同。</p>
+      </section>
+      <section class="panel" id="sigreg-expanded">
+        <h2>把 SIGReg 公式里的 T 展开</h2>
+        <p>前面的 T 衡量一个方向上的投影值与标准正态分布相差多少。选用 Epps–Pulley 检验时，可以把所有方向的计算写成下式。这里用 N 表示一批样本的数量，用 M 表示随机方向的数量。</p>
+        <div class="sigreg-formula" tabindex="0" role="region" aria-label="SIGReg 展开式">
+          <math display="block">
+            <msub><mi>ℒ</mi><mtext>SIGReg</mtext></msub><mo>=</mo>
+            <mfrac><mi>N</mi><mi>M</mi></mfrac>
+            <munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover>
+            <msubsup><mo>∫</mo><mrow><mo>−</mo><mo>∞</mo></mrow><mo>∞</mo></msubsup>
+            <msup><mrow><mo>|</mo>
+              <munder><mrow>
+                <mfrac><mn>1</mn><mi>N</mi></mfrac>
+                <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+                <msup><mi>e</mi><mrow><mi mathvariant="normal">i</mi><mi>t</mi><msubsup><mi>a</mi><mi>m</mi><mo>⊤</mo></msubsup><msub><mi>z</mi><mi>i</mi></msub></mrow></msup>
+              </mrow><mtext>样本投影的特征函数</mtext></munder>
+              <mo>−</mo>
+              <munder><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></msup><mtext>标准正态的特征函数</mtext></munder>
+              <mo>|</mo></mrow><mn>2</mn></msup>
+            <mrow><mi>w</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mspace width="0.2em"/><mi mathvariant="normal">d</mi><mi>t</mi>
+          </math>
+        </div>
+        <p>固定一个随机单位向量 a<sub>m</sub>。把它与每张图片的特征 z<sub>i</sub> 做点积，得到 N 个投影值。上标 ⊤ 表示转置。指数里的直立字母 i 是虚数单位，下标 i 是样本编号。</p>
+        <p>概率论中的特征函数用不同频率描述一个分布。竖线内的两项分别描述这批投影值和标准正态分布。公式在每个频率 t 上计算两项之差的模平方，再按权重 w(t) 积分。把结果乘以 N，最后对 M 个方向取平均。实际计算时可以选取有限个频率近似积分。</p>
+        <p><strong>如果所有图片都编码成零，会发生什么？</strong>沿任意方向投影都得到零，左边的样本特征函数恒为 1。取 t = 1，右边的目标值约为 0.607。这个频率上的模平方差约为 (1 − 0.607)² = 0.154。即使所有图片的预测损失都为零，SIGReg 仍能检测到这种情况。</p>
+        <a class="figure-source" href="https://arxiv.org/pdf/2511.08544">LeJEPA 原论文中的 SIGReg 与 Epps–Pulley 检验 ↗</a>
+      </section>
+      <section class="panel" id="collapse-comparison">
+        <h2>七种方法怎样避免所有图片得到相同的特征？</h2>
+        <p>先看每种方法怎样让模型区分样本，再看它对整批特征的分布有什么要求。最后一列的 EMA 教师指用学生参数的指数移动平均来更新的教师网络。点击方法名可查看原论文。</p>
+        <div class="wm-scroll" tabindex="0" role="region" aria-label="七种防止表征坍缩的方法对照">
+          <table>
+            <thead><tr><th scope="col">方法</th><th scope="col">怎样让样本保持区别？</th><th scope="col">怎样减少维度之间的线性冗余？</th><th scope="col">对分布有什么要求？</th><th scope="col">需要 EMA 教师吗？</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2002.05709">SimCLR</a></th><td>用负样本区分不同图片</td><td>没有单独约束</td><td>没有指定目标分布</td><td>否</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2006.07733">BYOL</a></th><td>预测器学习匹配缓慢更新的目标网络，目标分支停止梯度</td><td>没有单独约束</td><td>没有指定目标分布</td><td>是</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2011.10566">SimSiam</a></th><td>只在预测分支使用预测器，目标分支停止梯度</td><td>没有单独约束</td><td>没有指定目标分布</td><td>否</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2104.14294">DINO</a></th><td>对教师输出做中心化和锐化</td><td>没有单独约束</td><td>调节教师输出的类别概率</td><td>是</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2103.03230">Barlow Twins</a></th><td>让两个视图的对应维度高度相关</td><td>让不同维度的互相关接近零</td><td>要求跨视图互相关矩阵接近单位矩阵</td><td>否</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2105.04906">VICReg</a></th><td>给每个维度的标准差设置下限</td><td>惩罚不同维度之间的非零协方差</td><td>约束方差和协方差</td><td>否</td></tr>
+              <tr><th scope="row"><a href="https://arxiv.org/abs/2511.08544">SIGReg</a></th><td>检查多个随机方向上的投影分布</td><td>目标分布要求不同维度彼此独立</td><td>让整体分布接近多维标准正态分布</td><td>否</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>VICReg 和 SIGReg 能区分哪些情况？</strong>假设二维特征等概率落在正方形的四个角 (±1, ±1)。两个维度的方差都是 1，协方差为 0，符合 VICReg 常用的方差和协方差要求。但沿横轴投影只能得到 −1 和 1，SIGReg 可以检测到它与连续正态分布的差别。</p>
       </section>
       <section class="panel quiz-gate" aria-labelledby="quiz-gate-title">
         <div>
