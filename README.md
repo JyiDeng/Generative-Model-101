@@ -1,6 +1,6 @@
-# Generative Model 101
+# Generative Models, Representation Learning & World Models 101
 
-[打开生成模型 101](https://jyideng.github.io/Generative-Model-101/)
+[打开课程首页](https://jyideng.github.io/Generative-Model-101/)
 
 前五章共 23 课，从 VGG 和 ResNet 开始，逐步学习如何生成图像、文字和视频。后七章共 86 课，供读者按兴趣选读。同一论文的补充练习接在主课题目后。
 

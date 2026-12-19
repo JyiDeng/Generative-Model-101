@@ -27,7 +27,8 @@ h1, h2, h3 { line-height: 1.18; }
 .frame { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
 .topbar { background: var(--ink); color: #f4f2ff; }
 .topbar-inner { display: flex; min-height: 62px; gap: 18px; align-items: center; justify-content: space-between; }
-.topbar-title { font-size: 14px; font-weight: 700; }
+.topbar-title { font-size: 14px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.topbar .back { flex-shrink: 0; }
 .back { color: #e1dbff; font-size: 14px; text-decoration: none; }
 .back:hover, .text-link:hover { text-decoration: underline; }
 html:has(body[data-model]) { scroll-padding-top: 52px; }
@@ -46,7 +47,7 @@ body[data-model] .back { padding-block: 9px; }
 }
 .lesson-home:hover { background: white; }
 .lesson-home:active { background: var(--lilac); }
-@media (max-width: 490px) {
+@media (max-width: 600px) {
   body[data-model] .topbar-title { display: none; }
 }
 .hero { position: relative; background: var(--ink); color: var(--white); border-radius: 26px; overflow: hidden; }
@@ -67,7 +68,7 @@ body[data-model] .back { padding-block: 9px; }
 .text-link { color: var(--purple); font-size: 14px; font-weight: 700; text-underline-offset: .25em; }
 
 .catalog .topbar-inner { min-height: 44px; }
-.catalog h1 { font-size: 17px; }
+.catalog h1 { font-size: clamp(14px, 2.4vw, 17px); line-height: 1.32; padding-block: 8px; text-wrap: balance; }
 .catalog-tools {
   position: sticky; top: 0; z-index: 5; background: var(--paper);
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
