@@ -1,6 +1,6 @@
 'use strict';
 
-const mergedTopics = {"dino": ["dino-backbones"], "dinov2": ["dinov2-data", "dinov2-registers", "dinotxt"], "dinov3": ["dinov3-distill", "dinov3-sizes", "dinov3-dense", "dinov3-sat"], "i-jepa": ["jepa", "jepa-ema"], "v-jepa-2": ["v-jepa-2-ac"]};
+const mergedTopics = {"h-jepa": ["h-jepa-antmaze"], "dino": ["dino-backbones"], "dinov2": ["dinov2-data", "dinov2-registers", "dinotxt"], "dinov3": ["dinov3-distill", "dinov3-sizes", "dinov3-dense", "dinov3-sat"], "i-jepa": ["jepa", "jepa-ema"], "v-jepa-2": ["v-jepa-2-ac"]};
 
 const studyProgress = {
   read(model) {

@@ -208,3 +208,22 @@ body[data-model] .back { padding-block: 9px; }
 }
 .paper-equation :is(sub,sup) { font-size: .73em; line-height: 0; }
 .paper-equation sub + sup { margin-left: .08em; }
+
+/* 课程开头和专题小节共用的研究问题与直觉 */
+.research-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.research-pair strong { display: block; margin-bottom: 6px; color: var(--purple); }
+.research-pair > div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+.research-pair > div + div strong { color: var(--good); }
+.research-more, .research-pair + :is(p, figure, div) { margin-top: 16px; }
+.research-more summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.research-more[open] summary { margin-bottom: 10px; }
+@media (max-width: 720px) {
+  .research-pair { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .research-pair > div + div { border: 0; border-top: 1px solid var(--line); padding: 14px 0 0; }
+}
+.research-pair p { color: var(--muted); }
+.research-pair p > b { display: block; color: var(--ink); font-size: 17px; line-height: 1.55; margin-bottom: 6px; text-wrap: pretty; }
