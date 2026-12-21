@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一张照片，换个问题该读哪一层？ · Mixture of Layers · 研究问题 01</title>
+<link rel="stylesheet" href="study.css?v=13">
+<script defer src="progress.js?v=4"></script>
+<script defer src="quiz.js?v=4"></script>
+<script defer src="mol.js"></script>
+<style>
+.lesson-hero h1{font-size:clamp(31px,4.5vw,53px);line-height:1.3}
+.paper-figure{margin-top:18px}
+.paper-figure figcaption{font-size:16px;color:var(--ink);line-height:1.85}
+.paper-figure figcaption h3{margin:15px 0 4px}
+.paper-figure figcaption h3:first-child{margin-top:0}
+#demo{background:var(--lilac);padding:20px;border-radius:16px;margin-top:18px}
+#demo label{display:block;margin:12px 0}
+#demo input{accent-color:var(--purple);width:min(100%,340px);vertical-align:middle}
+#demo output{display:block;background:white;padding:14px;border-radius:10px;font-weight:650}
+#mix{display:flex;height:20px;border-radius:6px;overflow:hidden;margin:15px 0}
+#mix span:nth-child(1){background:#176a66}
+#mix span:nth-child(2){background:#653eba}
+#mix span:nth-child(3){background:#ce7930}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+tr>:first-child{text-align:left}
+@media(max-width:550px){table{font-size:13px}.paper-figure figcaption{font-size:15px}#demo{padding:12px}}
+</style>
+</head>
+<body data-model="mol">
+<header class="topbar"><div class="frame topbar-inner"><a class="back" href="index.html#research-mol">← 返回课程目录</a><span class="topbar-title">研究问题 · 01</span></div></header>
+<main class="frame">
+<header class="hero lesson-hero">
+<span class="eyebrow">视觉问答 · 2026</span>
+<h1>同一张照片，换个问题该读哪一层？</h1>
+<p class="paper-title">Mixture of Layers · Dynamic Layer Routing for Visual Reasoning</p>
+<p class="lesson-intro">桌上有一只黑杯子。问这是什么房间，你可能会看显示器、椅子和书桌。问这只杯子是在哪次会议上拿到的，你得看清杯身上那一小行字。视觉模型怎样把两次回答各自需要的信息交给语言模型？</p>
+</header>
+<nav class="lesson-nav" aria-label="本课目录"><a href="#why">研究动机</a><a href="#route">三种选层方法</a><a href="#calculate">动手算权重</a><a href="#train">训练</a><a href="#results">实验对照</a><a href="#depth">选层曲线</a><a href="#attention">注意力图</a><a href="#check">自测</a></nav>
+<article class="lesson-body">
+<section class="panel" id="why">
+<h2>01　模型为什么会漏掉杯子上的字？</h2>
+<p>视觉编码器先把照片切成小块，再逐层更新每个图块对应的一组数。这组数叫特征向量。随着层数增加，杯身位置的向量可以结合附近的杯柄、桌面，甚至远处显示器的信息。识别物体时，周围环境能提供线索。分辨两个相似的数字时，局部笔画可能更有用。</p>
+<p>许多视觉问答系统只把最后一层或倒数第二层的特征交给语言模型。即使研究者事先挑好几层一起用，读字和判断房间类型时，系统仍会读同样的几层。</p>
+<h3>如果模型把年份读错了，有哪些可能？</h3>
+<ol><li>照片缩小后，两个数字的笔画已经无法区分。模型能从图像中获得的信息受输入分辨率限制。</li><li>早期某一层仍能区分笔画，但系统固定读取的那一层很难区分它们。</li><li>语言模型已经收到能区分数字的特征，却没有在生成答案时用好这些信息。</li></ol>
+<p>Kim、Stoica 等人主要研究第二种可能。他们让模型根据问题决定从哪些层读取特征，再比较答题准确率。如果输入图像保持不变，换一种读法就能提高准确率，说明特征的选择会影响回答。要查明某个数字究竟在哪一层变得难以辨认，还得逐层测试模型能否识别它。</p>
+<h3>模型接收什么？</h3><ul><li>使用时，用户提供照片和文字问题。论文图 1 问的是黑杯子来自哪场会议。</li><li>训练时，图文对和问答样本还提供目标文本，模型据此学习如何生成回答。</li></ul>
+<h3>模型输出什么？</h3><ul><li>选层模块给每个图块输出一个向量。这个模块叫路由器，它决定每层特征占多大比例。</li><li>语言模型结合这些向量和原问题，依次预测下一个文本单元，最终生成答案。图 1 的答案是 SIGGRAPH 2018。</li></ul>
+</section>
+<section class="panel" id="route">
+<h2>02　杯身和桌面要用同一组层吗？</h2>
+<p>沿着图 1 左侧的两条路径往右读。蓝、红、绿三栏分别展示可以单独使用的三种方案。点开任一张图可查看高清原图。</p>
+<figure class="paper-figure large-diagram">
+<a href="figures/mol/fig1.png" target="_blank" rel="noopener" aria-label="放大图 1"><img src="figures/mol/fig1.png" alt="黑杯子照片和问题分别经过编码，三种路由方案将图块特征交给语言模型"></a>
+<figcaption><h3>图 1　先找到图块的位置，再看它经过了哪几层</h3>
+<p><b>左上方的图像。</b>灰色小方格代表图块向量。L 是视觉编码器的总层数，ℓ 是其中一层的编号，n 是图块的位置编号，N 是图块总数。h<sub>n</sub><sup>ℓ</sup> 表示第 ℓ 层在位置 n 的向量。把这一层所有位置的向量按顺序排起来，就得到 H<sup>ℓ</sup>。图里的红色放大框帮助读者找到杯子，模型接收整张照片。</p>
+<p><b>左下方的问题。</b>文本编码器把问题变成一串向量，Pooling 把它们汇总为一个问题向量 t̄。字母上方的短横线表示汇总。蓝色箭头把问题信息传给路由器，让它根据问题给候选层打分。雪花表示训练时固定该模块的参数，火焰表示图中对应的模块参与训练。</p>
+<h3>中间三栏分别改变了什么？</h3>
+<p>柱状图的横轴是层号，柱子越高，分给这一层的概率越大。概率符号 p 的上标 g 代表整图，上标 p 代表单个图块。下标只有 ℓ 时，整张图共用这一层的概率。下标同时出现 n 和 ℓ 时，概率还取决于位置 n。图中的虚线把候选层与它们各自的分数连起来。</p>
+<p><b>蓝栏 Layer。</b>对每一层，把 N 个位置的向量逐项求平均，得到这一层的整图向量 h̄<sup>ℓ</sup>。路由器结合 t̄ 给各层分配概率，再选概率最高的 k 层。所有位置共用同一组层和权重。平均向量只用来选层，最后合并时仍逐个位置取回原向量，所以杯身和桌面各有自己的输出。</p>
+<p><b>红栏 Patch。</b>图中的 1、i、j 代表三个位置。路由器分别用各位置的特征和问题计算选层概率。假设杯身选了第 6 层，桌面选了第 20 层，这两个位置就分别读取各自选中的层。这里的层号只用于举例。</p>
+<p><b>绿栏 Hybrid。</b>整图和单个位置各给出一组概率。路由器先把两组概率合起来选层，再根据两组概率的差异决定保留多少原系统常用的特征。图中的 r 表示提供这部分特征的保留层，论文附录表 8 使用倒数第二层。下节会把这两步分开算。</p>
+<p><b>最右侧。</b>每个位置最终得到一个向量 h̃<sub>n</sub>，上方的波浪号表示已经合并。连接器把向量转换成语言模型能接收的维度。语言模型同时读取原问题和图像向量，图中省略了原问题直达语言模型的箭头。即使每个位置选两层，N 个位置仍只产生 N 个视觉输入单元。保存中间特征和计算权重仍需占用显存和计算时间。</p>
+<p><a class="text-link" href="figures/mol/fig1.png" target="_blank" rel="noopener">放大原图 ↗</a>　<a class="text-link" href="https://arxiv.org/pdf/2610.09440v3#page=4">论文第 4 页 ↗</a></p></figcaption></figure>
+</section>
+<section class="panel" id="calculate">
+<h2>03　跟着杯身的一个图块算一遍</h2>
+<p>假设候选层只有第 6 层和第 20 层，另有一个保留层。整图更偏向第 20 层，杯身这个位置更偏向第 6 层。模型要先回答选哪几层，再决定各层占多少。</p>
+<h3>第一步　把两组意见合成一组概率</h3>
+<p>论文式（5）把每层的分数 s 除以正数 τ，再用 softmax 把各项变成总和为 1 的概率。分数不变时，τ 越小，高分层得到的概率越集中。用 G 表示整图给某一层的概率，用 P 表示杯身位置给同一层的概率，它们对应图 1 中带上标 g 和 p 的两项。</p>
+<div class="equation">u = G<sup>1−β</sup> × P<sup>β</sup>　 q<sub>n,ℓ</sub> = u<sub>n,ℓ</sub> / ∑<sub>j≠r</sub> u<sub>n,j</sub></div>
+<p>这里用 u 记每层相乘后的值。β 由问题向量决定，同一问题的所有图块共用它。β 为 0 时只看整图，为 1 时只看局部。∑ 表示相加，j 遍历所有候选层，排除保留层 r。每项除以总和后得到概率 q。图中 ∝ 表示两边成正比，除以总和就能把它写成等式。</p>
+<h3>第二步　只保留概率最高的 k 层</h3>
+<p>TopK 把入选的层号放进集合 S<sub>n</sub>。把每个入选层的 q 除以所有入选层的 q 之和，得到 q̂。这个小帽子表示重新计算后，入选层的权重加起来又等于 1。若只选一层，它在这一步的权重就是 1。</p>
+<h3>第三步　单独计算保留层的比例</h3>
+<div class="equation">d<sub>n</sub> = ∑<sub>ℓ≠r</sub> P<sub>n,ℓ</sub> log(P<sub>n,ℓ</sub> / G<sub>ℓ</sub>)　 γ<sub>n</sub> = σ(w<sub>d</sub> d<sub>n</sub> + b<sub>d</sub>)</div>
+<p>图中绿栏的两组小曲线展示整图和局部的分歧。论文用 KL 散度 d 衡量分歧。逐层计算局部概率与整图概率之比的自然对数，再按局部概率加权求和。两组概率相同时，所有比值都为 1，d 就是 0。局部很看好而整图很少选的一层，会给 d 带来较大的正贡献。</p>
+<p>下标 n 表示当前图块。模型在训练中学习系数 w<sub>d</sub> 和偏置 b<sub>d</sub>。函数 σ 把计算结果转换成 0 到 1 之间的保留比例 γ。作者希望分歧越大时越多采用保留层，这一关系取决于学到的系数是否为正。</p>
+<div class="equation">h̃<sub>n</sub> = (1 − γ<sub>n</sub>) ∑<sub>ℓ∈Sₙ</sub> q̂<sub>n,ℓ</sub> h<sub>n</sub><sup>ℓ</sup> + γ<sub>n</sub> h<sub>n</sub><sup>r</sup></div>
+<p>先把入选层在杯身位置的向量按 q̂ 加权相加，再把结果乘以 1 − γ，最后加上同一位置保留层向量的 γ 倍。向量里的每一个数都按这个规则计算。</p>
+<div id="demo">
+<b>教学演示 · 试着把 β 从 0 调到 1</b>
+<p>按第 6 层、第 20 层的顺序，整图概率为 0.2、0.8，局部概率为 0.9、0.1。为了单独观察两步的作用，这里允许手动指定 γ。真实模型根据分歧学习这个比例。以下数字均为教学假设。</p>
+<label>局部意见的权重 β　<input type="range" id="beta" min="0" max="100" value="50"> <b id="bv"></b></label>
+<label>保留层的比例 γ　<input type="range" id="gamma" min="0" max="100" value="25"> <b id="gv"></b></label>
+<label>候选层入选数 k　<select id="count"><option>1</option><option selected>2</option></select></label>
+<p id="prob"></p>
+<div id="mix" aria-hidden="true"><span></span><span></span><span></span></div>
+<output id="weights" aria-live="polite"></output>
+<p>初始设置下，两个乘积分别是 √0.18 和 √0.08，比值为 3 比 2。据此，第 6 层占候选部分的 60%，第 20 层占 40%。保留层占总量的 25%，其余 75% 分给这两层，所以最终三项依次占 45%、30%、25%。</p>
+</div>
+</section>
+<section class="panel" id="train">
+<h2>04　谁告诉模型应该选第几层？</h2>
+<p>训练样本给出目标文本。比如目标回答是 SIGGRAPH 2018，模型在读到会议名后，要给正确年份分配较高的概率。预测值和目标之间的差异会影响路由器的参数。研究者无需逐个标注杯身该用哪一层。</p>
+<div class="equation">ℒ = ℒ<sub>LM</sub> + λ<sub>lb</sub> ℒ<sub>lb</sub></div>
+<p>ℒ 是训练时要减小的总损失。ℒ<sub>LM</sub> 衡量模型依次预测目标文本时给正确文本单元的概率有多低。ℒ<sub>lb</sub> 用来鼓励路由器在一批样本中使用不同层，避免它长期只选少数几层。λ<sub>lb</sub> 控制第二项的影响，默认取 0.01。单个位置依然可以只选一层。</p>
+<p>以 Vicuna-13B 和 CLIP 的组合为例，作者先用约 55.8 万条图文数据训练连接器和路由器，再用约 66.5 万条指令数据微调。训练期间 τ 从 2 逐步降至 1。回答新问题时，模型只需照片和问题。</p>
+</section>
+<section class="panel" id="results">
+<h2>05　换一种选层方式，哪些题答得更好？</h2>
+<p>论文表 1 显示，逐块选层和混合选层在 V* 上都提高了准确率。V* 包含观察小物体属性和判断相对位置等问题。下面固定语言模型 Vicuna-13B，每行使用同一种视觉编码器，数字表示答对的百分比。</p>
+<table><thead><tr><th>视觉编码器</th><th>原系统</th><th>整图</th><th>逐块</th><th>混合</th></tr></thead><tbody>
+<tr><th>CLIP</th><td>71.43</td><td>76.89</td><td><b>84.87</b></td><td>84.03</td></tr>
+<tr><th>DINOv2</th><td>65.55</td><td>67.65</td><td>76.05</td><td><b>84.45</b></td></tr></tbody></table>
+<p>使用 CLIP 时，逐块选层的准确率最高。使用配有对齐文本编码器的 DINOv2 时，混合选层比原系统高 18.90 个百分点。同一组 DINOv2 实验在 NaturalBench 上从 68.29% 降到 67.89%。论文附录 G 说明，作者没有对所有设置重复使用多个随机种子，因此很小的差距还需要重复实验来确认。</p>
+<h3>问题文本究竟帮了什么忙？</h3>
+<p>表 5 比较了只看图像的路由器和结合问题的混合路由器。使用 CLIP 时，V* 准确率从 77.31% 提高到 84.03%，相差 6.72 个百分点。只看图像的限制针对选层环节，两组的语言模型都能读到问题。这个对照说明带问题的方案答得更好。要直接观察同一张图换个问题后哪些位置改变了选层，还需要成对记录两次的权重。</p>
+<h3>多选几层，能否代替保留层？</h3>
+<p>表 6a 单独去掉保留层，五项测试的准确率都下降了。HRBench4K 从 43.88% 降至 38.75%。这组实验的 V* 对照值是 82.35%，去掉保留层后为 78.57%。计算差值时应使用同表的对照值。</p>
+<p>表 6b 另行改变 k。混合路由在 V* 上选 1、2、4 层时分别答对 84.03%、76.89%、67.65%。在 RealWorldQA 上，三项分别为 55.03%、56.60%、56.34%。两组实验分别改变了保留层和候选层数量，尚不能判断增加 k 能否弥补移除保留层带来的损失。</p>
+<h3>项目页上的 90.34% 是怎样得到的？</h3>
+<p>表 3 同时使用 CLIP 和 DINOv2。两边各自选层，再把 DINOv2 的网格放大到与 CLIP 一致。模型把相同位置的两个向量拼接起来，再用一次线性变换合并，最终交给语言模型 576 个视觉向量。这个系统在 V* 上答对 90.34%。与得分 82.35% 的 Interleaved-MoF 相比，编码器和合并方法也有差别，无法把全部差距归给选层。</p>
+</section>
+<section class="panel" id="depth">
+<h2>06　模型实际偏好哪些层？</h2>
+<p>上一节看回答是否正确。接下来观察模型在回答不同类型的问题时，给各层分配了多少概率。先读 CLIP 的曲线，再看换成 DINOv2 后有哪些变化。</p>
+<figure class="paper-figure large-diagram">
+<a href="figures/mol/fig2.png" target="_blank" rel="noopener" aria-label="放大图 2"><img src="figures/mol/fig2.png" alt="CLIP 在三组问答任务上按题型统计的整图、逐块和混合选层概率曲线"></a>
+<figcaption><h3>图 2　从第一行第二格的文字识别题读起</h3>
+<p>三行分别对应 V* Bench、MMStar 和 GQA。每一格汇总一类问题。第一行 OCR 指识别图片中的文字，右边两格依次考查物体属性和相对位置。读杯子上的会议名就需要识别文字。</p>
+<p>横轴把编码器从浅到深的位置换算到 0 至 1。纵轴 Sampling Mass 表示平均分给某一层的概率。比如 0.10 表示该层平均分到 10% 的概率。各小图的纵轴范围有差别，跨图比较时要看刻度。</p>
+<p>青色圆点线表示整图选层，橙色叉号线表示逐块选层，红色方点线表示混合选层。沿 OCR 一格看，青线在约 0.4 处有明显峰值，橙线在约 0.9 处较高。红线在浅层和深层都有起伏。三种方案对同类问题的层偏好有差异。</p>
+<p>RF 指感受野，即一个位置的特征受图像多大范围影响。背景越浅，影响越集中在局部，越深则涉及更大范围。作者在每类问题内部换算了颜色，所以不同小图里相同的蓝色未必对应相同的像素范围。</p>
+<p>原论文第 3 版的图例把三条线都标为 k = 1，图注却把标记写作 k = 4。因此这里用曲线比较概率分布，无法仅凭标记确定每次选了几层。</p>
+<p><a class="text-link" href="figures/mol/fig2.png" target="_blank" rel="noopener">放大原图 ↗</a>　<a class="text-link" href="https://arxiv.org/pdf/2610.09440v3#page=8">论文第 8 页 ↗</a></p></figcaption></figure>
+<figure class="paper-figure large-diagram">
+<a href="figures/mol/fig4.png" target="_blank" rel="noopener" aria-label="放大图 4"><img src="figures/mol/fig4.png" alt="DINOv2 在相同三组任务上的逐块和混合选层概率"></a>
+<figcaption><h3>图 4　同样看 OCR，换一个编码器会怎样？</h3>
+<p>横轴仍然从浅层排到深层，纵轴仍是平均选层概率，背景仍表示感受野。这里只画了两条线，橙线代表逐块选层，图例标 k = 2，红线代表混合选层，标 k = 1。</p>
+<p>第一行第二格中，橙线在最左侧达到高点，红线在相对深度约 0.3 处达到高点。再看第二行 math，红线在最右侧升高。即使使用同一个编码器，不同题型下的混合选层分布也会变化。</p>
+<p>同一个相对深度在两个编码器里可能对应不同层号。两图的 k 设置也有差别。读图时可以比较峰值大致出现在哪里，无法据此给所有编码器指定一个读字专用层。</p>
+<p><a class="text-link" href="figures/mol/fig4.png" target="_blank" rel="noopener">放大原图 ↗</a>　<a class="text-link" href="https://arxiv.org/pdf/2610.09440v3#page=19">论文第 19 页 ↗</a></p></figcaption></figure>
+</section>
+<section class="panel" id="attention">
+<h2>07　选中了某一层，它关注了哪里？</h2>
+<p>前两张曲线图告诉我们选了哪些层。下面两张图把选中层内部的自注意力画回照片。自注意力描述一个位置更新特征时，给其他各位置分配了多少权重。</p>
+<figure class="paper-figure large-diagram">
+<a href="figures/mol/fig3.png" target="_blank" rel="noopener" aria-label="放大图 3"><img src="figures/mol/fig3.png" alt="CLIP 的钟面、长椅、衣服颜色、招牌和口罩等问答样例及注意力分布"></a>
+<figcaption><h3>图 3　看 CLIP 第 14 层的招牌</h3>
+<p>Q 是问题，A 是图中给出的回答，Layer 后的数字是所展示的视觉层编号。红框用连线指向放大的局部。作者把这一层各个查询位置的自注意力汇总起来，再用颜色显示不同区域得到的关注程度。这里的查询位置指视觉编码器里的图块位置。</p>
+<p>在中间偏右的下方小图，问题要求根据头顶的红牌判断前方是什么场所。放大框里能读到 leasing office，表示租赁办公室。暖色区域与牌子重叠。再看它正上方的小图，同样展示第 14 层，问题变成了女孩的上衣颜色，放大框指向远处的人物。</p>
+<p>这两例可以用来检查高权重区域是否包含答案线索。它们使用了不同照片，因此无法从这一对图判断单独改变问题会让注意力移动多少。</p>
+<p><a class="text-link" href="figures/mol/fig3.png" target="_blank" rel="noopener">放大原图 ↗</a>　<a class="text-link" href="https://arxiv.org/pdf/2610.09440v3#page=9">论文第 9 页 ↗</a></p></figcaption></figure>
+<figure class="paper-figure large-diagram">
+<a href="figures/mol/fig5.png" target="_blank" rel="noopener" aria-label="放大图 5"><img src="figures/mol/fig5.png" alt="DINOv2 的包、横幅、黑杯子、球员和吉他样例，黑杯子对应第 6 层"></a>
+<figcaption><h3>图 5　回到开头那只黑杯子</h3>
+<p>找到左起第二列的下半格。Layer 06 指 DINOv2 的第 6 层。小红框圈出原照片中杯子的位置，大框放大了杯身。Q 问会议名称，A 写的是 SIGGRAPH。图 1 还给出了年份 2018，这张图的回答只写了会议名。</p>
+<p>再看右边的球场。问题问投篮球员的球衣号码，图中展示第 21 层，放大后可以看到数字 8。两题都需要读局部标记，作者展示的层号却相差很大。每个样例只展示一个选中层，其他层也可能参与了回答。</p>
+<p>暖色表示该层内部有较多注意力指向这里。路由概率衡量的是各层在特征选择中占多大比例。这两个量分别描述空间位置和网络深度，热图本身无法证明语言模型靠杯身的字答对了问题。</p>
+<p><a class="text-link" href="figures/mol/fig5.png" target="_blank" rel="noopener">放大原图 ↗</a>　<a class="text-link" href="https://arxiv.org/pdf/2610.09440v3#page=20">论文第 20 页 ↗</a></p></figcaption></figure>
+<h3>怎样检验模型真的用到了杯身文字？</h3>
+<p>可以做一组后续实验。固定照片的其余部分，只替换杯身上的会议名，检查答案是否随文字改变。再固定照片，分别询问会议名和房间类型，记录杯身位置的选层权重。最后在回答会议名时，换用回答房间类型时记录的权重，观察识别准确率是否下降。</p>
+<p>第一步检验答案是否依赖文字，第二步检验问题是否改变选层，第三步检验这种变化是否帮助模型读字。这里提出的是后续实验，论文中的热图还没有给出这三项对照的结果。</p>
+</section>
+<section class="panel">
+<h2>原文与相关课程</h2>
+<p>Jeonghwan Kim、Sofia Stoica 等，<a class="text-link" href="https://arxiv.org/abs/2610.09440v3">Mixture of Layers · Dynamic Layer Routing for Visual Reasoning</a>。本课五张原图取自 2026 年 10 月 30 日的第 3 版。公式对应原文式（4）至（8）和式（11）。<a class="text-link" href="https://wjdghks950.github.io/mol.github.io/">作者项目页 ↗</a></p>
+<p>想了解图块怎样变成向量，可以先读 <a class="text-link" href="vit.html">ViT</a>。想比较本课的两个视觉编码器，可以继续读 <a class="text-link" href="clip.html">CLIP</a> 和 <a class="text-link" href="dinov2.html">DINOv2</a>。</p>
+</section>
+<section class="panel quiz-gate" id="check"><div><h2>用五道题检查理解</h2><p id="quiz-score" aria-live="polite"></p></div><button class="action" id="start-quiz" type="button" aria-controls="quiz" aria-expanded="false">开始答题</button></section>
+<section class="panel" id="quiz" hidden><h2 tabindex="-1">从杯身文字到选层证据</h2>
+<fieldset class="question" data-number="1" data-answer="1" data-explanation="相同的输入像素无法提供区分两个年份的证据。"><legend>1. 照片缩小后，两个年份的像素完全相同。选层能恢复原年份吗？</legend><div class="answers">
+<label class="option"><input type="radio" name="q1" value="0">能，只要选最浅层。</label>
+<label class="option"><input type="radio" name="q1" value="1">仅凭这些像素无法区分。</label>
+<label class="option"><input type="radio" name="q1" value="2">只要增大 k 就可以。</label>
+</div><p class="feedback" aria-live="polite"></p></fieldset>
+<fieldset class="question" data-number="2" data-answer="0" data-explanation="各位置从相同的层取回各自的向量。"><legend>2. 整图选层时，杯身和桌面共用什么？</legend><div class="answers">
+<label class="option"><input type="radio" name="q2" value="0">它们共用层号和权重。</label>
+<label class="option"><input type="radio" name="q2" value="1">它们共用最终向量。</label>
+<label class="option"><input type="radio" name="q2" value="2">它们共用图块位置。</label>
+</div><p class="feedback" aria-live="polite"></p></fieldset>
+<fieldset class="question" data-number="3" data-answer="2" data-explanation="路由器在每个位置把几个向量合成一个。"><legend>3. 有 100 个图块，每个位置取两层，再混入保留层。最后有多少个视觉向量？</legend><div class="answers">
+<label class="option"><input type="radio" name="q3" value="0">300 个。</label>
+<label class="option"><input type="radio" name="q3" value="1">200 个。</label>
+<label class="option"><input type="radio" name="q3" value="2">100 个。</label>
+</div><p class="feedback" aria-live="polite"></p></fieldset>
+<fieldset class="question" data-number="4" data-answer="1" data-explanation="入选部分合计占 75%，乘以 60% 得到 45%。"><legend>4. 第 6 层占入选部分的 60%，γ 为 0.25。第 6 层最终占多少？</legend><div class="answers">
+<label class="option"><input type="radio" name="q4" value="0">60%。</label>
+<label class="option"><input type="radio" name="q4" value="1">45%。</label>
+<label class="option"><input type="radio" name="q4" value="2">25%。</label>
+</div><p class="feedback" aria-live="polite"></p></fieldset>
+<fieldset class="question" data-number="5" data-answer="0" data-explanation="固定照片后，逐位置比较权重就能观察同一输入图像在两个问题下的选层差异。"><legend>5. 怎样直接检验换一个问题会不会改变选层？</legend><div class="answers">
+<label class="option"><input type="radio" name="q5" value="0">保持照片不变，换问题并记录各位置的层权重。</label>
+<label class="option"><input type="radio" name="q5" value="1">比较两张不同照片的注意力热图。</label>
+<label class="option"><input type="radio" name="q5" value="2">只看全部题目的平均准确率。</label>
+</div><p class="feedback" aria-live="polite"></p></fieldset>
+<a class="text-link" href="index.html#research-mol">返回研究问题目录</a></section>
+</article></main></body></html>

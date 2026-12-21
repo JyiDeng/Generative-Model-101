@@ -23,6 +23,22 @@ const sections = curriculum.map((section, i) => {
   return { ...section, rows, id: 'chapter-' + (i + 1) };
 });
 
+const researchLessons = [{
+  page: 'mol',
+  name: '同一张照片，换个问题该读哪一层？ · Mixture of Layers (MoL)',
+  focus: '用黑杯子上的小字理解视觉模型怎样根据问题和图块选择特征层。',
+  year: '2026',
+  sources: [['论文', 'https://arxiv.org/abs/2610.09440'], ['项目页', 'https://wjdghks950.github.io/mol.github.io/']],
+}].map((lesson, index) => ({
+  ...lesson, id: 'research-' + lesson.page, number: '问题 ' + (index + 1), href: lesson.page + '.html',
+}));
+
+sections.push({
+  id: 'research', label: '研究问题', title: '从具体问题读论文',
+  description: '每课从一个待解释的现象出发，结合论文原图和实验数据，判断作者的方法能回答哪些问题。',
+  rows: researchLessons,
+});
+
 function visible(item) {
   return !unfinished.checked || !completed.has(item.page);
 }
@@ -69,6 +85,8 @@ const modelIndex = available.flatMap(({ name, page, day, topics = [], lecun, din
 ]);
 modelIndex.push({ name: '潜空间扩散 Latent Diffusion LDM', page: 'stable-diffusion', href: 'stable-diffusion.html', day: lessons.find(lesson => lesson.page === 'stable-diffusion').day });
 
+modelIndex.push(...researchLessons);
+
 function renderModelSearch() {
   const query = searchable(modelSearch.value);
   const found = query === 'dino' ? sections.find(section => section.label === 'DINO').rows.filter(visible)
@@ -83,7 +101,7 @@ function renderModelSearch() {
 
 function renderCourse() {
   completed.clear();
-  for (const lesson of available) {
+  for (const lesson of [...available, ...researchLessons]) {
     if (studyProgress.completed(lesson.page)) completed.add(lesson.page);
   }
   const groups = sections.filter(section => section.rows.some(visible));
