@@ -34,7 +34,7 @@ const researchLessons = [{
   name: 'JEPA 怎样选择保留的信息？ · 逐图读 13 篇论文',
   focus: '比较预测目标、防坍缩约束、特征选择和控制任务，逐步读原图，再核对论文实验。',
   year: '2022 至 2026',
-  sources: [['研究脉络', 'jepa-research.html#map']],
+  sources: [['研究脉络', 'jepa-research.html#map'], ['争议与局限', 'jepa-questions.html'], ['跨论文对照', 'jepa-matrix.html'], ['作者提出的后续问题', 'jepa-matrix.html#future']],
 }].map((lesson, index) => ({
   ...lesson, id: 'research-' + lesson.page, number: '问题 ' + (index + 1), href: lesson.page + '.html',
 }));
@@ -61,7 +61,7 @@ function renderSection(section) {
       ${starts.length ? `<nav class="track-units" aria-label="${section.label} 单元">
         ${starts.map(row => `<a class="text-link" href="#${row.id}">${row.unit}</a>`).join('')}
       </nav>` : ''}
-      ${section.label === 'JEPA' ? '<p><a class="text-link" href="jepa-research.html">研究问题 · JEPA 怎样选择保留的信息？逐图读 13 篇论文 →</a></p>' : ''}
+      ${section.label === 'JEPA' ? '<p><a class="text-link" href="jepa-research.html">研究问题 · JEPA 怎样选择保留的信息？逐图读 13 篇论文 →</a></p><p><a class="text-link" href="jepa-matrix.html">JEPA 论文总表 · 6 个问题、77 篇论文、58 条后续问题 →</a></p>' : ''}
       <ol class="plan-list">
         ${rows.map(row => {
           const done = completed.has(row.page);
@@ -95,6 +95,7 @@ modelIndex.push({ name: '潜空间扩散 Latent Diffusion LDM', page: 'stable-di
 modelIndex.push({ name: 'DINOv2、I-JEPA 与 MAE 的 Mask Token 和预测目标', page: 'masked-models', href: 'masked-models.html', number: '对照专题' });
 
 modelIndex.push(...researchLessons);
+modelIndex.push({ name: 'JEPA 跨论文对照 · 完全坍缩、维度坍缩、信息保留、状态识别、控制与后续问题', page: 'jepa-matrix', href: 'jepa-matrix.html', number: '论文总表' });
 
 function renderModelSearch() {
   const query = searchable(modelSearch.value);

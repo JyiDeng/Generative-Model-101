@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用六个研究问题对照 77 篇论文。逐步阅读原图，核对实验条件、代码、结论和作者留下的研究问题。">
+<title>JEPA 到底保留了什么？ · 跨论文对照</title>
+<link rel="stylesheet" href="jepa-matrix.css">
+<script src="jepa-matrix-data.js" defer></script>
+<script src="jepa-matrix.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="研究页面">
+<a href="jepa-research.html">← JEPA 研究问题</a>
+<a href="#example">手算例子</a><a href="#topics">六个问题</a><a href="#matrix">论文总表</a><a href="#future">后续问题</a><a href="jepa-questions.html">争议与局限 ↗</a>
+</nav></header>
+<main class="wrap">
+<section id="example" class="hero">
+<div class="lead">
+<div class="eyebrow">研究问题 02　 /　 跨论文对照</div>
+<h1>JEPA 到底<br>保留了什么？</h1>
+<p>摄像机拍到背景、光照和一盏信号灯。要根据灯色决定是否停车，模型必须保留灯色。若只要求它预测下一帧的表征，它会选择哪两项？</p>
+<p>JEPA 用编码器把画面转换为一组数字，再用预测器推断被遮住的部分或未来画面对应的数字。目标也来自编码器。模型可以省掉许多像素细节，也可能省掉决定动作的信息。</p>
+<div class="buttons"><a class="cta" href="#matrix">查看 77 篇论文 ↓</a><a class="quiet" href="#future">查 58 条后续问题</a></div><a class="pathLink" href="#paths">从三个具体例子看还有哪些问题 →</a>
+</div>
+<article class="demo">
+<div class="spread"><span class="eyebrow">01　预测目标允许哪些解？</span><span class="note">教学例子</span></div>
+<h2>两种表征可以有完全相同的分布</h2>
+<p>设背景 B、光照 L、灯色 S 独立等概率取 +1 或 −1。每个场景连续两帧相同。预测器直接复制当前表征。切换编码方式，再换一次任务。</p>
+<div id="modes" class="pick" role="group" aria-label="选择编码方式"></div>
+<div class="demoBody">
+<svg id="scatter" viewBox="0 0 244 198" role="img" aria-label="八个输入在两个表征坐标下的位置"></svg>
+<div class="metrics" aria-live="polite">
+<label>下游任务<select id="task"><option value="S">按灯色停车</option><option value="L">按光照开车灯</option><option value="B">按背景辨认地点</option></select></label>
+<div>最佳分类准确率<strong id="accuracy"></strong></div>
+<div>协方差特征值<b id="spectrum"></b></div>
+<div>预测平方误差<b>0</b></div>
+</div>
+</div>
+<p id="explain" class="exampleNote"></p>
+<details><summary>这些数值怎么算？连续高斯变量也成立吗？</summary>
+<p>八种输入各出现一次。图上同一位置的输入得到相同表征。两种颜色分别表示任务标签的两种取值。在每个位置选数量较多的一类，答对数相加再除以八，就得到任何只看表征的分类器能达到的最高准确率。</p>
+<p>每个原变量的均值为零、方差为一。重复背景时，两个坐标之间的协方差也为一，所以协方差矩阵的特征值为 2 和 0。选两个独立变量时，协方差为零，特征值都为一。</p>
+<p>把三个变量改为独立标准正态变量，用各自的正负号分类，保留任意两个变量都能得到相同的二维标准正态分布。漏掉任务变量时，最佳正确率仍为 50%。这个构造说明仅凭边缘分布无法确定保留的是哪个变量。它没有模拟真实模型的优化过程。</p>
+</details>
+</article>
+</section>
+<section id="topics">
+<div class="spread heading"><div><div class="eyebrow">02　退化解　 /　 03　信息选择</div><h2>先分清六个问题</h2></div><a href="jepa-questions.html#top">阅读作者原话、外部批评与反例 ↗</a></div>
+<div id="questions" class="cards"></div>
+<div class="trail">
+<details><summary>为什么常数也能预测准确？</summary>
+<p>设输入为 x，目标为 y，编码器为 f，预测器为 p。只最小化 ‖p(f(x)) − f(y)‖² 时，只要编码器总输出 c，预测器也把 c 映到 c，误差就是零。训练是否真的走到这里，还取决于初始化、优化和两侧参数的更新方式。</p>
+<p>停止梯度会切断本次误差沿目标侧回传的路径。移动平均教师用过去和当前的参数更新目标。两种做法改变了训练过程，常数解依然可以使上述误差为零。分布约束则给常数输出另加代价。要看清它约束哪一层，需分别测量主干和投影后的输出。</p>
+<p><a href="#paper=79">SimSiam 的停止梯度实验</a> · <a href="#paper=38">常数解附近的训练动力学</a> · <a href="#paper=77">主干与投影层的差别</a></p>
+</details>
+<details><summary>难预测的信息什么时候会留下？</summary>
+<p>如果下一帧灯色完全随机，复制当前灯色对预测它没用。但如果当前灯色决定车辆下一步移动方向，保留它有助于预测车辆。只有当训练目标也要求模型保留车辆的变化时，这条依赖才可能起作用。</p>
+<p>还要区分任务与环境。某个信号可以只影响奖励，对接下来的观测完全没有影响。若训练中从未告诉模型奖励，单靠预测观测就缺少选择该信号的依据。实际模型可能因其他原因保留它，需要直接检测。</p>
+<p><a href="#paper=2">慢特征偏好</a> · <a href="#paper=40">变量间的预测依赖</a> · <a href="#paper=52">只影响奖励的信号</a></p>
+</details>
+<details><summary>能读出状态，为什么还可能选错动作？</summary>
+<p>把每条候选都在模拟器里执行一次，先确认至少有一条能成功。用真实终点图像与目标比较，检查编码距离能否选中它。再换成预测终点的向量，检查预测过程是否改变了排序。最后让规划器自己提出候选，单独看它有没有找到可行路径。</p>
+<p>再给模型看同一张目标图。若两条候选都让推杆停在同一处，物块角度可能决定选择。若两条候选使物块角度相同，推杆停放位置又可能决定能否达标。要检验模型有没有用对信息，需要逐条核对真实的成功条件。</p>
+<p><a href="#paper=82">搜索和排序</a> · <a href="#paper=81">平均偏差和动作响应</a> · <a href="#paper=73">目标图发生变化时的选择</a></p>
+</details>
+</div>
+</section>
+<section id="matrix">
+<div class="heading"><div class="eyebrow">04　方法和实验　 /　 05　尚待回答的问题</div>
+<h2>同一个问题，各篇论文怎样回答？</h2>
+<p>点论文名逐步读原图，或勾选两至四篇并排比较。点问题编号可只看相关论文。表中包含 JEPA 的具体实现、分析工作和机制参照。标记表示本文核对到的证据类型，空格表示未在该项归类。</p></div>
+<div class="panel">
+<div id="tabs" class="tabs" role="group" aria-label="查看内容"><button data-view="papers">论文总表</button><button data-view="future">后续问题</button><button data-view="compare" id="compare">并排比较</button></div>
+<div id="filters">
+<div id="qfilter" class="pick" role="group" aria-label="研究问题"></div>
+<div class="controls">
+<label class="search">检索论文和结论<input id="search" type="search" placeholder="如 SIGReg、动作、坍缩" autocomplete="off"></label>
+<label>证据类型<select id="role"></select></label>
+<label>涉及环节<select id="part"></select></label>
+<label id="statusBox" hidden>后续进度<select id="status"></select></label>
+<label id="themeBox">阅读主题<select id="theme"></select></label>
+<button id="reset">清空筛选</button>
+</div>
+</div>
+<div id="selection"></div>
+</div>
+<div id="questionIntro"></div>
+<div id="legend"></div>
+<div class="spread tally"><b aria-live="polite" id="count"></b><div class="buttons"><button id="copy">复制此视图链接</button><button id="download">导出当前表格</button></div></div>
+<div id="table"></div>
+<p id="notice" role="status"></p>
+</section>
+<section class="follow" id="paths">
+<div class="eyebrow">跨论文比较　 /　 从证据选择下一问</div>
+<h2>哪些问题需要换一种实验来回答？</h2>
+<div class="trail paths">
+<article><h3>防坍缩约束究竟保护了什么？</h3>
+<p>约束总体分布能使常数解付出代价。即使向量在许多方向上都在变化，某个决定奖励的信号仍可能消失。还要分开检查投影层和真正用于执行任务的主干。</p>
+<p>可以固定视频、网络和训练量，改变信号对未来的作用。再分别测向量的整体变化、信号能否读出和下游任务表现。三者可能朝不同方向变化。</p>
+<a href="#view=compare&amp;pick=3,77,40,52">并排读四篇研究 →</a></article>
+<article><h3>能读出状态，为什么还会选错动作？</h3>
+<p>从相同起点真实执行多个动作，可以知道好结果是否出现在候选里。把终点图像换成预测向量再比较一遍，可以发现哪一步改变了动作顺序。</p>
+<p>若图像里的某种变化不改变两条候选的成败，模型还会改选吗？换一组候选让这项变化决定成败，再看它能否及时改选。两种情形共同检验模型怎样使用信息。</p>
+<a href="#view=compare&amp;pick=69,82,81,73">并排读四篇研究 →</a></article>
+<article><h3>视频判断怎样和人类表现比较？</h3>
+<p>在同一类物理违例视频中，人和模型都可能在遮挡条件下表现下降。整段视频的判断相近，仍然无法说明双方是根据相同的物体、位置或时刻作答。</p>
+<p>可以在相同刺激上比较人的逐题回答、模型使用不同层和读取方法时的回答，以及只保留违例区域时的回答。做完这一步，才有依据讨论哪种具体能力有差距。</p>
+<a href="#view=compare&amp;pick=10,49,50">并排读三篇研究 →</a></article>
+</div></section>
+<footer>
+<h2>怎样核对这张表</h2>
+<p>本表整理截至 2026 年 12 月 29 日核对到的 77 篇文献，重点包括 2025 和 2026 年的工作。较早的对比学习、自监督学习和架构文献用于解释问题的来历。首发年按 arXiv 首次提交年份标注。每篇的论文链接固定到核对过的版本，页码按 PDF 文件从第一页起算。</p>
+<p>分析表把作者报告的数字、公式的含义、阅读时发现的限制和建议的验证方法分开。公式使用统一的简写，原文以链接版本为准。论文间连线表示可以对读的工作，时间顺序和直接继承关系要回到原文核实。引用的论文和图表归原作者所有。</p>
+<p>后续问题收录 42 篇论文在讨论、限制或后续工作中明确提到的方向。英文短引可以在对应页面定位，中文问题和进度是本页整理者对照这些文献后的判断。未找到直接比较，仍可能有表外研究给出了答案。</p>
+<nav><a href="jepa-research.html#map">13 篇论文逐步读图</a><a href="jepa-questions.html#top">争议与局限</a><a href="index.html#chapter-11">回到第 11 章</a><a href="#example">回到页首 ↑</a></nav>
+</footer>
+</main>
+<dialog id="paper" aria-labelledby="paperTitle"><div class="sheetTop"><span>论文分析　 /　 <b id="paperIndex"></b></span><div class="buttons"><button id="pickPaper"></button><button id="close">关闭 ×</button></div></div><article id="body"></article></dialog>
+<dialog id="zoom" aria-label="放大原图"><div class="sheetTop"><div class="buttons"><button id="smaller" aria-label="缩小原图">缩小</button><button id="bigger">放大</button></div><button id="closeZoom">关闭 ×</button></div><div id="full"></div></dialog>
+<div class="jump"><a href="#matrix" aria-label="回到筛选">回到筛选 ↑</a></div>
+<noscript>这张交互表需要浏览器允许本地 JavaScript。也可以先读<a href="jepa-research.html">研究问题导读</a>。</noscript>
+</body></html>
