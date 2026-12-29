@@ -24,6 +24,7 @@
       <p class="lesson-intro">一张照片逐步加噪后，最后几乎只剩随机噪声。模型怎样学会每一步该去掉什么，进而从噪声生成一张新图？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#early-diffusion">非平衡热力学启发的扩散模型</a>
       <a href="#ddpm">去噪扩散概率模型 DDPM</a>
@@ -37,6 +38,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何学习从简单随机分布到复杂数据分布的生成过程？</b>直接描述两种分布之间的整体变换很困难。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>复杂的生成过程可以分解为一系列局部变化。</b>已知的数据扰动过程为学习反向恢复提供了可计算的目标。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

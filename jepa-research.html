@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JEPA 怎样选择保留的信息？ · 研究问题 02</title>
+<link rel="stylesheet" href="study.css?v=13">
+<link rel="stylesheet" href="jepa-research.css">
+<script defer src="progress.js?v=4"></script>
+<script defer src="jepa-research.js"></script>
+<script defer src="quiz.js?v=4"></script>
+</head>
+<body data-model="jepa-research">
+<header><div><a href="index.html#chapter-11">← 第 11 章</a><a href="index.html#research">研究问题</a><a href="#map">论文目录</a><a href="jepa-questions.html">争议与局限</a><a href="#summary">对照与自测</a></div></header>
+<main class="jr">
+<section id="map"><div class="jrhero"><small>研究问题 02　 /　13 篇论文　 /　2022 至 2026</small>
+<h1>JEPA 怎样选择<br>保留的信息？</h1>
+<p>一段视频里，背景一直没变，信号灯每秒随机变色。预测下一帧时，模型有理由记住灯色吗？如果灯色决定了哪辆车会停下来呢？</p>
+<a class="go" href="#i-jepa">从预测目标开始 →</a><a class="resume" hidden></a></div>
+<div class="panel primer"><h2>先看训练时谁给答案</h2>
+<p>联合嵌入预测架构（JEPA）让编码器把观测变成一组数字，称为表征。预测器根据已知部分推断目标部分的表征。图像里可以遮住一块，视频里也可以给出过去、预测未来。</p>
+<div class="chain"><span>可见内容 → 编码器 → 预测器 → p</span><b>比较 p 和 y</b><span>目标观测 → 目标编码器 → y</span></div>
+<p>若两路对每个输入都输出同一个向量，预测误差就能为零。即使不同视频的向量都不一样，模型也可能只记住背景。接下来的论文分别检查预测准确性、样本差异和任务所需信息。</p></div>
+<a class="questionsLink" href="jepa-questions.html"><b>JEPA 有哪些核心问题？</b><span>从表征坍缩到规划失效，查阅原文、反例与待验证的疑问 →</span></a>
+<h2>按问题选读</h2><p>重点读 2025 和 2026 年的十篇工作，另选三篇早期论文解释研究起点。各组按理解顺序排列。每篇都可以单独打开，图表年份按首次公开时间标注。</p>
+<div id="topics"></div></section>
+<div id="reading" hidden><aside><strong>研究问题 02</strong><nav></nav><a href="#summary">跨论文对照 →</a></aside>
+<article id="paper"></article></div>
+<section id="summary" hidden><small>回顾　 /　跨论文对照</small><h1>哪些问题有了答案？</h1>
+<div id="review"></div>
+<section class="panel quiz-gate"><div><h2>用五道题检查理解</h2><p id="quiz-score" aria-live="polite"></p></div><button class="go" id="start-quiz" aria-expanded="false" aria-controls="quiz">开始自测</button></section>
+<section class="panel" id="quiz" hidden><h2 tabindex="-1">哪项证据可以回答这个问题？</h2></section>
+<a href="#map">← 回到论文目录</a></section>
+</main>
+<dialog id="zoom"><div class="row"><button id="smaller">缩小</button><button id="larger">放大</button><button id="closeZoom">关闭 ×</button></div><div id="viewport"><div id="zoomArt" class="art"></div></div><p id="note"></p></dialog>
+</body></html>

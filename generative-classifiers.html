@@ -24,6 +24,7 @@
       <p class="lesson-intro">收到一封新邮件，怎样利用垃圾邮件和正常邮件各自的用词规律，判断哪一类更可能写出这封邮件？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#naive-bayes">朴素贝叶斯</a>
       <a href="#categorical-naive-bayes">类别型朴素贝叶斯</a>
@@ -36,6 +37,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何把观测证据和类别本身的常见程度结合起来分类？</b>只看某个特征出现的频率，容易忽略它在不同类别中的区分能力。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>可以从各类数据的生成规律反推类别。</b>将每一类产生当前观测的可能性与类别先验结合，就能比较各类的后验概率。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

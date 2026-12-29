@@ -27,8 +27,8 @@
       <p class="lesson-intro">输入一句“桌上的红杯子”，模型怎样先找到杯子，再沿着杯子的边缘把它从背景中分出来？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -36,13 +36,18 @@
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>如何根据自由文本直接分割指定物体？</b>语言定位通常只给出粗略范围，通用分割模型又需要明确的位置提示。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>语言定位与像素分割可以共享空间提示。</b>一个模型确定用户指的是哪个区域，另一个模型据此恢复边界。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>SAM 能根据点或框分割物体。若用户只知道想要的物体名称，就需要先把名称转换成图像中的位置提示。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>Grounded SAM 串联 Grounding DINO 与 SAM。前者按描述寻找目标框，后者根据框和原图生成像素掩码。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>SAM 能根据点或框分割物体。若用户只知道想要的物体名称，就需要先把名称转换成图像中的位置提示。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

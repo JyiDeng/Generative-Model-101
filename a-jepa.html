@@ -26,8 +26,8 @@
       <p class="lesson-intro">把鸟鸣画成频谱，遮住其中一块。给出其余部分和被遮住的位置，模型能预测完整录音在这里的声音特征吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -35,13 +35,18 @@
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>视觉中的遮挡预测能否用于音频自监督学习？</b>声音在时间和频率上持续变化，邻近区域的相似性可能掩盖模型对长程关系的依赖。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>音频上下文可以帮助模型推断缺失声音的特征。</b>利用声音的时频连续性，模型有机会学到跨越局部纹理的声学结构。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>一声持续的鸟鸣可能跨越许多相邻小格。只遮一个小方块时，周围的纹理就能提供线索。把一段时间或一条频带遮起来，模型需要利用更远的上下文。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>把鸟鸣按时间切成短片段，分别统计各频段的能量。按接近人耳感知的梅尔频率刻度排列，就得到一张梅尔频谱图。A-JEPA 从可见区域预测缺口的特征。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>一声持续的鸟鸣可能跨越许多相邻小格。只遮一个小方块时，周围的纹理就能提供线索。把一段时间或一条频带遮起来，模型需要利用更远的上下文。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

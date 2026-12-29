@@ -27,8 +27,8 @@
       <p class="lesson-intro">给定起始图和目标图，机器人怎样用预测的未来特征挑选动作？预测得更准的模型也一定更会规划吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -39,13 +39,18 @@
       <a href="#wm-comparison">四种方法对照</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>在学到的表示空间中规划，能否让智能体适应训练时未见过的任务？</b>规划表现同时受世界模型与动作搜索方法影响。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>与任务无关的外观差异可以在表示空间中减弱。</b>如果保留下来的距离能反映任务进展，同一个世界模型就可能服务多种目标。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>只看到成功率不同，很难知道是模型预测更准，还是搜索办法更会找动作。作者分别更换其中一个设计，比较在一组导航、操作和真实机器人记录中的表现。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>让机器人从起始图出发，到达目标图里的状态。预测器给每组动作估计未来特征，规划器再挑一组执行。论文把这种在特征中预测并挑动作的模型统称为 JEPA-WM，并提出了一个具体组合。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>只看到成功率不同，很难知道是模型预测更准，还是搜索办法更会找动作。作者分别更换其中一个设计，比较在一组导航、操作和真实机器人记录中的表现。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>
@@ -117,7 +122,7 @@
       <section class="panel" id="uses">
         <h2>后来怎么用</h2>
         <ul>
-          <li><strong>2025 年 · 与 DINO-WM 和 V-JEPA 2-AC 比较</strong>。论文统一部分接口，再比较哪些视觉特征、预测设置和搜索办法有利于规划。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a></li>
+          <li><strong>2025 年 · 与 DINO-WM 和 V-JEPA 2-AC 比较</strong>。论文统一部分接口，再比较哪些视觉特征、预测设置和搜索办法有利于规划。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a> <a class="figure-source" href="dino-wm.html">看课程 · DINO-WM →</a> <a class="figure-source" href="v-jepa-2.html#v-jepa-2-ac">看课程 · V-JEPA 2-AC →</a></li>
           <li><strong>2026 年 · 论文修订版的分任务分析</strong>。修订版增加了数据量实验和对连续预测顺序的分析。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497v4">来源 ↗</a></li>
         </ul>
       </section>

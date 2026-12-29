@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JEPA 有哪些核心问题？ · 争议与局限</title>
+<link rel="stylesheet" href="study.css?v=13">
+<link rel="stylesheet" href="jepa-questions.css">
+<script defer src="jepa-questions.js"></script>
+</head>
+<body>
+<header><nav><a href="jepa-research.html">← JEPA 研究问题</a><a href="#top">问题索引</a><a href="index.html#chapter-11">第 11 章</a></nav></header>
+<main id="top">
+<section class="intro">
+<div><small>JEPA　 /　争议与局限　 /　2022 至 2026</small>
+<h1>预测越来越准，<br>模型学到了什么？</h1>
+<p>如果每段视频都有自己独特的背景，模型只需记住背景，就能分清不同视频，还能猜中下一帧的大部分内容。我们怎样知道它有没有看见正在移动的球？</p></div>
+<div class="start"><b>从三个容易混淆的现象开始</b>
+<a href="#constant"><span>01</span>所有输入都得到同一个向量 ↗</a>
+<a href="#rank"><span>02</span>很多维度只在重复同一个量 ↗</a>
+<a href="#static"><span>03</span>分得清视频，却跟丢了球 ↗</a></div>
+</section>
+<details><summary>如何区分我们的疑问、作者结论和外部批评？</summary>
+<p>每条标题是我们整理的疑问。实验条目描述论文报告的结果，推导条目用简化例子展示某种情况有可能发生。待验证条目提出尚需额外对照的猜想。作者自述来自原论文的局限讨论。博客评论和小规模复现实验保留各自的适用范围。</p>
+<p>英文为连续短摘，中文为对应译文。点击题名可核对原文，标为论文摘要的摘录来自作者公开摘要。年份按首次公开时间标注。文末的检验方法是本页建议。单篇工作的限制不自动适用于所有 JEPA 实现，尚需检验也不意味着无人研究。</p></details>
+<section class="controls" aria-label="检索问题">
+<div class="tools"><input id="term" type="search" placeholder="搜索问题、作者、论文或英文原句" aria-label="搜索全部内容"><select id="mode" aria-label="证据类型"><option value="">全部证据</option><option value="blog">含博客原文</option><option>争论</option><option>作者自述</option><option>实验</option><option>评论</option><option>推导</option><option>待验证</option></select><button id="reset">重置</button><b id="countQ" aria-live="polite"></b></div>
+<div id="filters"></div></section>
+<p id="empty" hidden>没有匹配的问题。可以缩短搜索词，或点重置查看全部。</p>
+<div class="columns"><aside id="indexQ" aria-label="问题索引"></aside><div id="listQ"></div></div>
+</main>
+</body></html>

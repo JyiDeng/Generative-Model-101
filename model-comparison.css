@@ -18,3 +18,15 @@
   .model-comparison { font-size: .875rem; }
   .model-comparison :is(th, td) { padding: .45rem .35rem; }
 }
+.mask-grid { overflow-x: auto; margin: 1rem 0; }
+.mask-grid table { min-width: 36rem; margin: 0; table-layout: fixed; }
+.mask-grid .mask-heading th { background: var(--lilac); color: var(--purple); }
+#outputs a, #training-goals a { white-space: normal; overflow-wrap: normal; }
+@media (max-width: 650px) {
+  .mask-grid table { min-width: 30rem; }
+  .mask-grid th[scope="row"], .mask-grid thead th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--paper);
+  }
+}

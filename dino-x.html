@@ -27,8 +27,8 @@
       <p class="lesson-intro">零件叫不出名字，却能在照片上圈出一个样品。检测器能把这个例子当作提示，找出图里其余同类零件吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -36,13 +36,18 @@
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>开放世界中的目标定位能否适应不同形式的用户意图？</b>许多目标难以用固定类别或简短文字准确描述。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>文字和视觉示例都可以指向同一物体概念。</b>让不同提示共享物体表示，可以统一多种目标定位任务。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>有些物体很难用短语准确命名，尤其是外形相近的零件。圈出一个例子可以让系统从外观中获取查询信息。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>DINO-X 允许用文字、视觉例子或定制提示指定对象。模型从图像里得到对象表示，再按任务输出框、掩码或描述。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>有些物体很难用短语准确命名，尤其是外形相近的零件。圈出一个例子可以让系统从外观中获取查询信息。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

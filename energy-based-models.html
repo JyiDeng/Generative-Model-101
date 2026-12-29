@@ -24,6 +24,7 @@
       <p class="lesson-intro">如果模型给常见的图案打低能量分，给罕见的图案打高分，怎样根据这些分数从随机噪声中逐渐采出新的图案？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#mcmc">马尔可夫链蒙特卡罗 MCMC</a>
       <a href="#mh">Metropolis-Hastings 与 Gibbs 采样</a>
@@ -33,6 +34,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何用一个函数描述复杂数据中哪些组合更合理？</b>直接计算所有可能结果的归一化概率往往代价很高。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>相对能量可以表示不同组合的偏好。</b>模型学习这种偏好后，可以借助采样寻找符合数据规律的结果。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

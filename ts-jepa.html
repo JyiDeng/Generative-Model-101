@@ -26,8 +26,8 @@
       <p class="lesson-intro">远程小车传回的画面已经晚了几百毫秒。能否结合旧画面和这段时间内的控制指令，估计小车现在的状态？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -35,13 +35,18 @@
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>通信容量有限时，远程控制怎样减少传输延迟造成的状态偏差？</b>完整观测占用大量带宽，控制器收到时系统可能已经改变。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>传输与控制有关的状态表示，再预测执行时刻的状态，可以减少对实时完整观测的依赖。</b>动作信息能帮助模型估计传输期间发生的变化。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>相同的起始画面下，前进和转弯会导致不同结果。只保留上一帧的状态会忽略已经发生的运动。预测时需要考虑这段时间内的控制指令。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>远程小车把画面发给控制器，传输期间小车还在行驶。TS-JEPA 把画面压缩成状态向量，再结合预计执行的控制指令，预测稍后的状态。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>相同的起始画面下，前进和转弯会导致不同结果。只保留上一帧的状态会忽略已经发生的运动。预测时需要考虑这段时间内的控制指令。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

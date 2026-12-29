@@ -24,6 +24,7 @@
       <p class="lesson-intro">一批测量值混合了几个来源，记录里没有注明每个值来自哪里。怎样估计各组的分布和每个样本属于各组的概率？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#single-gaussian">单高斯模型</a>
       <a href="#gmm">高斯混合模型 GMM</a>
@@ -34,6 +35,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>没有分组标签时，如何识别混合数据中的不同来源？</b>单一分布无法准确描述多个相互重叠的群体。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>可以把总体分布写成若干简单分布的加权组合。</b>每个样本对各组的归属概率与各组的统计特征可以相互帮助估计。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

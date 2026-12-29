@@ -26,8 +26,8 @@
       <p class="lesson-intro">推杆刚碰到方块时，画面只变了一点。观察状态向量中哪些分量从零变为非零，能否找出接触发生的时刻？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -36,13 +36,18 @@
       <a href="#further">关联论文</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>稀疏表示能否降低动作条件下的状态预测难度？</b>常用的稠密表示让许多特征同时变化，难以看出哪些变化对应同一种动力学过程。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>不同运动状态可能只依赖部分特征。</b>若起作用的特征组合随运动规律改变，模型就有机会区分不同的动力学过程。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>推杆自由移动和推着物块一起移动时，动作带来的结果不同。研究者想知道模型能否用不同的特征组合描述这些阶段。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>LpWorldModel 让状态向量中的许多数恰好等于零。对一帧图像而言，仍在起作用的分量组成一个集合。比较前后两帧的集合，可以观察模型在什么时候改变了表示方式。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>推杆自由移动和推着物块一起移动时，动作带来的结果不同。研究者想知道模型能否用不同的特征组合描述这些阶段。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

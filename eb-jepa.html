@@ -26,8 +26,8 @@
       <p class="lesson-intro">同一间屋里，向左走和向右走会看到不同的画面。怎样设计一组对照实验，检验提供动作信息能否改善模型对未来状态的预测？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -36,13 +36,18 @@
       <a href="#further">关联论文</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何判断世界模型真正利用了动作信息？</b>当历史运动足以预测后续状态时，平均预测精度无法区分模型依赖了哪些输入。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>改变动作而保持观测历史不变，可以检验模型对动作的敏感性。</b>再与真实结果比较，就能判断预测的变化是否合理。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>模型可能只靠历史运动就能猜到下一步。若想知道它是否真的使用了动作，可以从同一位置出发，给出不同移动方向。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>EB-JEPA 是一套开源实验代码。它用图像和视频举例，逐步展示怎样建立带动作的世界模型。这里用两间房的导航任务练习设计对照实验。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>模型可能只靠历史运动就能猜到下一步。若想知道它是否真的使用了动作，可以从同一位置出发，给出不同移动方向。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

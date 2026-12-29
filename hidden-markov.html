@@ -24,6 +24,7 @@
       <p class="lesson-intro">有人在掷骰子的过程中偷偷换了骰子。只看连续记录的点数，怎样推断每次用的是哪颗骰子？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#hmm">隐马尔可夫模型</a>
       <a href="#forward-backward">前向与后向计算</a>
@@ -33,6 +34,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何根据带有随机性的观测推断不可直接观察的状态序列？</b>同一观测可能来自多个隐藏状态。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>状态之间的转移规律可以补充单次观测的信息。</b>结合前后时刻的证据，可以估计整段序列中各状态的可能性。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

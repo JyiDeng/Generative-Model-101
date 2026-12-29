@@ -24,6 +24,7 @@
       <p class="lesson-intro">逐个生成像素或逐条添加图中的边时，怎样让模型在训练中只能使用已经生成的部分？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#pixelrnn">PixelRNN</a>
       <a href="#pixelcnn">PixelCNN</a>
@@ -33,6 +34,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何让结构化数据的逐步生成遵守正确的条件依赖？</b>训练时能访问完整样本，生成时只能访问已经产生的部分。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>生成顺序决定每一步可以利用的信息。</b>限制模型对未来内容的访问，可以让训练时的条件与实际生成时一致。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

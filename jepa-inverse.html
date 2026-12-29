@@ -26,8 +26,8 @@
       <p class="lesson-intro">杆向左偏一点和向右偏一点，画面看起来很像，纠正动作却相反。怎样检验学到的特征是否保留了控制所需的差别？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -36,13 +36,18 @@
       <a href="#further">关联论文</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>视觉预测能否保留稳定控制所需的微小状态差异？</b>某些偏差短期内很小，却会在系统演化中迅速放大。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>从状态变化反推动作有助于保留可控制的信息。</b>如果表示忽略了动作造成的差异，模型就难以解释不同动作为什么导致不同结果。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>单步预测可以忽略当前很小的角度差。即使特征总体有变化，变化也可能全来自背景。增加一项从起点和终点反推中间动作的任务，可以检查表示是否记录了行动的后果。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>接近直立时，杆向左或向右偏一点，几帧后就可能相差很远。这种微小差别会自行放大的变化叫不稳定模式。论文研究编码器是否保留了能靠动作纠正的变化。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>单步预测可以忽略当前很小的角度差。即使特征总体有变化，变化也可能全来自背景。增加一项从起点和终点反推中间动作的任务，可以检查表示是否记录了行动的后果。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

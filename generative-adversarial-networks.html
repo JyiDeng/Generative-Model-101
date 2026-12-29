@@ -24,6 +24,7 @@
       <p class="lesson-intro">让一个网络从随机数画图，另一个网络学习分辨真图和生成图。画图的网络怎样利用对方的判断改进下一张图？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#gan">生成对抗网络 GAN</a>
       <a href="#cgan">条件生成对抗网络 cGAN</a>
@@ -39,6 +40,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何在难以计算样本概率时训练生成器？</b>随机生成的样本通常也没有唯一的真实答案可供逐项比较。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>真实数据和生成数据的差异可以由另一个模型学习。</b>判别器逐渐学会辨别两者，生成器据此调整自己的输出分布。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

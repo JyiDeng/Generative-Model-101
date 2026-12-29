@@ -26,8 +26,8 @@
       <p class="lesson-intro">遮住视频中的一片区域，再指定要预测的时间和位置。预测器能根据其余画面，推断出编码器看完整段视频时在这里得到的特征吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -37,13 +37,18 @@
       <a href="#further">关联论文</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>仅预测视频中的抽象特征，能否让模型学到兼顾外观与运动的通用表示？</b>静态图像缺少时间关系，像素预测又要求模型解释许多外观细节。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>视频各部分之间的时空依赖可以帮助模型学习运动规律。</b>预测缺失内容的特征，有望保留随时间变化的语义和空间结构。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>两次拍同一种动作时，像素可能因光线和背景差很多。作者希望模型通过预测教师特征，学到更适合看懂动作和物体变化的读法。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>训练时用同一段视频建两路。一路只看未遮住的时空块，预测被遮处的特征。另一路看完整视频，给相同位置上的目标数字。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>两次拍同一种动作时，像素可能因光线和背景差很多。作者希望模型通过预测教师特征，学到更适合看懂动作和物体变化的读法。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>
@@ -119,7 +124,7 @@
         <h2>后来怎么用</h2>
         <ul>
           <li><strong>2024 年 · V-JEPA 的动作读出</strong>。固定编码器后，训练输出层从视频特征判断动作类别。 <a class="figure-source" href="https://arxiv.org/abs/2404.08471">来源 ↗</a></li>
-          <li><strong>2025 年 · V-JEPA 2</strong>。在更多图片和视频上扩大训练，再用部分模型研究如何接入机器人数据。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a></li>
+          <li><strong>2025 年 · V-JEPA 2</strong>。在更多图片和视频上扩大训练，再用部分模型研究如何接入机器人数据。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a> <a class="figure-source" href="v-jepa-2.html">看课程 · V-JEPA 2 →</a></li>
         </ul>
       </section>
       <section class="panel" id="further">

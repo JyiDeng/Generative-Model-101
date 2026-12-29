@@ -25,8 +25,8 @@
       <p class="lesson-intro">相邻视频帧很相似，遮住一帧里的图块，模型可能直接从下一帧照搬。连续遮住相同位置后，它还能还原缺失的画面吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -35,13 +35,18 @@
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>视频自监督学习如何在数据有限时有效利用时间信息？</b>相邻帧之间高度重复，模型可能依靠局部复制完成重建。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>时间冗余允许模型从少量可见内容中推断较完整的运动过程。</b>减少直接复制的机会，有望让重建更依赖跨帧结构。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>相邻两帧往往非常相像。如果第一帧某块被遮住，第二帧却完整露出来，模型可能直接抄过去。作者希望遮挡方式让模型多利用物体位置和运动线索。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>比如一个人把球从左手移到右手。遮住画面的一些位置后，网络要从还露出的块猜被盖区域各时刻的像素。训练答案来自完整视频。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>相邻两帧往往非常相像。如果第一帧某块被遮住，第二帧却完整露出来，模型可能直接抄过去。作者希望遮挡方式让模型多利用物体位置和运动线索。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

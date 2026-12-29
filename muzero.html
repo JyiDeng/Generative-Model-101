@@ -25,8 +25,8 @@
       <p class="lesson-intro">下棋时，模型能否从对局中学会预测每步棋的得分和局势变化，再通过试走几步选出下一手？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -35,13 +35,18 @@
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>没有精确的环境模拟器，智能体能否通过前瞻搜索选择动作？</b>传统搜索依赖给定规则来计算后续局面。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>模型可以优先学习对决策有用的环境规律。</b>只要内部预测保留奖励和未来价值等信息，搜索就有机会比较不同动作的长期结果。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>许多搜索程序得先知道每个动作会怎样改变规则里的状态。MuZero 希望从自己玩的记录学出适合搜索的变化规律。只要学出的状态能预测搜索需要的量，就可以在内部数字上试走。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>当前局面下，玩家要选一步。MuZero 用模型尝试许多可能下法，给后面能得到的回报打分，从搜索结果选动作。棋盘或游戏画面是观察，环境给出的得分是奖励。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>许多搜索程序得先知道每个动作会怎样改变规则里的状态。MuZero 希望从自己玩的记录学出适合搜索的变化规律。只要学出的状态能预测搜索需要的量，就可以在内部数字上试走。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

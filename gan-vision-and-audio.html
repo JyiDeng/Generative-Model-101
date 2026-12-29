@@ -24,6 +24,7 @@
       <p class="lesson-intro">把草图变成照片和把声音频谱还原成波形，都可以让判别器评价生成结果。怎样让生成的内容同时符合给定的输入？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#pix2pix">pix2pix</a>
       <a href="#cyclegan">CycleGAN</a>
@@ -41,6 +42,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>条件生成怎样兼顾输入约束和感知真实感？</b>同一个输入可能对应多个合理结果，逐点取平均容易损失局部细节。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>判别器可以从真实样本中学习评价生成质量。</b>结合输入条件，这种评价能帮助生成器保留符合数据规律的细节。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

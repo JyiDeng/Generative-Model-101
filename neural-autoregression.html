@@ -24,6 +24,7 @@
       <p class="lesson-intro">一组数据只看到了前几个值。神经网络怎样估计下一个值的概率分布，再逐个采样生成完整的数据？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#linear-ar">线性自回归模型</a>
       <a href="#nade">神经自回归分布估计 NADE</a>
@@ -35,6 +36,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何估计高维数据的联合概率？</b>直接列举所有取值组合，计算与存储需求会随维度迅速增加。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>联合分布可以分解为依次预测的条件分布。</b>神经网络可以在不同条件之间共享参数，从已有观测推断后续变量。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

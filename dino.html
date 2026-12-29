@@ -30,8 +30,8 @@
       <p class="lesson-intro">同一张照片，教师看到了整只狗，学生只看到了狗头。没有类别标签，学生能从局部画面预测教师对大图的判断吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -43,13 +43,18 @@
       <a href="#dino-backbones">DINO 主干与图块尺寸</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>去掉类别标签后，视觉 Transformer 能自己发现哪些图像结构？</b>整图分类成绩无法说明模型是否学到了物体边界，也难以区分网络结构与训练方式的影响。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>教师可以帮助学生在没有类别标签的情况下学习稳定的物体表示。</b>作者推测，学习同一图像不同视野中的共同信息，可能使物体的空间结构在模型内部显现。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>原版 ViT 可以用标签来学读图。DINO 想看看只提供很多没标过的图片，模型能不能学到可用于识别对象和位置的线索。同一张图的不同裁剪提供了可以互相教的例子。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>假设大块里有整只鸟，小块只截到翅膀。教师网络读大块后，把分数分给若干它学出的输出位置。学生从另一种裁剪算自己的分数，练习接近教师给的分布。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>原版 ViT 可以用标签来学读图。DINO 想看看只提供很多没标过的图片，模型能不能学到可用于识别对象和位置的线索。同一张图的不同裁剪提供了可以互相教的例子。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>
@@ -201,12 +206,16 @@
       <section class="panel" id="uses">
         <h2>后来怎么用</h2>
         <ul>
-          <li><strong>2021 年 · iBOT</strong>。保留整张图的教师与学生匹配，并加入遮住图块后预测同位置教师分布的任务。 <a class="figure-source" href="https://arxiv.org/abs/2111.07832">来源 ↗</a></li>
-          <li><strong>2023 年 · DINOv2</strong>。把整张图和图块各自的训练目标放在一起，用于分类、分割和深度等读图任务。 <a class="figure-source" href="https://arxiv.org/abs/2304.07193">来源 ↗</a></li>
+          <li><strong>2021 年 · iBOT</strong>。保留整张图的教师与学生匹配，并加入遮住图块后预测同位置教师分布的任务。 <a class="figure-source" href="https://arxiv.org/abs/2111.07832">来源 ↗</a> <a class="figure-source" href="ibot.html">看课程 · iBOT →</a></li>
+          <li><strong>2023 年 · DINOv2</strong>。把整张图和图块各自的训练目标放在一起，用于分类、分割和深度等读图任务。 <a class="figure-source" href="https://arxiv.org/abs/2304.07193">来源 ↗</a> <a class="figure-source" href="dinov2.html">看课程 · DINOv2 →</a></li>
         </ul>
       </section>
       <section class="panel" id="dino-backbones">
         <h2>DINO 主干与图块尺寸</h2>
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>视觉自监督特征的空间精度受哪些因素影响？</b>主干网络结构与图块尺寸都会改变模型能区分的局部范围。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>更细的空间划分可能保留更多定位信息。</b>分别比较网络结构和图块尺度，可以区分二者对局部表示的影响。</p></div>
+        </div>
         <p>S 表示小型，B 表示基础型。只比较图块尺寸时要固定模型规模，例如比较 ViT-S/8 和 ViT-S/16。ViT-B/8 和 ViT-B/16 的 B 指同一档主干，斜杠后面是正方形图块的边长。输入 224 × 224 的照片时，每边分别有 28 块和 14 块。图块总数从 196 增至 784。若只看图块两两之间的注意力，分数个数变为 16 倍。较细的网格能标出更小的区域，代价是计算更多。图 1 中每个注意力头对同一批位置各算一组权重，所以同一张照片有多幅热图。亮点表示这个头更关注那里，判断边界是否准确还需和人工掩码比较。</p>
         <p class="equation">图块数 = (宽 ÷ 边长) × (高 ÷ 边长)</p><p>假设图像宽高都能整除图块边长。224 像素见方的图，边长 16 时有 14 × 14 = 196 块，边长 8 时有 28 × 28 = 784 块。这里没有计入 CLS。</p><p>固定图像、网络规模和训练方式，按物体大小分别测定位表现。更细的网格提供更多位置，能否正确区分鸟和树枝还取决于特征。</p>
       </section>

@@ -24,6 +24,7 @@
       <p class="lesson-intro">只看到图像里的像素，怎样推测背后有哪些特征？玻尔兹曼机怎样在像素和隐藏单元之间反复抽样，生成新的图案？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#bm">玻尔兹曼机</a>
       <a href="#rbm">受限玻尔兹曼机 RBM</a>
@@ -34,6 +35,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何从观测数据中学习多个变量共同变化的规律？</b>仅描述可见变量之间的直接联系，可能难以表达复杂组合。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>隐藏变量可以解释多个观测之间的依赖。</b>模型学习可见变量和隐藏变量的联合分布后，就能推断缺失信息或生成新样本。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

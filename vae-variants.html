@@ -24,6 +24,7 @@
       <p class="lesson-intro">给定一个数字类别，怎样生成符合要求的新笔迹？如果给的是一张缺了几笔的图，模型又该怎样利用已知部分来补全它？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#cvae">条件变分自编码器 CVAE</a>
       <a href="#m2">M2 半监督 VAE</a>
@@ -36,6 +37,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>如何让潜变量模型适应带条件、部分标注或不完整的观测？</b>基础生成目标没有明确规定哪些变化必须服从给定信息。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>显式区分已知条件和剩余的不确定性，可以让两者共同决定生成结果。</b>不同变体据此调整推断和生成时可以利用的信息。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

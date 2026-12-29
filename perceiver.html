@@ -25,8 +25,8 @@
       <p class="lesson-intro">一段视频里有数百万个像素。怎样让少量特征向量从这些像素中读取信息，减少反复比较所有像素的计算量？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -35,13 +35,18 @@
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>如何用统一的网络处理规模和形式差异很大的输入？</b>所有输入位置两两比较时，计算量随输入长度平方增长。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>处理信息所需的内部表示可以比原始输入短得多。</b>将主要计算放在有限的内部表示上，有望降低长输入带来的开销。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>输入可能比想要的答案大很多。把主要计算放在较短的内部表示里，可以把内部计算的大小和输入长度分开。只用一个分类输出也有局限，因此后来加上了能按位置和任务要答案的读出步骤。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>普通 ViT 的一层注意力会让许多位置互相比对。Perceiver 让一小组内部位置先去读输入，再在这小组里反复处理。Perceiver IO 还能回答不同大小的问题，例如输出一条类别分数，或者给每个像素输出位移。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>输入可能比想要的答案大很多。把主要计算放在较短的内部表示里，可以把内部计算的大小和输入长度分开。只用一个分类输出也有局限，因此后来加上了能按位置和任务要答案的读出步骤。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

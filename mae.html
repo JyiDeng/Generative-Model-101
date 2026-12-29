@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="study.css?v=13">
   <script src="progress.js?v=2" defer></script>
   <script src="quiz.js" defer></script>
+  <link rel="stylesheet" href="model-comparison.css?v=2">
 </head>
 <body data-model="mae">
   <header class="topbar">
@@ -25,23 +26,29 @@
       <p class="lesson-intro">遮住照片四分之三的图块，只让编码器读取剩下的部分。解码器能根据这些特征和图块位置还原缺失的像素吗？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
       <a href="#training">训练目标和公式</a>
       <a href="#figures">读论文原图</a>
+      <a href="#masked-models">三种图块预测方法</a>
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>遮挡重建能否像语言中的填空一样训练出可扩展的视觉模型？</b>图像局部高度冗余，模型可能只凭邻近像素就能完成简单重建。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>当局部信息不足时，重建会更依赖整体结构。</b>作者推测，这种依赖可以促使视觉编码器从未标注图像中学习有用的表示。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>标签昂贵，图片本身却可以提供重建答案。删掉编码器输入中被遮的位置，编码器就少处理许多块。遮掉的面积大一些，也会让简单复制旁边像素更难把题做对。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>给模型一张有企鹅的照片，遮掉大半。编码器根据可见块读图，解码器在每个缺口预测像素。训练答案就是原图那些没给编码器看的像素。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>标签昂贵，图片本身却可以提供重建答案。删掉编码器输入中被遮的位置，编码器就少处理许多块。遮掉的面积大一些，也会让简单复制旁边像素更难把题做对。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>
@@ -113,10 +120,17 @@
           <figcaption><h3>论文图 6 · 相同比例下，缺口分布会改变任务吗</h3><p>每组左图是输入，右图是重建。左边随机遮 75%，中间成块遮 50%，右边按网格遮 75%。看汽车的轮廓，成片挖空会拿走相邻线索，网格仍留下规则间隔的线索。要固定遮挡比例做比较，就先看左右两组。</p><a class="figure-source" href="https://arxiv.org/pdf/2111.06377v3#page=6">论文第 6 页 ↗</a></figcaption>
         </figure>
       </section>
+      <section class="panel" id="masked-models">
+        <h2>DINOv2、I-JEPA 和 MAE 怎样预测被遮挡的图块？</h2>
+        <p>Mask Token 是放在被遮挡位置的占位向量。DINOv2 的图块预测目标和损失对应 iBOT 任务。最后两行说明预训练结束后，怎样从完整图片提取特征。</p>
+        <div id="comparison-table"></div>
+        <script src="masked-comparison.js?v=2"></script>
+        <a class="text-link" href="masked-models.html">进入对照专题，跟着同一张自行车照片看三个模型怎样预测前轮 →</a>
+      </section>
       <section class="panel" id="uses">
         <h2>后来怎么用</h2>
         <ul>
-          <li><strong>2022 年 · VideoMAE</strong>。把遮住并补图块的办法用到视频，沿时间遮住同一个空间位置来提高任务难度。 <a class="figure-source" href="https://arxiv.org/abs/2203.12602">来源 ↗</a></li>
+          <li><strong>2022 年 · VideoMAE</strong>。把遮住并补图块的办法用到视频，沿时间遮住同一个空间位置来提高任务难度。 <a class="figure-source" href="https://arxiv.org/abs/2203.12602">来源 ↗</a> <a class="figure-source" href="videomae.html">看课程 · VideoMAE →</a></li>
           <li><strong>2021 年 · MAE 的分类迁移</strong>。先练习补图，再用学好的读图部分训练图片分类器。 <a class="figure-source" href="https://arxiv.org/abs/2111.06377">来源 ↗</a></li>
         </ul>
       </section>

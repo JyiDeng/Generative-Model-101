@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DINOv2、I-JEPA 与 MAE · Generative Models, Representation Learning &amp; World Models 101</title>
+  <link rel="stylesheet" href="study.css?v=13">
+  <link rel="stylesheet" href="model-comparison.css?v=2">
+</head>
+<body>
+  <header class="topbar"><div class="frame topbar-inner">
+    <a class="back" href="index.html#masked-models">← 返回课程目录</a>
+    <span class="topbar-title">Generative Models, Representation Learning &amp; World Models 101</span>
+  </div></header>
+  <main class="frame">
+    <header class="hero lesson-hero">
+      <span class="eyebrow">对照专题 · 掩码预测</span>
+      <h1>DINOv2、I-JEPA 与 MAE</h1>
+      <p class="lesson-intro">把自行车照片里的前轮遮住。模型该画出轮辐的颜色，还是推断教师看见前轮时给出的特征？训练结束后，想找另一张图里的车轮，又该保留哪部分网络？</p>
+    </header>
+    <nav class="lesson-nav" aria-label="专题目录">
+      <a href="#research">问题与研究直觉</a>
+      <a href="#compare">三种方法对照</a><a href="#tokens">占位向量何时加入</a>
+      <a href="#targets">拿什么当答案</a><a href="#training-goals">八种训练目标</a><a href="#use">训练后怎么用</a><a href="#outputs">模型输出对照</a><a href="#check">自测</a>
+    </nav>
+    <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>为什么同样遮住图像的一部分，模型学到的表示却可能不同？</b>遮挡方式本身没有规定模型必须保留哪些信息。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>训练答案决定了模型需要解释哪些差异。</b>比较像素和教师特征各自保留的内容，有助于理解不同预测目标的影响。</p></div>
+        </div>
+      </section>
+      <section class="panel" id="compare">
+        <h2>同一块车轮，三种预测目标</h2>
+        <p>Mask Token 是一个可学习的占位向量。它和位置编码一起告诉网络哪一格需要补全。表中预测目标与损失针对 DINOv2 的 iBOT 图块任务。DINOv2 还会让学生对不同裁剪图的整图判断接近教师的判断。</p>
+        <div id="comparison-table"></div>
+        <script src="masked-comparison.js?v=2"></script>
+      </section>
+      <section class="panel" id="tokens">
+        <h2>编码器看到 16 格，还是 12 格？</h2>
+        <p>假设把照片切成 16 格，遮住前轮所在的 4 格。为了比较方便，下面只数图块和占位向量，省略整图标记。实际训练时，三种方法各自选择遮挡区域。</p>
+        <h3>DINOv2 在学生编码器之前补入 4 个占位向量</h3>
+        <p>学生编码器一开始就收到 12 个可见图块的向量和 4 个占位向量。经过多层注意力计算，前轮位置的向量已经能利用车架和后轮的信息。学生的 iBOT 预测头读取这 4 个位置的输出，分别给出概率分布。</p>
+        <h3>I-JEPA 和 MAE 都让编码器先读 12 格</h3>
+        <p>I-JEPA 把编码器输出的 12 个特征交给预测器（Predictor）。如果这 4 格属于同一个目标块，预测器就同时收到 4 个带位置编码的查询向量，输出这 4 格各自的预测特征。</p>
+        <p>MAE 把 12 个特征映射到解码器使用的维度，补入 4 个占位向量，恢复原来的空间排列并加入位置编码。解码器（Decoder）预测图块里的像素，训练时只给遮住的格子计分。</p>
+      </section>
+      <section class="panel" id="targets">
+        <h2>只看前轮上的一格，怎样判断预测得好不好？</h2>
+        <p>下面把向量缩短，数字只用于演示。DINOv2 和 I-JEPA 的教师都能看到这一格的真实内容，训练时通过指数移动平均（EMA）更新教师参数。</p>
+        <h3>DINOv2 比较概率分布</h3>
+        <p>假设教师的预测头把这一格与三个学到的特征原型比较，给出的概率为 (0.1, 0.7, 0.2)。学生也给出三个概率。交叉熵会鼓励学生把较高的概率分给教师更认可的原型。这些原型没有预先指定的类别名。</p>
+        <h3>I-JEPA 比较特征向量</h3>
+        <p>教师编码器读完整张图后，取出前轮位置的特征。假设目标为 (2, 5)，预测为 (3, 3)，平方 L2 距离就是 (3 − 2)² + (3 − 5)² = 5。预测器直接学习这组特征的数值。</p>
+        <h3>MAE 比较像素值</h3>
+        <p>答案来自原图。一个 16 × 16 的彩色图块包含 768 个颜色分量。解码器对这些数值做预测，训练时计算均方误差。采用图块归一化时，先用该图块的均值和标准差处理像素。</p>
+      </section>
+      <section class="panel" id="training-goals">
+        <h2>训练时，模型要预测或匹配什么？</h2>
+        <table class="model-comparison" aria-label="训练时，模型要预测或匹配什么？">
+          <thead><tr><th scope="col">模型</th><th scope="col">训练目标</th></tr></thead>
+          <tbody>
+    <tr><th scope="row"><a href="dino.html">DINOv1</a></th><td>学生根据一种裁剪，预测教师从另一种裁剪得到的整图概率分布。</td></tr>
+    <tr><th scope="row"><a href="dinov2.html">DINOv2</a></th><td>学生既要匹配教师的整图分布，也要预测被遮挡位置的图块分布。</td></tr>
+    <tr><th scope="row"><a href="dinov3.html">DINOv3</a></th><td>模型继续学习整图和图块特征，在特定训练阶段还要保留参考教师算出的图块间相似度。</td></tr>
+    <tr><th scope="row"><a href="i-jepa.html">I-JEPA</a></th><td>预测被遮挡图像区域的连续特征。</td></tr>
+    <tr><th scope="row"><a href="v-jepa.html">V-JEPA</a></th><td>根据可见视频内容和目标时空位置，预测被遮挡区域的连续特征。</td></tr>
+    <tr><th scope="row"><a href="v-jepa-2-ac.html">V-JEPA 2-AC</a></th><td>根据历史画面、机器人状态和动作，预测下一时刻的视觉特征。</td></tr>
+    <tr><th scope="row"><a href="mae.html">MAE</a></th><td>根据可见图块重建被遮挡图块的像素值。</td></tr>
+    <tr><th scope="row"><a href="simmim.html">SimMIM</a></th><td>用简单的预测头恢复被遮挡区域的像素值。</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="panel" id="use">
+        <h2>换一张完整照片，还要遮住前轮吗？</h2>
+        <p>要提取视觉特征，直接把完整照片送入视觉编码器。想定位车轮，就保留每个图块对应的向量，再用带位置标注的样本训练定位模型。三者训练时的预测目标不同，提取特征时都可以省去专为预训练设计的输出模块。</p>
+        <p>如果你要展示 MAE 补出的车轮，就需要保留解码器。DINOv2 和 I-JEPA 输出的特征若要还原成照片，还需要另外训练能从特征重建像素的网络。</p>
+      </section>
+      <section class="panel" id="outputs">
+        <h2>实际使用时，模型能交给你什么？</h2>
+        <table class="model-comparison" aria-label="实际使用时，模型能交给你什么？">
+          <thead><tr><th scope="col">模型</th><th scope="col">主要学习目标</th><th scope="col">典型输出</th></tr></thead>
+          <tbody>
+    <tr><th scope="row"><a href="dinov2.html">DINOv2</a></th><td>从整图和局部图块学习视觉表征</td><td>整图或图块特征</td></tr>
+    <tr><th scope="row"><a href="i-jepa.html">I-JEPA</a></th><td>通过预测局部特征学习图像表征</td><td>图像特征</td></tr>
+    <tr><th scope="row"><a href="v-jepa.html">V-JEPA</a></th><td>通过时空特征预测学习视频表征</td><td>视频特征</td></tr>
+    <tr><th scope="row"><a href="v-jepa-2-ac.html">V-JEPA 2-AC</a></th><td>学习动作如何改变未来的视觉状态</td><td>未来画面的特征</td></tr>
+    <tr><th scope="row"><a href="mae.html">MAE</a></th><td>通过像素重建学习视觉表征</td><td>编码器输出特征，接上解码器可重建像素</td></tr>
+    <tr><th scope="row"><a href="vae.html">VAE</a></th><td>学习图像与潜变量分布之间的关系</td><td>生成或重建的图像</td></tr>
+    <tr><th scope="row"><a href="generative-adversarial-networks.html">GAN</a></th><td>通过生成器与判别器的对抗训练学习图像分布</td><td>生成的图像</td></tr>
+    <tr><th scope="row"><a href="stable-diffusion.html">Stable Diffusion</a></th><td>学习在文字等条件下逐步去噪</td><td>解码后得到的图像</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="panel" id="check">
+        <h2>试着判断</h2>
+        <details><summary>编码器只读了 12 格，能确定这是 MAE 吗？</summary><p>还要看后面的网络预测什么。补回像素的是 MAE，预测教师编码器特征的是 I-JEPA。</p></details>
+        <details><summary>学生编码器读了 16 格，为什么它仍然看不到前轮？</summary><p>DINOv2 把前轮所在的 4 格替换成了占位向量。学生知道这些格子的位置，只有教师能读到它们原来的像素。</p></details>
+        <h3>回到单课与论文</h3>
+        <p><a class="text-link" href="dinov2.html#masked-models">DINOv2</a> · <a href="https://arxiv.org/pdf/2304.07193#page=5">图块训练目标</a></p>
+        <p><a class="text-link" href="i-jepa.html#masked-models">I-JEPA</a> · <a href="https://arxiv.org/pdf/2301.08243#page=4">目标区域与预测器</a></p>
+        <p><a class="text-link" href="mae.html#masked-models">MAE</a> · <a href="https://arxiv.org/pdf/2111.06377#page=3">编码器与解码器</a></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

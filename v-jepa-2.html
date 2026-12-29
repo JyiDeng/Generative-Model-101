@@ -27,8 +27,8 @@
       <p class="lesson-intro">只看一个人伸手的前几帧，能判断他接下来会做什么吗？从大量视频中学习预测被遮挡区域的特征，能为动作预判提供哪些信息？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -39,13 +39,18 @@
       <a href="#loss-comparison">两种预测损失</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>从普通视频学到的物理规律，能否帮助机器人在新环境中预测和规划？</b>大量视频记录了运动结果，却缺少与之对应的机器人控制指令。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>一般的时空规律和特定动作的后果可以分阶段学习。</b>大规模视频提供对场景变化的认识，少量机器人经历再把动作与这些变化联系起来。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>互联网视频有丰富动作，却很少记录机器人可以直接照做的控制指令。作者先利用大量无动作标注的画面把读视频练好，再用较少的机器人记录做另一阶段的训练。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>从同一段片段里拿掉一部分时空块，要求预测被遮处的教师特征。预训练后也可以通过另加读出层，看看特征能否识别人正在做的事，或接下来可能做什么。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>互联网视频有丰富动作，却很少记录机器人可以直接照做的控制指令。作者先利用大量无动作标注的画面把读视频练好，再用较少的机器人记录做另一阶段的训练。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>
@@ -116,29 +121,55 @@
         <h2>后来怎么用</h2>
         <ul>
           <li><strong>2025 年 · 视频动作分类与提前判断</strong>。论文分别训练读出层预测片段中的动作，或根据目前的片段猜之后会发生的动作类别。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a></li>
-          <li><strong>2025 年 · V-JEPA 2-AC</strong>。把预训练好的读视频网络固定下来，再使用机器人动作训练未来特征预测。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a></li>
+          <li><strong>2025 年 · V-JEPA 2-AC</strong>。把预训练好的读视频网络固定下来，再使用机器人动作训练未来特征预测。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a> <a class="figure-source" href="#v-jepa-2-ac">看本节 · V-JEPA 2-AC →</a></li>
         </ul>
       </section>
       <section class="panel" id="v-jepa-2-ac">
         <h2>V-JEPA 2-AC</h2>
-        <p>这是 V-JEPA 2 原论文中的机器人后训练阶段。只看一张机械臂照片，下一步向左和向右都合理。给预测器加入动作后，就能从同一个起点分别试算两条路线。先学会根据动作预测，再用预测结果选动作。</p><ol>
-          <li>固定视觉编码器，把实际图像读成特征。用当前特征、机器人动作和状态预测下一时刻特征。</li>
-          <li>一种训练题每一步以真实观察的特征起步。另一种让预测继续接自己的上一步输出，帮助模型适应多步预测中的偏差。</li>
-          <li>把候选动作一路推到设定步数，拿终点与目标图特征比较，优先执行代价小的序列开头。</li>
-        </ol><div class="original-math">
-          <h3>式 (2) 每一步从真实观测出发</h3>
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>如何让从普通视频学习的世界模型预测指定动作的后果？</b>同一初始状态可能产生不同未来，仅凭视觉历史无法确定接下来执行的动作。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>机器人经历可以把控制指令与视觉状态的变化联系起来。</b>模型据此预测不同动作的后果，就能在行动前比较哪些方案更接近目标。</p></div>
+        </div>
+        <p>机械臂的夹爪刚碰到杯子。下一步如果向右推，相机里会发生什么变化？如果把夹爪收回来呢？AC 是 Action-Conditioned 的缩写，意思是<strong>给定动作，预测执行这个动作之后的画面特征</strong>。同一个起点可以试算不同的动作。</p>
+        <h3>从补全视频到预测下一帧，哪些部分变了？</h3>
+        <p>两个阶段都要求预测器给出一组特征，再和编码器从真实画面提取的特征比较。区别在于预测哪一部分，以及谁还在学习。</p>
+        <ul>
+          <li><strong>预训练时，模型要补哪些位置？</strong>每次遮住的时空块可能不同。预测器接收带位置编码的占位向量（mask token），每个向量指定一个待预测的位置。可见区域的编码器也在学习，目标编码器用指数移动平均（EMA）跟随它更新。</li>
+          <li><strong>AC 阶段，模型要预测哪里？</strong>目标固定为下一帧的全部图块。动作预测器用当前帧各图块对应的输出预测下一帧相应位置的特征，无需再插入一组占位向量来指定目标。即使杯子移到了旁边，模型仍要预测原位置和新位置各自会出现什么。</li>
+        </ul>
+        <p><strong>为什么式 (2) 里只有一个 E？</strong>研究者把预训练好的视觉编码器 E 固定下来，用同一套参数分别读取当前帧和下一帧。它的参数始终不变，所以无需再用 EMA 维护另一套目标参数。这时训练的是动作预测器 P<sub>ϕ</sub>，ϕ 代表它的参数。</p>
+        <p><strong>这里还有另一种 mask。</strong>训练时可以把整段记录一次交给预测器，但要限制每一步能读取的时间范围。预测第 2 帧时只能读第 1 步的信息，预测第 3 帧时可以读到第 2 步。这种限制叫作时间因果注意力掩码。它决定哪些信息可以互相访问，和前面用来标记待预测位置的 mask token 用途不同。</p>
+        <h3>先把一段推杯子的录像写成公式里的符号</h3>
+        <p>论文用 4 秒录像，每秒取 4 帧，共 16 帧。相邻两帧之间有一次动作，所以得到 15 次预测机会。先看第 1 步。</p>
+        <ul>
+          <li><strong>x₁ 是相机拍到的第一帧，z₁ = E(x₁) 是它的特征图。</strong>编码器单独读取这一帧，输出 16 × 16 个位置，每个位置有 1408 个数。这里的 z 表示画面特征，和预训练时指定目标位置的 Δᵧ 含义不同。</li>
+          <li><strong>s₁ 记录夹爪现在的状态。</strong>其中 3 个数描述位置，3 个数描述朝向，最后 1 个数描述夹爪的开合。</li>
+          <li><strong>a₁ 记录这一步怎么动。</strong>例如夹爪向右移动 2 厘米。训练时，研究者根据相邻两帧的夹爪状态变化构造这 7 个数。规划时，机器人可以填入准备尝试的动作。</li>
+        </ul>
+        <p>预测器把动作和状态分别转换成向量，与这一帧的图块特征放在一起。下面用 <strong>u₁ = (a₁, s₁, z₁)</strong> 简写第 1 步的整组输入。论文把这组输入直接写在括号里。</p>
+        <div class="original-math" id="ac-teacher-forcing">
+          <h3>式 (2) 预测第 3 帧时，第 2 帧从哪里来？</h3>
           <div class="paper-equation" tabindex="0">ℒ<sub>teacher-forcing</sub>(ϕ) = (1/T) ∑<sub>k=1</sub><sup>T</sup> ‖ẑ<sub>k+1</sub> − z<sub>k+1</sub>‖₁ = (1/T) ∑<sub>k=1</sub><sup>T</sup> ‖P<sub>ϕ</sub>((a<sub>t</sub>, s<sub>t</sub>, E(x<sub>t</sub>))<sub>t≤k</sub>) − E(x<sub>k+1</sub>)‖₁</div>
-          <p>E 固定，xₜ 是相机画面，sₜ 是机器人自身状态，aₜ 是动作。预测器 P 的参数是 ϕ。在第 k 步，只读截至 k 的真实记录，预测下一帧特征 ẑ，再与真实画面编码 z 比较。下标 1 表示各分量绝对差之和。T 个起点各算一次再平均。第二步读真实的第二帧，即使第一步曾预测偏了也能重新起步。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
+          <p><strong>先读最右边的 P<sub>ϕ</sub>((aₜ, sₜ, E(xₜ))<sub>t ≤ k</sub>)。</strong>这里 k 是当前步，t ≤ k 表示从第 1 步到第 k 步的记录都可以用。把前三帧单独拿出来，就有两道预测题。</p>
+          <ol>
+            <li><strong>k = 1</strong>。P<sub>ϕ</sub>(u₁) → ẑ₂。模型看见夹爪刚碰到杯子，知道夹爪将向右移动，预测第 2 帧的特征。我们用真实第 2 帧算出 z₂ = E(x₂)，检查预测差了多少。</li>
+            <li><strong>k = 2</strong>。P<sub>ϕ</sub>(u₁, u₂) → ẑ₃。这里 u₂ 里放的是相机实际拍到的画面所对应的 z₂ = E(x₂)。即使刚才预测杯子滑得很远，实际只滑了一点，这一步也从实际画面继续。再用 z₃ = E(x₃) 检查结果。</li>
+          </ol>
+          <p><strong>同一个 z₂ 用了两次。</strong>预测第 2 帧时，z₂ 是评分用的答案。轮到预测第 3 帧，z₂ 就成了已知输入。训练时每一步都提供真实历史，这叫作教师强制（teacher forcing）。这里的“教师”指训练记录提供的真实历史，与 EMA 教师网络无关。</p>
+          <p>再读式子左边。带帽的 ẑ<sub>k+1</sub> 是预测值，z<sub>k+1</sub> 是真实下一帧的编码。‖·‖₁ 把对应分量的绝对差相加，Σ 把每一步的结果相加，最后除以预测步数 T。假设两步的绝对差之和分别为 3 和 5，这段三帧示例的损失就是 (3 + 5) ÷ 2 = 4。论文在式 (2) 中取 T = 15。</p>
+          <a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
         </div>
         <div class="original-math">
-          <h3>式 (3) 让第二步承受第一步的偏差</h3>
+          <h3>式 (3) 如果还没拍到第 2 帧，怎样预测第 3 帧？</h3>
           <div class="paper-equation" tabindex="0">ℒ<sub>rollout</sub>(ϕ) = ‖P<sub>ϕ</sub>(a<sub>1:T</sub>, s₁, z₁) − z<sub>T+1</sub>‖₁</div>
-          <p>这里给出起始状态 s₁、起始视觉特征 z₁ 和动作序列 a₁ 到 a<sub>T</sub>。模型要一路推到第 T + 1 帧，最终对照该帧的真实特征。论文取 T = 2。假设第一次把杯子预测得偏右，接下来就要从偏右的预测继续推。这个过程接近实际规划时还没拍到后续画面的情形。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
+          <p>机器人还没执行动作，就要比较两步之后的结果。它只有起始画面的特征 z₁、夹爪状态 s₁ 和准备尝试的动作 a₁、a₂。第一步先预测 ẑ₂。第二步把<strong>自己预测的 ẑ₂</strong> 接回去，结合第二个动作继续预测 ẑ₃。这样连续使用自己的预测，论文称为 rollout。</p>
+          <p>如果第一步高估了杯子的移动距离，第二步就得从这个偏差出发。训练时，式 (3) 比较连续推两步得到的 ẑ₃ 与真实的 z₃。这里 T 表示连续推演的长度，取 2。式 (2) 的 15 指一段录像里可做多少次单步预测。</p>
+          <a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
         </div>
         <div class="original-math">
           <h3>式 (4) 训练和选动作分别改什么</h3>
           <div class="paper-equation" tabindex="0">ℒ(ϕ) = ℒ<sub>teacher-forcing</sub>(ϕ) + ℒ<sub>rollout</sub>(ϕ)</div>
-          <p>L 把前两项直接相加。训练时调整预测器参数 ϕ。规划时固定模型，让同一初始画面配上不同的动作序列，用预测终点和目标图编码之间的绝对差之和给各序列打分。选出代价较小的动作后重新观察，下一轮从新的真实画面出发。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
+          <p>L = L<sub>teacher-forcing</sub> + L<sub>rollout</sub>。同一个预测器既要从真实历史预测准下一步，也要在接着自己的预测走两步后接近真实结果。训练时调整预测器参数 ϕ。规划时固定模型，让同一初始画面配上不同的动作序列，用预测终点和目标图编码之间的绝对差之和给各序列打分。选出代价较小的动作后重新观察，下一轮从新的真实画面出发。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=9">论文第 9 页 ↗</a>
         </div><figure class="paper-figure main-figure">
           <a href="figures/v-jepa-2-ac/1.webp" target="_blank" rel="noopener"><img src="figures/v-jepa-2-ac/1.webp" alt="原论文图 6 · 从真实帧起步和接着自己的预测，打开大图" width="1328" height="760" decoding="async"></a>
           <figcaption>
@@ -165,8 +196,8 @@
           <a href="figures/read/v-jepa-2-ac-figs11.png" target="_blank" rel="noopener"><img src="figures/read/v-jepa-2-ac-figs11.png" alt="论文图 8 · 模型算的代价和实际距离有什么区别，打开大图" loading="lazy" decoding="async"></a>
           <figcaption><h3>论文图 8 · 模型算的代价和实际距离有什么区别</h3><p>每列给出一次实验。上面是起始画面和目标画面，下面横轴为实际执行步数，纵轴是机械臂末端和目标的空间距离，单位为米。三次最后都在 4 厘米以内。中图末段几乎不再下降。规划器选动作时比较的是图像特征，实验人员另用物理距离检查是否到达。</p><a class="figure-source" href="https://arxiv.org/pdf/2506.09985v1#page=12">论文第 12 页 ↗</a></figcaption>
         </figure><ul>
-          <li><strong>2025 年 · 机器人到达目标与取放</strong>。论文展示用目标图做规划，控制机械臂移动到目标位置或取放物体。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a></li>
-          <li><strong>2025 年 · JEPA-WM 的对照</strong>。后续论文把 V-JEPA 2-AC 作为对照之一，比较不同预测训练和搜索设置。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a></li>
+          <li><strong>2025 年 · 机器人到达目标与取放</strong>。论文展示用目标图做规划，控制机械臂移动到目标位置或取放物体。 <a class="figure-source" href="https://arxiv.org/abs/2506.09985">来源 ↗</a> <a class="figure-source" href="#v-jepa-2-ac">看本节 · V-JEPA 2-AC →</a></li>
+          <li><strong>2025 年 · JEPA-WM 的对照</strong>。后续论文把 V-JEPA 2-AC 作为对照之一，比较不同预测训练和搜索设置。 <a class="figure-source" href="https://arxiv.org/abs/2512.24497">来源 ↗</a> <a class="figure-source" href="jepa-wm.html">看课程 · JEPA-WM →</a></li>
         </ul>
       </section>
       <section id="loss-comparison" class="panel">

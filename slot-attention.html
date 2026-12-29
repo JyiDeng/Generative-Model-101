@@ -25,8 +25,8 @@
       <p class="lesson-intro">桌上散放着几块积木。没有人标出每块积木的轮廓，模型怎样把属于同一物体的图像特征归到一起？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -35,13 +35,18 @@
       <a href="#uses">后来怎么用</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>如何在缺少逐物体标注时，从场景中分离出独立的物体表示？</b>单一整图向量难以让下游任务分别访问各个物体。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>多个表示之间的竞争可以促使它们各自解释一部分输入。</b>若相关区域持续归属于同一表示，物体层面的组织就可能自行形成。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>如果所有物体都塞在整图一组数里，要取出某一个会更困难。把图块分给多个槽位，后面的程序就可以分别读取这些槽位。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>看一张有多个物体的图时，希望模型为每个物体留一份数字。设计上给它固定数量的处理位置，叫槽位。一些槽位可能去描述一个物体，也可能描述背景或得不到明显内容。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>如果所有物体都塞在整图一组数里，要取出某一个会更困难。把图块分给多个槽位，后面的程序就可以分别读取这些槽位。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

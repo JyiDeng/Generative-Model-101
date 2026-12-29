@@ -29,6 +29,12 @@ const researchLessons = [{
   focus: '用黑杯子上的小字理解视觉模型怎样根据问题和图块选择特征层。',
   year: '2026',
   sources: [['论文', 'https://arxiv.org/abs/2610.09440'], ['项目页', 'https://wjdghks950.github.io/mol.github.io/']],
+}, {
+  page: 'jepa-research',
+  name: 'JEPA 怎样选择保留的信息？ · 逐图读 13 篇论文',
+  focus: '比较预测目标、防坍缩约束、特征选择和控制任务，逐步读原图，再核对论文实验。',
+  year: '2022 至 2026',
+  sources: [['研究脉络', 'jepa-research.html#map']],
 }].map((lesson, index) => ({
   ...lesson, id: 'research-' + lesson.page, number: '问题 ' + (index + 1), href: lesson.page + '.html',
 }));
@@ -55,6 +61,7 @@ function renderSection(section) {
       ${starts.length ? `<nav class="track-units" aria-label="${section.label} 单元">
         ${starts.map(row => `<a class="text-link" href="#${row.id}">${row.unit}</a>`).join('')}
       </nav>` : ''}
+      ${section.label === 'JEPA' ? '<p><a class="text-link" href="jepa-research.html">研究问题 · JEPA 怎样选择保留的信息？逐图读 13 篇论文 →</a></p>' : ''}
       <ol class="plan-list">
         ${rows.map(row => {
           const done = completed.has(row.page);
@@ -84,6 +91,8 @@ const modelIndex = available.flatMap(({ name, page, day, topics = [], lecun, din
   ...topics.map(([topic, fragment]) => ({ name: topic, page, href: `${page}.html#${fragment}`, day })),
 ]);
 modelIndex.push({ name: '潜空间扩散 Latent Diffusion LDM', page: 'stable-diffusion', href: 'stable-diffusion.html', day: lessons.find(lesson => lesson.page === 'stable-diffusion').day });
+
+modelIndex.push({ name: 'DINOv2、I-JEPA 与 MAE 的 Mask Token 和预测目标', page: 'masked-models', href: 'masked-models.html', number: '对照专题' });
 
 modelIndex.push(...researchLessons);
 

@@ -26,8 +26,8 @@
       <p class="lesson-intro">小船受水流影响偏离了预计路线。根据这次实际航行的结果，能否推算在同一阵水流下，换个航向会漂到哪里？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#method">方法与步骤</a>
       <a href="#training">训练目标与公式</a>
@@ -35,13 +35,18 @@
       <a href="#uses">怎样检验效果</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>已知某次行动的实际结果，如何推断当时改选其他动作会发生什么？</b>一般的预测会平均不同扰动的影响，无法直接解释这一次经历。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>实际结果与原预测的差异包含当时未观测到的扰动信息。</b>如果扰动对不同动作具有相同的加性影响，就可以用这份信息修正另一种动作的预测。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>普通预测可能对许多次不同水流取平均。已经看到的实际结果包含了本次水流的信息。能否把这条信息用于另一个动作，取决于扰动怎样影响运动。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>小船按原航向前进，却比预测位置向右偏了两米。现在要问当时若换个航向，在同一阵水流推动下会到哪里。保留这一次经历的其他条件，只改变动作，就是这里的反事实问题。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>普通预测可能对许多次不同水流取平均。已经看到的实际结果包含了本次水流的信息。能否把这条信息用于另一个动作，取决于扰动怎样影响运动。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>

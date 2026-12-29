@@ -24,6 +24,7 @@
       <p class="lesson-intro">修补旧照片时，一部分像素仍然清楚。怎样让模型补全缺失区域，同时保留原来完好的细节？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#deoldify">DeOldify</a>
       <a href="#pulse">PULSE</a>
@@ -37,6 +38,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>怎样在补全缺失信息时保留可信的原始观测？</b>同一份不完整观测往往对应多种合理的完整图像。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>生成模型可以描述合理图像的范围，已有观测则限制可接受的结果。</b>结合两者能减少与原图不一致的改动。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

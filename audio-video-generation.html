@@ -24,6 +24,7 @@
       <p class="lesson-intro">给一段文字生成语音，给几帧画面续出视频。模型每次要预测什么，才能让前后的声音或动作连起来？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#research">问题与研究直觉</a>
       <a href="#figures">流程图</a>
       <a href="#wavenet">WaveNet</a>
       <a href="#music-transformer">Music Transformer</a>
@@ -43,6 +44,12 @@
       <a href="#quiz-gate-title">随堂练习</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="research" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>本课要解决的问题</strong><p><b>生成模型如何维持跨时间的一致性？</b>局部片段质量高，仍可能出现声音不连贯或运动突变。</p></div>
+          <div><strong>本课的研究直觉</strong><p><b>跨时间的依赖关系可以约束生成结果。</b>模型利用已有上下文，就能把局部变化与较长时间内的结构联系起来。</p></div>
+        </div>
+      </section>
       <section class="panel" id="figures">
         <h2>本课示例</h2>
         <figure class="paper-figure main-figure">

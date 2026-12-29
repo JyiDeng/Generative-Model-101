@@ -11,6 +11,7 @@
   <script src="quiz.js" defer></script>
   <script src="curriculum.js?v=7" defer></script>
   <script src="dino-track.js" defer></script>
+  <link rel="stylesheet" href="model-comparison.css?v=2">
 </head>
 <body data-model="dinov2">
   <header class="topbar">
@@ -29,8 +30,8 @@
       <p class="lesson-intro">看一张自行车照片，怎样让模型既能概括整张图，又能根据周围内容预测被遮住的车轮图块的特征？</p>
     </header>
     <nav class="lesson-nav" aria-label="本课目录">
+      <a href="#why">问题与研究直觉</a>
       <a href="#task">这是在做什么</a>
-      <a href="#why">为什么要做</a>
       <a href="#io">输入与输出</a>
       <a href="#category">它属于哪一类</a>
       <a href="#method">它怎么做</a>
@@ -39,19 +40,25 @@
       <a href="#figures">架构与论文图解</a>
       <a href="#figure-5">图 5 读数</a>
       <a href="#figure-7">图 7 分割</a>
+      <a href="#masked-models">三种图块预测方法</a>
       <a href="#uses">后来怎么用</a>
       <a href="#dinov2-data">DINOv2 的数据筛选与训练目标</a>
       <a href="#dinov2-registers">延伸论文 · DINOv2 with Registers</a>
       <a href="#dinotxt">延伸论文 · dino.txt 与图文对齐</a>
     </nav>
     <div class="lesson-body">
+      <section class="panel" id="why" aria-label="问题与研究直觉">
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>能否仅用未标注图像训练出通用的视觉编码器？</b>适合整图分类的特征未必能保留分割和深度估计需要的局部信息。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>丰富的图像内容与兼顾整体和局部的学习目标可以相互补充。</b>作者希望同一套固定特征能在不同领域和任务中直接复用。</p></div>
+        </div>
+        <details class="research-more"><summary>进一步理解这个问题</summary>
+        <p>相近的图片可能大量重复，少见的内容也容易被预训练忽略。作者先从大图片库选更合适的数据，再训练同时关注整图和局部的特征，方便同一个读图网络服务不同任务。</p>
+        </details>
+      </section>
       <section class="panel" id="task">
         <h2>这是在做什么</h2>
         <p>训练用没有人工类别答案的图片。对整图，学生要给出接近教师的输出。对遮住的图块，学生要猜教师在同位置看到的信息。用这个读图网络做别的任务，还要加上决定输出形态的部件。</p>
-      </section>
-      <section class="panel" id="why">
-        <h2>为什么要做</h2>
-        <p>相近的图片可能大量重复，少见的内容也容易被预训练忽略。作者先从大图片库选更合适的数据，再训练同时关注整图和局部的特征，方便同一个读图网络服务不同任务。</p>
       </section>
       <section class="panel" id="io">
         <h2>输入与输出</h2>
@@ -221,15 +228,26 @@
             <p><a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=7">第 7 页 · 蒸馏设置 ↗</a>　<a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=10">第 10 页 · 图 5 ↗</a>　<a class="figure-source" href="https://arxiv.org/pdf/2304.07193v2#page=13">第 13 至 16 页 · 各数据集评估 ↗</a></p></figcaption>
         </figure>
       </section>
+      <section class="panel" id="masked-models">
+        <h2>DINOv2、I-JEPA 和 MAE 怎样预测被遮挡的图块？</h2>
+        <p>Mask Token 是放在被遮挡位置的占位向量。DINOv2 的图块预测目标和损失对应 iBOT 任务。最后两行说明预训练结束后，怎样从完整图片提取特征。</p>
+        <div id="comparison-table"></div>
+        <script src="masked-comparison.js?v=2"></script>
+        <a class="text-link" href="masked-models.html">进入对照专题，跟着同一张自行车照片看三个模型怎样预测前轮 →</a>
+      </section>
       <section class="panel" id="uses">
         <h2>后来怎么用</h2>
         <ul>
-          <li><strong>2024 年 · Depth Anything</strong>。用 DINOv2 初始化视觉编码器，再用深度标签和自动生成的深度图训练逐像素读出。 <a class="figure-source" href="https://arxiv.org/abs/2401.10891">来源 ↗</a></li>
-          <li><strong>2024 年 · DINO-WM</strong>。固定 DINOv2 来读连续画面，另训一个预测动作会怎样改变图块特征的网络。 <a class="figure-source" href="https://arxiv.org/abs/2411.04983">来源 ↗</a></li>
+          <li><strong>2024 年 · Depth Anything</strong>。用 DINOv2 初始化视觉编码器，再用深度标签和自动生成的深度图训练逐像素读出。 <a class="figure-source" href="https://arxiv.org/abs/2401.10891">来源 ↗</a> <a class="figure-source" href="depth-anything.html">看课程 · Depth Anything →</a></li>
+          <li><strong>2024 年 · DINO-WM</strong>。固定 DINOv2 来读连续画面，另训一个预测动作会怎样改变图块特征的网络。 <a class="figure-source" href="https://arxiv.org/abs/2411.04983">来源 ↗</a> <a class="figure-source" href="dino-wm.html">看课程 · DINO-WM →</a></li>
         </ul>
       </section>
       <section class="panel" id="dinov2-data">
         <h2>DINOv2 的数据筛选与训练目标</h2>
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>扩大未标注数据规模能否自然提高视觉特征的通用性？</b>重复内容和类别分布偏差会限制新增样本带来的信息量。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>训练数据的覆盖范围会影响模型能学到的概念。</b>利用已有视觉表示选择更多样的内容，可以减少重复样本的影响。</p></div>
+        </div>
         <p>原论文图 3 的筛选发生在训练之前。假设参考集中有一张侧面的自行车照片。先去掉候选库里的近重复图和可能泄露评测答案的图片。再用已有编码器给参考图和候选图提取向量，按相似度检索，车架相似但背景不同的图片也可能入选。这个过程决定哪些照片参加训练。前面 KoLeo 所找的最近邻则来自当前训练批次，用于计算损失。</p>
         <p class="equation">单个样本的 KoLeo 项 = −ln(d)</p><p>d 是该向量与同批其他向量中最近一个的欧氏距离，ln 表示自然对数。距离从 0.5 降到 0.25 时，这项由约 0.69 增至 1.39。完整计算还要对样本取平均。</p><figure class="paper-figure">
           <a href="figures/read/dinov2-data-figs20.png" target="_blank" rel="noopener"><img src="figures/read/dinov2-data-figs20.png" alt="论文图 4 · 同一模型换训练集会怎样，打开大图" loading="lazy" decoding="async"></a>
@@ -238,6 +256,10 @@
       </section>
       <section class="panel" id="dinov2-registers">
         <h2>延伸论文 · DINOv2 with Registers</h2>
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>为什么部分视觉模型会在背景位置产生异常强的特征？</b>这些位置可能承担了与局部图像内容无关的计算。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>全局计算可能占用了原本描述局部内容的表示空间。</b>为全局信息提供独立的存储位置，有望减少这种干扰。</p></div>
+        </div>
         <p><a class="text-link" href="https://arxiv.org/abs/2309.16588">延伸论文 · Vision Transformers Need Registers（2023）</a>。作者发现，一些背景图块的特征向量特别长，里面还带有整张图的信息。做分类时这种信息可能有用，但把特征排回原图时，天空中可能出现突出的孤立点。这篇论文改变送进网络的向量序列，沿用原来的训练目标。</p><p>DINOv2 的寄存器版本加入四个额外向量，让模型有专门的位置处理内部计算。官方为 ViT-S/14、B/14、L/14 和 g/14 提供普通版及寄存器版。给旧模型输出随意补四行零，无法获得训练过的寄存器行为。</p>
         <p class="equation">序列长度 = 1 + 寄存器数 + 图块数</p><p>224 见方的图用边长 14 切分得到 256 块。加 1 个 CLS 和 4 个寄存器共有 261 个向量。映射回原图时只保留对应图块的 256 个，排成 16 × 16。</p><figure class="paper-figure main-figure">
           <a href="figures/dinov2-registers/1.webp" target="_blank" rel="noopener"><img src="figures/dinov2-registers/1.webp" alt="论文图 6 · 黄色向量为什么没有对应照片，打开大图" width="1624" height="552" decoding="async"></a>
@@ -254,6 +276,10 @@
       </section>
       <section class="panel" id="dinotxt">
         <h2>延伸论文 · dino.txt 与图文对齐</h2>
+        <div class="research-pair">
+          <div><strong>前人尚未解决的问题</strong><p><b>纯视觉自监督特征如何获得开放词汇识别能力？</b>图像之间的语义相似性并没有直接建立视觉概念与词语的对应关系。</p></div>
+          <div><strong>本文的研究直觉</strong><p><b>已有视觉知识可以作为学习语言对应关系的基础。</b>利用配对文本解释已有特征，有望在保留视觉能力的同时支持文字检索。</p></div>
+        </div>
         <p><a class="text-link" href="https://arxiv.org/abs/2412.16334">延伸论文 · DINOv2 Meets Text（2024）</a>。DINOv2 能找出外观相似的船，却没有学过怎样把文字 boat 和这些图块直接比较。作者保留原视觉编码器，另训两个视觉处理层和一个文本编码器。训练只需整张照片的描述，测试时还可以问船在哪里。</p><div class="original-math">
           <h3>式 (2) 文本要和哪一组图像特征比较</h3>
           <div class="paper-equation" tabindex="0">g = [c′, σ([f′₁, …, f′<sub>N</sub>])]</div>
